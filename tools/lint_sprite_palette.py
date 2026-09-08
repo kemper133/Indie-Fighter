@@ -43,7 +43,8 @@ def count_colors(path: Path) -> int:
     with Image.open(path) as img:
         img = img.convert("RGBA")
         colors = set()
-        for r, g, b, a in img.getdata():
+        pixels = img.get_flattened_data() if hasattr(img, "get_flattened_data") else img.getdata()
+        for r, g, b, a in pixels:
             if a == 0:
                 continue  # fully transparent: doesn't count toward the budget
             colors.add((r, g, b, a))

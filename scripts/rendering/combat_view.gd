@@ -1,8 +1,7 @@
 extends Node2D
-## Placeholder "programmer art" renderer — colored rectangles standing in
-## for sprites until there's real character art to import (see CLAUDE.md's
-## CPS-1 sprite constraints, and tools/lint_sprite_palette.py for the
-## palette-limit check that art will need to pass once it exists).
+## Placeholder character renderer. Generated four-frame idle strips now stand
+## in for authored sprite animation; see assets/characters/README.md for their
+## provenance and tools/lint_sprite_palette.py for the enforced palette limit.
 ##
 ## Exists mainly to demonstrate CLAUDE.md rule #5 concretely: everything
 ## drawn here comes from reading GameState/PlayerState and CharacterData —
@@ -10,6 +9,8 @@ extends Node2D
 ## feeds back into simulation. _draw() runs off _process (real, variable
 ## framerate) rather than _physics_process on purpose: it's cosmetic-only,
 ## exactly the case CLAUDE.md rule #3 carves out for using Fx.to_float().
+
+const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite_library.gd")
 
 const GROUND_SCREEN_Y: float = 200.0  # where "pos_y == 0" sits in the
                                        # 384x224 internal viewport — purely
@@ -22,6 +23,8 @@ const HURTBOX_OUTLINE := Color(1.0, 1.0, 1.0, 0.4)
 const HITSTUN_FLASH := Color(1.0, 1.0, 1.0, 0.9)
 const BLOCKSTUN_TINT := Color(0.7, 0.7, 0.9)
 const GROUND_LINE_COLOR := Color(0.4, 0.4, 0.4, 0.6)
+const IDLE_FRAME_HOLD: int = 12
+const WALK_FRAME_HOLD: int = 6
 
 
 func _process(_delta: float) -> void:
@@ -110,22 +113,22 @@ func _draw_player(player: PlayerState, index: int, character_data: CharacterData
 		)
 	)
 
-	var color: Color = BODY_COLOR[index]
+	var color := Color.WHITE
 	match player.state_id:
 		CharacterStateId.Id.HITSTUN:
-			color = color.lerp(HITSTUN_FLASH, 0.5)
+			color = Color("ffd8d8")
 		CharacterStateId.Id.BLOCKSTUN, CharacterStateId.Id.BLOCK_STANDING, CharacterStateId.Id.BLOCK_CROUCHING:
-			color = color.lerp(BLOCKSTUN_TINT, 0.5)
+			color = BLOCKSTUN_TINT
 	if GameState.hitstop > 0:
-		color = color.lerp(HITSTUN_FLASH, 0.6)
+		color = HITSTUN_FLASH
 
-	draw_rect(body_rect, color, true)
+	_draw_character_sprite(player, character_data, origin, color)
 	draw_rect(body_rect, HURTBOX_OUTLINE, false, 1.0)
 
 	# Facing indicator: a small triangle pointing the way this player faces.
 	var nose_x := body_rect.position.x + (body_rect.size.x + 6.0 if player.facing_right else -6.0)
 	var nose_y := origin.y - (Fx.to_float(-body_local.min_y) * 0.5)
-	draw_circle(Vector2(nose_x, nose_y), 2.0, color)
+	draw_circle(Vector2(nose_x, nose_y), 2.0, BODY_COLOR[index])
 
 	if player.state_id == CharacterStateId.Id.ATTACK:
 		var attack := character_data.get_move(player.active_attack_key)
@@ -136,6 +139,53 @@ func _draw_player(player: PlayerState, index: int, character_data: CharacterData
 				Vector2(Fx.to_float(box.max_x - box.min_x), Fx.to_float(box.max_y - box.min_y))
 			)
 			draw_rect(rect, HITBOX_COLOR, true)
+
+
+func _draw_character_sprite(
+	player: PlayerState,
+	character_data: CharacterData,
+	origin: Vector2,
+	modulate: Color
+) -> void:
+	var texture: Texture2D = CharacterSpriteLibrary.texture_for(character_data.character_id)
+	if texture == null:
+		return
+	var frame_index := _animation_frame(player, character_data)
+	var destination := Rect2(
+		-CharacterSpriteLibrary.FRAME_WIDTH / 2.0,
+		-CharacterSpriteLibrary.FRAME_HEIGHT,
+		CharacterSpriteLibrary.FRAME_WIDTH,
+		CharacterSpriteLibrary.FRAME_HEIGHT
+	)
+	var facing_scale := Vector2(1.0 if player.facing_right else -1.0, 1.0)
+	draw_set_transform(origin, 0.0, facing_scale)
+	draw_texture_rect_region(
+		texture,
+		destination,
+		CharacterSpriteLibrary.frame_region(frame_index),
+		modulate
+	)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _animation_frame(player: PlayerState, character_data: CharacterData) -> int:
+	match player.state_id:
+		CharacterStateId.Id.ATTACK:
+			var attack := character_data.get_move(player.active_attack_key)
+			if attack != null:
+				return mini(
+					CharacterSpriteLibrary.FRAME_COUNT - 1,
+					player.state_frame * CharacterSpriteLibrary.FRAME_COUNT / maxi(1, attack.total_frames())
+				)
+		CharacterStateId.Id.WALK_FORWARD, CharacterStateId.Id.WALK_BACKWARD:
+			return player.state_frame / WALK_FRAME_HOLD
+		CharacterStateId.Id.JUMP:
+			return 1
+		CharacterStateId.Id.CROUCH, CharacterStateId.Id.BLOCK_CROUCHING:
+			return 2
+		CharacterStateId.Id.HITSTUN, CharacterStateId.Id.BLOCKSTUN:
+			return 3
+	return GameState.frame / IDLE_FRAME_HOLD + player.character_id
 
 
 func _hurtbox_local_rect(player: PlayerState) -> FxAABB:

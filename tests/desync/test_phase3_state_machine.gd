@@ -6,6 +6,7 @@ extends RefCounted
 
 const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
 const CharacterSelectView = preload("res://scripts/rendering/character_select_view.gd")
+const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite_library.gd")
 
 func run_all() -> void:
 	test_jump_returns_to_ground_and_ends_idle()
@@ -31,6 +32,7 @@ func run_all() -> void:
 	test_timeout_compares_health_proportion()
 	test_second_round_win_ends_match()
 	test_round_flow_survives_snapshot_restore()
+	test_sprite_library_covers_roster()
 	print("ALL PHASE 3 GDSCRIPT TESTS PASSED")
 
 
@@ -388,3 +390,12 @@ func test_round_flow_survives_snapshot_restore() -> void:
 	assert(GameState.round_phase == GameState.RoundPhase.ROUND_OVER)
 	assert(GameState.phase_timer == 37 and GameState.round_wins == [1, 0])
 	print("test_round_flow_survives_snapshot_restore: PASS")
+
+
+func test_sprite_library_covers_roster() -> void:
+	for character_id in CharacterRoster.ALL_IDS:
+		var texture: Texture2D = CharacterSpriteLibrary.texture_for(character_id)
+		assert(texture != null)
+		assert(texture.get_width() == CharacterSpriteLibrary.FRAME_WIDTH * CharacterSpriteLibrary.FRAME_COUNT)
+		assert(texture.get_height() == CharacterSpriteLibrary.FRAME_HEIGHT)
+	print("test_sprite_library_covers_roster: PASS")

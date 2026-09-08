@@ -4,6 +4,7 @@ extends Node2D
 ## resets deterministic state before the combat scene begins.
 
 const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
+const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite_library.gd")
 const COMBAT_SCENE := "res://scenes/Main.tscn"
 
 var selected_ids: Array[int] = []
@@ -71,7 +72,14 @@ func _draw() -> void:
 			fill = Color("8a3934")
 		draw_rect(rect, fill, true)
 		draw_rect(rect, Color("8993a5"), false, 1.0)
-		draw_string(font, rect.position + Vector2(5, 15), data.display_name, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 10, 10, Color.WHITE)
+		var portrait_texture: Texture2D = CharacterSpriteLibrary.texture_for(character_id)
+		if portrait_texture != null:
+			draw_texture_rect_region(
+				portrait_texture,
+				Rect2(rect.position + Vector2(3, -1), Vector2(16, 24)),
+				CharacterSpriteLibrary.frame_region(0)
+			)
+		draw_string(font, rect.position + Vector2(23, 15), data.display_name, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 27, 10, Color.WHITE)
 
 	var p1 := CharacterRoster.create(selected_ids[0]).display_name
 	var p2 := CharacterRoster.create(selected_ids[1]).display_name

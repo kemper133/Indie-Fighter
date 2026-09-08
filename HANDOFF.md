@@ -122,21 +122,32 @@ health bars, timer, win markers, announcements, and match-over navigation. Eithe
 player's LP rematches with the same characters; either player's LK returns to
 character select. The suite contains 39 passing assertions.
 
+The first visual-content pass adds one generated four-frame idle strip for each
+of the ten placeholder archetypes. `tools/prepare_sprite_strip.gd` turns source
+concepts into consistent 4×64×96 sheets using per-cel cropping, nearest-neighbor
+scaling, binary alpha, and deterministic 15-color reduction. The committed PNGs
+all pass `lint_sprite_palette.py`; provenance and the normalized prompt brief are
+in `assets/characters/README.md`. `CharacterSpriteLibrary` maps roster IDs to
+textures, combat chooses frames from simulation state, and character select uses
+frame zero as a portrait. Rendering remains read-only and this does **not** alter
+serialized state (`STATE_SCHEMA_VERSION` remains `3`). The suite contains 40
+passing assertions.
+
 ## Known gaps and next work
 
-The immediate next implementation task is the first real visual-content pass,
-followed by deeper character-specific mechanics. Continue with:
+The immediate next implementation task is stage presentation and initial audio,
+followed by deeper character-specific animation/mechanics. Continue with:
 
-1. palette-compliant placeholder sprite sheets and basic animation playback;
-2. a three-layer stage presentation and initial audio cues;
-3. deeper specials, throws, and archetype mechanics;
+1. a three-layer wrestling stage (Floor, animated Midground, banded Sky);
+2. initial round/hit/KO audio cues with rollback-safe trigger planning;
+3. authored state-specific sprites, deeper specials, throws, and archetype mechanics;
 4. rollback/networking only when local-play priorities permit.
 
 Other known limitations:
 
 - all roster entries have one signature attack but still derive their six
   normals from one parametrically tuned base rather than unique authored kits;
-- no actual sprite art, animation assets, stage, audio, or networking;
+- no authored attack/state animation sheets, stage, audio, or networking;
 - the tests are locally runnable but not connected to CI.
 
 Any change to `PlayerState`, `GameState.snapshot()`, or `state_hash()` changes
