@@ -34,7 +34,17 @@ func _draw() -> void:
 	var players := GameState.players
 	for i in players.size():
 		var player: PlayerState = players[i]
-		_draw_player(player, i, SimulationStep.character_data(i))
+		var data := SimulationStep.character_data(i)
+		_draw_player(player, i, data)
+		_draw_player_hud(player, i, data)
+
+
+func _draw_player_hud(player: PlayerState, index: int, data: CharacterData) -> void:
+	var font := ThemeDB.fallback_font
+	var x := 8.0 if index == 0 else 206.0
+	var alignment := HORIZONTAL_ALIGNMENT_LEFT if index == 0 else HORIZONTAL_ALIGNMENT_RIGHT
+	draw_string(font, Vector2(x, 14), data.display_name, alignment, 170.0, 10, BODY_COLOR[index])
+	draw_string(font, Vector2(x, 25), "HP %d/%d" % [player.health, data.max_health], alignment, 170.0, 9, Color.WHITE)
 
 
 func _draw_player(player: PlayerState, index: int, character_data: CharacterData) -> void:

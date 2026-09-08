@@ -25,3 +25,7 @@ into game assets or treated as compliant with the 15-color-per-character rule.
 The names are archetype labels, not final character names. Preserve that
 distinction in menus, code comments, and future art briefs until the user defines
 the actual roster identities.
+
+All ten profiles are available from the local character-select screen. Big
+Monster and Luchador are the initial P1/P2 cursor positions, not forced match
+choices.

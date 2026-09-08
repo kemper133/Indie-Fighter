@@ -34,6 +34,8 @@ tests/desync/     Headless tests comparing local/remote state hashes
 
 Keyboard bindings are hardcoded in `scripts/simulation/input/input_config.gd` — no remapping UI yet (that's a later phase). Hold toward the opponent to walk forward, away to walk back or block (standing or crouching depending on whether you're also holding down); hold up to jump.
 
+The game opens on a two-player character-select screen. Each player uses their existing left/right controls to browse, LP to confirm, and LK to cancel. Combat starts once both players confirm.
+
 | | Left | Right | Up | Down | LP | MP | HP | LK | MK | HK |
 |---|---|---|---|---|---|---|---|---|---|---|
 | P1 | ← | → | ↑ | ↓ | Z | X | C | V | B | N |
@@ -55,6 +57,6 @@ Input primitives now include deterministic button press-edge tracking plus back�
 
 The placeholder roster now contains ten wrestling archetypes with distinct health, movement, jump, body-size, reach, startup, and damage profiles. Big Monster versus Luchador is the default development matchup. The six normal-button move shapes are still shared and parametrically tuned rather than being finished character-specific kits; see `data/characters/README.md`.
 
-Still open: no character-select UI, unique special/throw kits, sprite art, or rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
+Still open: unique special/throw kits, sprite art, round flow, and rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
 
 See `CLAUDE.md` for the engine decision record — Godot 4.x was chosen over Godot 3 + Castagne specifically to avoid tying this project to an engine line that's now in maintenance mode, which means the deterministic/rollback layer (Phases 1–4) is being built in-house rather than inherited from a framework.

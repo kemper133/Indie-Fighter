@@ -96,12 +96,20 @@ from schema 1 are intentionally incompatible. The current suite contains 29
 passing assertions. The roster is still parametric programmer data, not final
 character kits or culturally specific art.
 
+The character-select pass changes the project startup scene to
+`scenes/menus/CharacterSelect.tscn`. Both players browse with their configured
+left/right inputs, confirm with LP, and cancel with LK; the selected IDs are
+passed to `GameState.start_match()` before loading combat. `simulation_enabled`
+pauses fixed-step combat while the menu is open and is session flow rather than
+serialized rollback state. Combat now displays selected character names and
+health. The current suite contains 31 passing assertions.
+
 ## Known gaps and next work
 
-The immediate next implementation task is a minimal character-select flow and
-unique move/special identities for the roster. Follow that with:
+The immediate next implementation task is unique move/special identities for
+the roster. Follow that with:
 
-1. minimal character selection and unique move/special identities;
+1. unique move/special identities;
 2. sprite animation, stage presentation, health bars, round flow, and audio;
 3. rollback/networking only when local-play priorities permit.
 

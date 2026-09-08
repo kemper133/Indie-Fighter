@@ -5,6 +5,7 @@ extends RefCounted
 ##   godot --headless --path . --scene res://tests/desync/test_runner.tscn --quit-after 600
 
 const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
+const CharacterSelectView = preload("res://scripts/rendering/character_select_view.gd")
 
 func run_all() -> void:
 	test_jump_returns_to_ground_and_ends_idle()
@@ -20,6 +21,8 @@ func run_all() -> void:
 	test_roster_contains_ten_valid_profiles()
 	test_default_matchup_uses_distinct_archetypes()
 	test_big_monster_and_luchador_have_distinct_stats()
+	test_start_match_applies_selected_characters()
+	test_character_select_wraps_roster()
 	print("ALL PHASE 3 GDSCRIPT TESTS PASSED")
 
 
@@ -228,3 +231,32 @@ func test_big_monster_and_luchador_have_distinct_stats() -> void:
 		> luchador.get_move(InputConfig.Btn.HP).damage
 	)
 	print("test_big_monster_and_luchador_have_distinct_stats: PASS")
+
+
+func test_start_match_applies_selected_characters() -> void:
+	var selections := [CharacterRoster.Id.ANTI_HERO, CharacterRoster.Id.CULT_LEADER]
+	GameState.simulation_enabled = false
+	GameState.start_match(selections, 77)
+	assert(GameState.simulation_enabled)
+	assert(GameState.frame == 0)
+	assert(GameState.players[0].character_id == CharacterRoster.Id.ANTI_HERO)
+	assert(GameState.players[1].character_id == CharacterRoster.Id.CULT_LEADER)
+	assert(
+		GameState.players[0].health
+		== CharacterRoster.create(CharacterRoster.Id.ANTI_HERO).max_health
+	)
+	print("test_start_match_applies_selected_characters: PASS")
+
+
+func test_character_select_wraps_roster() -> void:
+	var select_view := CharacterSelectView.new()
+	select_view.selected_ids.assign([
+		CharacterRoster.ALL_IDS[0],
+		CharacterRoster.ALL_IDS[CharacterRoster.ALL_IDS.size() - 1],
+	])
+	select_view._move_selection(0, -1)
+	select_view._move_selection(1, 1)
+	assert(select_view.selected_ids[0] == CharacterRoster.ALL_IDS[-1])
+	assert(select_view.selected_ids[1] == CharacterRoster.ALL_IDS[0])
+	select_view.free()
+	print("test_character_select_wraps_roster: PASS")

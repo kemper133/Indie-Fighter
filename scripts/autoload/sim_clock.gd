@@ -23,5 +23,7 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	# _delta is intentionally unused for simulation purposes: every tick is
 	# exactly 1/60s by construction, so gameplay code must never read _delta.
+	if not GameState.simulation_enabled:
+		return
 	GameState.frame += 1
 	SimulationStep.run()
