@@ -28,6 +28,13 @@ var attack_active_hit_landed: bool = false  # true once the current ATTACK's
                                              # active window has connected,
                                              # so it can't hit twice
 
+# Added Phase 3, once there was more than one possible move (see
+# combat/character_data.gd). -1 means "no attack active" — matches
+# CharacterData.pressed_move_button()'s sentinel. Which InputConfig.Btn is
+# live during the ATTACK state; CollisionSystem/SimulationStep look this up
+# in CharacterData rather than assuming a single hardcoded move.
+var active_attack_key: int = -1
+
 
 func duplicate_state() -> PlayerState:
 	var copy := PlayerState.new()
@@ -44,6 +51,7 @@ func to_dict() -> Dictionary:
 		"health": health, "meter": meter,
 		"hitstun": hitstun, "blockstun": blockstun,
 		"attack_active_hit_landed": attack_active_hit_landed,
+		"active_attack_key": active_attack_key,
 	}
 
 
@@ -60,3 +68,4 @@ func from_dict(d: Dictionary) -> void:
 	hitstun = d["hitstun"]
 	blockstun = d["blockstun"]
 	attack_active_hit_landed = d["attack_active_hit_landed"]
+	active_attack_key = d["active_attack_key"]

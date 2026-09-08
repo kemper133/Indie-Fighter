@@ -6,11 +6,10 @@ extends RefCounted
 ## explicit integer frame counts, never seconds; hit/block stun and pushback
 ## come from this table, never a tuning float.
 ##
-## TEST_JAB below is a single placeholder move so Phase 2's input->collision
-## ->hitstop pipeline has something real to exercise end to end. Phase 3
-## ("Frame Data and Character Tooling") replaces this with real per-character
-## move lists, almost certainly authored as .tres resources rather than a
-## hardcoded constant — do not build more moves on top of this constant.
+## test_jab() below was Phase 2's single placeholder move, kept as-is because
+## tests/desync/test_phase2_combat.gd still references it directly. Phase 3
+## superseded it with a real six-button move list — see CharacterData in
+## character_data.gd, which is where new moves belong now, not here.
 
 var startup_frames: int
 var active_frames: int

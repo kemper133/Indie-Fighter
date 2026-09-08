@@ -1,0 +1,77 @@
+class_name CharacterData
+extends RefCounted
+## A character's move list: one AttackData per attack button.
+##
+## Per CLAUDE.md's frame data conventions, every entry here is still just
+## integer startup/active/recovery counts and frame-data-derived hit/block
+## stun and pushback — this class only adds the button->move lookup Phase 2
+## didn't need yet (it had exactly one move).
+##
+## placeholder() is a single generic six-button moveset shared by both
+## players — there's no real roster yet (no sprite art, no per-character
+## identity). Real characters are later content work, not more code: this
+## class is the shape that content will fill in, likely loaded from .tres
+## resources once there's an actual roster to author.
+
+var moves: Dictionary = {}  # InputConfig.Btn -> AttackData
+
+# Checked in this order so only one move fires when multiple buttons are
+# held in the same frame — heavier buttons win, matching the usual
+# fighting-game convention of higher buttons overriding a lower one.
+const PRIORITY := [
+	InputConfig.Btn.HP, InputConfig.Btn.HK,
+	InputConfig.Btn.MP, InputConfig.Btn.MK,
+	InputConfig.Btn.LP, InputConfig.Btn.LK,
+]
+
+
+func get_move(button: int) -> AttackData:
+	return moves.get(button)
+
+
+## Returns the highest-priority pressed button with a bound move, or -1 if
+## none are pressed. -1 (not 0) is the "nothing" sentinel because 0 is a
+## real value in InputConfig.Btn's bitmask (LP == 1 << 0 == 1, so only LP
+## itself is falsy-looking, and even that isn't 0 — kept explicit anyway).
+func pressed_move_button(input: InputFrame) -> int:
+	for button in PRIORITY:
+		if input.has_button(button) and moves.has(button):
+			return button
+	return -1
+
+
+static func placeholder() -> CharacterData:
+	var data := CharacterData.new()
+	# Punches: chest-height box, reach grows with weight.
+	data.moves[InputConfig.Btn.LP] = AttackData.new(
+		4, 3, 8,
+		FxAABB.new(Fx.from_int(10), Fx.from_int(-42), Fx.from_int(30), Fx.from_int(-18)),
+		60, 10, 6, 3, Fx.from_int(4)
+	)
+	data.moves[InputConfig.Btn.MP] = AttackData.new(
+		6, 4, 10,
+		FxAABB.new(Fx.from_int(10), Fx.from_int(-44), Fx.from_int(36), Fx.from_int(-16)),
+		90, 14, 8, 5, Fx.from_int(6)
+	)
+	data.moves[InputConfig.Btn.HP] = AttackData.new(
+		9, 5, 16,
+		FxAABB.new(Fx.from_int(10), Fx.from_int(-46), Fx.from_int(44), Fx.from_int(-14)),
+		130, 18, 10, 8, Fx.from_int(9)
+	)
+	# Kicks: slightly lower box (shin/knee height), reach grows with weight.
+	data.moves[InputConfig.Btn.LK] = AttackData.new(
+		5, 3, 9,
+		FxAABB.new(Fx.from_int(10), Fx.from_int(-26), Fx.from_int(34), Fx.from_int(-4)),
+		65, 10, 6, 3, Fx.from_int(4)
+	)
+	data.moves[InputConfig.Btn.MK] = AttackData.new(
+		7, 4, 12,
+		FxAABB.new(Fx.from_int(10), Fx.from_int(-28), Fx.from_int(40), Fx.from_int(-4)),
+		95, 15, 8, 6, Fx.from_int(7)
+	)
+	data.moves[InputConfig.Btn.HK] = AttackData.new(
+		10, 6, 18,
+		FxAABB.new(Fx.from_int(10), Fx.from_int(-30), Fx.from_int(48), Fx.from_int(-4)),
+		140, 20, 11, 9, Fx.from_int(10)
+	)
+	return data

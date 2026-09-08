@@ -87,6 +87,7 @@ func state_hash() -> int:
 		h = h * 31 + p.hitstun
 		h = h * 31 + p.blockstun
 		h = h * 31 + int(p.attack_active_hit_landed)
+		h = h * 31 + p.active_attack_key
 	h = h * 31 + hitstop
 	h = h * 31 + rng.state
 	h = h * 31 + frame

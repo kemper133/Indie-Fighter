@@ -30,21 +30,21 @@ data/             Frame data tables and per-character data files
 tests/desync/     Headless tests comparing local/remote state hashes
 ```
 
-## Controls (Phase 2 placeholder)
+## Controls (placeholder scheme)
 
-Hardcoded in `scripts/simulation/input/input_config.gd` — no remapping UI yet (that's a later phase). Movement: hold toward the opponent to walk forward, away to walk back or block.
+Hardcoded in `scripts/simulation/input/input_config.gd` — no remapping UI yet (that's a later phase). Hold toward the opponent to walk forward, away to walk back or block (standing or crouching depending on whether you're also holding down); hold up to jump.
 
-| | Left | Right | Up | Down | LP |
-|---|---|---|---|---|---|
-| P1 | ← | → | ↑ | ↓ | Z |
-| P2 | A | D | W | S | U |
+| | Left | Right | Up | Down | LP | MP | HP | LK | MK | HK |
+|---|---|---|---|---|---|---|---|---|---|---|
+| P1 | ← | → | ↑ | ↓ | Z | X | C | V | B | N |
+| P2 | A | D | W | S | U | I | O | J | K | L |
 
-(MP/HP/LK/MK/HK are bound too — see `InputConfig` — but only LP does anything until Phase 3 adds a real move list.)
+All six buttons throw a real attack now (`CharacterData.placeholder()`) — punches are chest-height and get slower/stronger/longer-reaching from LP to HP, kicks are lower and follow the same weight curve.
 
 ## Status
 
-Phase 0 (pre-production/tooling) and Phase 1 (deterministic foundation: fixed-point math, deterministic RNG, PlayerState/GameState) are complete. Phase 2 (input and core combat systems) is in place: deterministic keyboard input capture and a per-player InputBuffer, a numpad-notation MotionInput tracker (QCF/QCB/DP/RDP), fixed-point AABB hit/hurtbox collision (`scripts/simulation/collision/`), and hit resolution with hitstun/blockstun/hitstop/pushback, all wired together each tick by `scripts/simulation/simulation_step.gd`. There's a single placeholder move (`AttackData.test_jab()`) to exercise the whole pipeline end to end — walk into range, press LP (Z for P1 / U for P2), the opponent enters hitstun or blockstun depending on whether they were holding back.
+Phases 0–2 (tooling, deterministic foundation, input/collision/hit resolution) are complete. Phase 3 (frame data and character tooling) is in place: `CharacterStateMachine` (`scripts/simulation/state/character_state_machine.gd`) now owns all per-player transitions, including fixed-point gravity and a real jump/airborne arc and proactive `BLOCK_STANDING`/`BLOCK_CROUCHING` states entered just by holding back; `CharacterData` (`scripts/simulation/combat/character_data.gd`) gives both players a real six-button moveset instead of one hardcoded test move, with heavier buttons taking priority when several are held at once. There's also a first pass at rendering: `scripts/rendering/combat_view.gd` draws both players as colored rectangles (body, facing, active hitbox, hit/block flash) read entirely from simulation state — CLAUDE.md rule #5 (rendering never writes to simulation state) made concrete, and the game is visually playable for the first time even with zero sprite art. `tools/lint_sprite_palette.py` is ready to check the 15-color budget the moment real art shows up.
 
-Still open: no jump/vertical movement or gravity yet (deferred to keep Phase 2 scoped — see `simulation_step.gd`), no real per-character move list or frame-data resources (one hardcoded test move only), no rendering/sprites, and no rollback/snapshot wiring into actual netcode (Phase 4). `tests/desync/test_phase2_combat.gd` documents the expected behavior as headless GDScript assertions but isn't wired into a CI runner yet — verified during development via a Python port of the same logic (no reachable Godot binary in that environment) plus a live load-and-parse check in the real Godot 4.7.2 editor on this machine.
+Still open: no real per-character identity (one shared moveset, no roster), no crouch/airborne hurtbox variation (still one fixed standing hurtbox regardless of state), no high/low block mixups (all attacks are blockable by any block state), no sprite art, and no rollback/snapshot wiring into actual netcode (Phase 4). `tests/desync/test_phase3_state_machine.gd` documents the new jump/gravity and move-priority behavior as headless GDScript assertions, verified the same way as Phase 2: a Python port checked first (no reachable Godot binary in the environment that wrote the code), then a live load-and-parse check in the real Godot 4.7.2 editor on this machine (0 errors, 0 warnings on a cold project open).
 
 See `CLAUDE.md` for the engine decision record — Godot 4.x was chosen over Godot 3 + Castagne specifically to avoid tying this project to an engine line that's now in maintenance mode, which means the deterministic/rollback layer (Phases 1–4) is being built in-house rather than inherited from a framework.

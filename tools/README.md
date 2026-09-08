@@ -7,3 +7,9 @@ they can run in CI or a pre-commit hook without installing the engine.
   CLAUDE.md rule #2 forbids (`RigidBody2D`, `CharacterBody2D`, etc). Run it
   with `python3 tools/lint_no_native_physics.py` — exits non-zero if a
   hard-banned node type is found anywhere in the project.
+- `lint_sprite_palette.py` — scans `assets/**/*.png` for sheets exceeding
+  CLAUDE.md's 15-color-per-character budget. Requires Pillow
+  (`pip install Pillow --break-system-packages`); skips (exit 0) rather than
+  failing if Pillow isn't installed, since that's an environment gap, not a
+  palette violation. Passes trivially right now — there's no sprite art in
+  the repo yet — but will start actually checking the moment one lands.
