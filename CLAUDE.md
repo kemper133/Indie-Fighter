@@ -40,6 +40,7 @@ If this decision needs to be revisited later, treat it as a full Phase 0 redo �
 - Claude reads and edits only text-serialized engine files: `.gd`, `.tscn`, `.tres`, `.cfg`, `project.godot`, and source `.import` files. Never hand-edit Godot's generated binary/cache output (the `.godot/` import cache, compiled translation binaries, etc.) — regenerate those by opening the editor or reimporting.
 - `.gitignore` must exclude `.godot/` and any platform-specific rendering cache so diffs stay limited to meaningful text changes.
 - Any commit touching simulation-affecting code should note whether it changes the global state layout — that's what determines rollback/save-state compatibility and whether the desync test suite needs updating.
+- `project.godot` gets silently rewritten by the editor (confirmed Phase 2: opening the project after adding new `class_name` scripts bumped `config/features` to the real engine version and, in the same resave, dropped inline comments and any explicit setting that matched the engine's built-in default — e.g. `physics/common/physics_ticks_per_second=60` disappeared because 60 is already Godot's default). Treat comments in `project.godot` as non-durable: put rationale in CLAUDE.md or the relevant `.gd` file's own comments instead, and re-check rule-critical settings (like the 60Hz tick rate) are still explicit after any editor session that touches this file — don't rely on "it matches the default anyway" surviving the next resave silently.
 
 ## Frame data conventions
 

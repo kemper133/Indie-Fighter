@@ -21,6 +21,13 @@ var state_frame: int = 0  # frames elapsed since entering state_id
 var health: int = 1000
 var meter: int = 0
 
+# Added Phase 2 for hit resolution (see SimulationStep, CollisionSystem).
+var hitstun: int = 0             # frames remaining reacting to an unblocked hit
+var blockstun: int = 0           # frames remaining reacting to a blocked hit
+var attack_active_hit_landed: bool = false  # true once the current ATTACK's
+                                             # active window has connected,
+                                             # so it can't hit twice
+
 
 func duplicate_state() -> PlayerState:
 	var copy := PlayerState.new()
@@ -35,6 +42,8 @@ func to_dict() -> Dictionary:
 		"facing_right": facing_right,
 		"state_id": state_id, "state_frame": state_frame,
 		"health": health, "meter": meter,
+		"hitstun": hitstun, "blockstun": blockstun,
+		"attack_active_hit_landed": attack_active_hit_landed,
 	}
 
 
@@ -48,3 +57,6 @@ func from_dict(d: Dictionary) -> void:
 	state_frame = d["state_frame"]
 	health = d["health"]
 	meter = d["meter"]
+	hitstun = d["hitstun"]
+	blockstun = d["blockstun"]
+	attack_active_hit_landed = d["attack_active_hit_landed"]

@@ -24,5 +24,4 @@ func _physics_process(_delta: float) -> void:
 	# _delta is intentionally unused for simulation purposes: every tick is
 	# exactly 1/60s by construction, so gameplay code must never read _delta.
 	GameState.frame += 1
-	# Phase 2 (input) and Phase 3 (state machine) hook their per-player step
-	# functions in here once they exist.
+	SimulationStep.run()

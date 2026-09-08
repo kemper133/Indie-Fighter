@@ -11,6 +11,20 @@ var frame: int = 0
 var players: Array[PlayerState] = []
 var rng: DeterministicRng
 
+# Added Phase 2. Global (not per-player) hitstop: on a landed hit both
+# players freeze together for this many remaining frames — simplest correct
+# model, and it keeps hit resolution single-source-of-truth on GameState
+# rather than needing to reconcile two independent per-player freeze timers.
+# Part of simulation state: included in snapshot()/restore()/state_hash().
+var hitstop: int = 0
+
+# Added Phase 2. Per-player input history (see input/input_buffer.gd).
+# Deliberately NOT part of snapshot()/restore()/state_hash(): this is the
+# input log driving the simulation, not simulation state itself, and it must
+# survive a rollback restore untouched so already-received future inputs
+# aren't lost when resimulating from an earlier snapshot.
+var input_buffers: Array[InputBuffer] = []
+
 
 func _ready() -> void:
 	reset(1)
@@ -20,13 +34,24 @@ func _ready() -> void:
 ## data once that exists (Phase 4); 1 is a placeholder for solo dev/testing.
 func reset(seed_value: int) -> void:
 	frame = 0
+	hitstop = 0
 	players = [PlayerState.new(), PlayerState.new()]
+	# P1 on the left facing right, P2 on the right facing left — the usual
+	# fighting-game start. Auto-facing (SimulationStep._update_facing) keeps
+	# this correct as soon as the first frame runs regardless, but starting
+	# right avoids a one-frame wrong-facing hitbox on frame 0.
+	players[0].pos_x = Fx.from_int(120)
+	players[1].pos_x = Fx.from_int(264)
+	players[0].facing_right = true
+	players[1].facing_right = false
 	rng = DeterministicRng.new(seed_value)
+	input_buffers = [InputBuffer.new(), InputBuffer.new()]
 
 
 func snapshot() -> Dictionary:
 	return {
 		"frame": frame,
+		"hitstop": hitstop,
 		"players": [players[0].to_dict(), players[1].to_dict()],
 		"rng_state": rng.state,
 	}
@@ -34,6 +59,7 @@ func snapshot() -> Dictionary:
 
 func restore(state: Dictionary) -> void:
 	frame = state["frame"]
+	hitstop = state["hitstop"]
 	players[0].from_dict(state["players"][0])
 	players[1].from_dict(state["players"][1])
 	rng.state = state["rng_state"]
@@ -58,6 +84,10 @@ func state_hash() -> int:
 		h = h * 31 + p.state_frame
 		h = h * 31 + p.health
 		h = h * 31 + p.meter
+		h = h * 31 + p.hitstun
+		h = h * 31 + p.blockstun
+		h = h * 31 + int(p.attack_active_hit_landed)
+	h = h * 31 + hitstop
 	h = h * 31 + rng.state
 	h = h * 31 + frame
 	return h
