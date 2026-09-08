@@ -45,8 +45,15 @@ static func step(player: PlayerState, input: InputFrame, character_data: Charact
 static func _step_hitstun(player: PlayerState) -> void:
 	player.hitstun -= 1
 	player.vel_x = 0
+	if player.pos_y < 0:
+		_advance_vertical(player)
 	if player.hitstun <= 0:
-		_enter(player, CharacterStateId.Id.IDLE)
+		# Airborne hitstun returns to the airborne state so gravity continues;
+		# otherwise a player hit in the air could become IDLE above the ground.
+		_enter(
+			player,
+			CharacterStateId.Id.JUMP if player.pos_y < 0 else CharacterStateId.Id.IDLE
+		)
 	else:
 		player.state_frame += 1
 	_apply_position(player)
@@ -81,17 +88,23 @@ static func _step_attack(player: PlayerState, character_data: CharacterData) -> 
 static func _step_airborne(player: PlayerState, input: InputFrame) -> void:
 	var dx := input.dx()
 	player.vel_x = Fx.mul(Fx.from_int(dx), WALK_SPEED_FX)
-	player.vel_y += GRAVITY_FX
+	if _advance_vertical(player):
+		_enter(player, CharacterStateId.Id.IDLE)
+	else:
+		player.state_frame += 1
+	player.pos_x = Fx.clamp_fx(player.pos_x + player.vel_x, STAGE_MIN_X_FX, STAGE_MAX_X_FX)
 
+
+## Applies one gravity/vertical-motion frame and returns true on landing.
+static func _advance_vertical(player: PlayerState) -> bool:
+	player.vel_y += GRAVITY_FX
 	var next_pos_y := player.pos_y + player.vel_y
 	if next_pos_y >= 0:
 		player.pos_y = 0
 		player.vel_y = 0
-		_enter(player, CharacterStateId.Id.IDLE)
-	else:
-		player.pos_y = Fx.clamp_fx(next_pos_y, MAX_JUMP_HEIGHT_FX, 0)
-		player.state_frame += 1
-	player.pos_x = Fx.clamp_fx(player.pos_x + player.vel_x, STAGE_MIN_X_FX, STAGE_MAX_X_FX)
+		return true
+	player.pos_y = Fx.clamp_fx(next_pos_y, MAX_JUMP_HEIGHT_FX, 0)
+	return false
 
 
 ## Every state a grounded, uninterrupted player can freely leave this frame:

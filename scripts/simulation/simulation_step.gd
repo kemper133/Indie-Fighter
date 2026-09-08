@@ -5,26 +5,19 @@ class_name SimulationStep
 ## number they were sampled for.
 ##
 ## Order per frame: capture input -> (hitstop freeze check) -> per-player
-## state/movement step (CharacterStateMachine) -> facing -> build this
-## frame's hit/hurtboxes -> resolve collisions -> apply hit results.
+## state/movement step (CharacterStateMachine) -> resolve player pushboxes ->
+## facing -> build this frame's hit/hurtboxes -> resolve hits -> apply results.
 ##
 ## Phase 3 moved the actual per-player transition/movement logic out to
 ## CharacterStateMachine (see scripts/simulation/state/) once jump/gravity
 ## and proactive block states made it substantial enough to be its own
 ## file; this class is now purely the per-frame orchestrator.
 
+const Pushbox = preload("res://scripts/simulation/collision/pushbox.gd")
+
 # Shared by both players — there's no real per-character roster yet (no
 # sprite art, no distinct movesets). See character_data.gd.
 static var _character_data := CharacterData.placeholder()
-
-# Standing hurtbox, authored facing right, feet at pos_y == 0 ("grounded"):
-# head-to-feet in Y, centered in X. Fixed regardless of state for all of
-# Phase 3 — per-state hurtboxes (e.g. a shorter crouching box, a raised one
-# while airborne) are a later refinement once there's a reason to need them.
-static var _body_hurtbox_local := FxAABB.new(
-	Fx.from_int(-14), Fx.from_int(-70), Fx.from_int(14), Fx.from_int(0)
-)
-
 
 ## Read-only accessor for the rendering layer (CLAUDE.md rule #5: rendering
 ## reads simulation state/data, never writes to or duplicates it). Exposes
@@ -36,9 +29,10 @@ static func character_data() -> CharacterData:
 	return _character_data
 
 
-## Same rationale as character_data() above.
-static func body_hurtbox_local() -> FxAABB:
-	return _body_hurtbox_local
+## Same rationale as character_data() above. The visible programmer-art body
+## follows the exact state-specific hurtbox selected by simulation.
+static func body_hurtbox_local(player: PlayerState) -> FxAABB:
+	return _character_data.hurtbox_for(player)
 
 
 static func run() -> void:
@@ -72,6 +66,8 @@ static func advance(inputs: Array[InputFrame]) -> void:
 	for i in players.size():
 		CharacterStateMachine.step(players[i], inputs[i], _character_data)
 
+	var pushboxes := _collect_pushboxes(players)
+	CollisionSystem.resolve_pushboxes(players, pushboxes)
 	CharacterStateMachine.update_facing(players)
 
 	var active_hitboxes := _collect_active_hitboxes(players)
@@ -97,7 +93,14 @@ static func _collect_active_hitboxes(players: Array[PlayerState]) -> Array[Hitbo
 static func _collect_hurtboxes(players: Array[PlayerState]) -> Array[Hurtbox]:
 	var boxes: Array[Hurtbox] = []
 	for i in players.size():
-		boxes.append(Hurtbox.new(i, _body_hurtbox_local))
+		boxes.append(Hurtbox.new(i, _character_data.hurtbox_for(players[i])))
+	return boxes
+
+
+static func _collect_pushboxes(players: Array[PlayerState]) -> Array[Pushbox]:
+	var boxes: Array[Pushbox] = []
+	for i in players.size():
+		boxes.append(Pushbox.new(i, _character_data.pushbox_for(players[i])))
 	return boxes
 
 

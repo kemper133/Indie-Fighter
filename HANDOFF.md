@@ -48,7 +48,7 @@ The first Codex change set:
 Run all GDScript tests from the repository root:
 
 ```sh
-godot --headless --path . --scene res://tests/desync/test_runner.tscn
+godot --headless --path . --scene res://tests/desync/test_runner.tscn --quit-after 600
 ```
 
 Also run the repository hygiene checks:
@@ -58,14 +58,23 @@ python tools/lint_no_native_physics.py
 python tools/lint_sprite_palette.py
 ```
 
-At this handoff, 14 GDScript assertions pass, including deterministic replay
+At the first Codex handoff, 14 GDScript assertions passed, including deterministic replay
 after a state snapshot restore. Both hygiene checks pass. The main scene also
 completes a short headless smoke run without project script errors.
 
+The subsequent local-play collision pass brings the current total to 19
+passing GDScript assertions and adds state-specific standing,
+crouching, and airborne hurtboxes plus deterministic two-player pushbox
+separation. Pushbox penetration is divided between both players, with excess
+displacement transferred away from a pinned stage edge. Airborne fighters only
+push grounded fighters while their vertical boxes actually overlap. Airborne
+hitstun also continues gravity and returns to the jump state on recovery, so an
+air hit cannot strand a fighter above the ground.
+
 ## Known gaps and next work
 
-The immediate next implementation task is deterministic player pushboxes plus
-state-specific standing, crouching, and airborne hurtboxes. Follow that with:
+The immediate next implementation task is attack height metadata and correct
+standing/crouching guard rules. Follow that with:
 
 1. attack height metadata and correct standing/crouching guard rules;
 2. input edge detection and charge-motion recognition;
@@ -75,7 +84,6 @@ state-specific standing, crouching, and airborne hurtboxes. Follow that with:
 
 Other known limitations:
 
-- no player-to-player body collision yet, so fighters can overlap;
 - one shared placeholder six-button moveset;
 - attacks are level-triggered while held rather than triggered on a press edge;
 - `MotionInput` recognizes QCF/QCB/DP/RDP but not the roadmap's promised charge

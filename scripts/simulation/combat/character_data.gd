@@ -15,6 +15,15 @@ extends RefCounted
 
 var moves: Dictionary = {}  # InputConfig.Btn -> AttackData
 
+# Collision geometry is immutable character data, not frame state. Boxes are
+# authored facing right in Q16.16 coordinates relative to the fighter origin.
+var standing_hurtbox: FxAABB
+var crouching_hurtbox: FxAABB
+var airborne_hurtbox: FxAABB
+var standing_pushbox: FxAABB
+var crouching_pushbox: FxAABB
+var airborne_pushbox: FxAABB
+
 # Checked in this order so only one move fires when multiple buttons are
 # held in the same frame — heavier buttons win, matching the usual
 # fighting-game convention of higher buttons overriding a lower one.
@@ -40,8 +49,42 @@ func pressed_move_button(input: InputFrame) -> int:
 	return -1
 
 
+func hurtbox_for(player: PlayerState) -> FxAABB:
+	if player.pos_y < 0 or player.state_id == CharacterStateId.Id.JUMP:
+		return airborne_hurtbox
+	if player.state_id in [CharacterStateId.Id.CROUCH, CharacterStateId.Id.BLOCK_CROUCHING]:
+		return crouching_hurtbox
+	return standing_hurtbox
+
+
+func pushbox_for(player: PlayerState) -> FxAABB:
+	if player.pos_y < 0 or player.state_id == CharacterStateId.Id.JUMP:
+		return airborne_pushbox
+	if player.state_id in [CharacterStateId.Id.CROUCH, CharacterStateId.Id.BLOCK_CROUCHING]:
+		return crouching_pushbox
+	return standing_pushbox
+
+
 static func placeholder() -> CharacterData:
 	var data := CharacterData.new()
+	data.standing_hurtbox = FxAABB.new(
+		Fx.from_int(-14), Fx.from_int(-70), Fx.from_int(14), Fx.from_int(0)
+	)
+	data.crouching_hurtbox = FxAABB.new(
+		Fx.from_int(-16), Fx.from_int(-42), Fx.from_int(16), Fx.from_int(0)
+	)
+	data.airborne_hurtbox = FxAABB.new(
+		Fx.from_int(-13), Fx.from_int(-58), Fx.from_int(13), Fx.from_int(-8)
+	)
+	data.standing_pushbox = FxAABB.new(
+		Fx.from_int(-12), Fx.from_int(-68), Fx.from_int(12), Fx.from_int(0)
+	)
+	data.crouching_pushbox = FxAABB.new(
+		Fx.from_int(-14), Fx.from_int(-40), Fx.from_int(14), Fx.from_int(0)
+	)
+	data.airborne_pushbox = FxAABB.new(
+		Fx.from_int(-11), Fx.from_int(-54), Fx.from_int(11), Fx.from_int(-8)
+	)
 	# Punches: chest-height box, reach grows with weight.
 	data.moves[InputConfig.Btn.LP] = AttackData.new(
 		4, 3, 8,

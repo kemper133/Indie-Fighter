@@ -1,8 +1,7 @@
 class_name Hurtbox
 extends RefCounted
-## A body region that can be hit. Phase 2 gives every player exactly one,
-## fixed regardless of state; per-state hurtboxes (e.g. a smaller crouching
-## box) belong to Phase 3's real state machine.
+## A body region that can be hit. CharacterData selects standing, crouching,
+## or airborne geometry from the owner's deterministic state each frame.
 
 var owner_index: int
 var local_box: FxAABB

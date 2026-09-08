@@ -2,13 +2,18 @@ extends RefCounted
 ## Headless assertion tests for Phase 3's jump/gravity integration and
 ## CharacterData move-priority selection. Same status as
 ## Run through the shared scene-based harness:
-##   godot --headless --path . --scene res://tests/desync/test_runner.tscn
+##   godot --headless --path . --scene res://tests/desync/test_runner.tscn --quit-after 600
 
 func run_all() -> void:
 	test_jump_returns_to_ground_and_ends_idle()
 	test_jump_deterministic_across_runs()
 	test_priority_picks_heaviest_button()
 	test_block_states_entered_and_exited_by_input()
+	test_state_specific_collision_boxes()
+	test_pushboxes_separate_grounded_players()
+	test_pushbox_stage_edge_transfers_displacement()
+	test_airborne_player_can_pass_over_grounded_player()
+	test_airborne_hitstun_does_not_strand_player()
 	print("ALL PHASE 3 GDSCRIPT TESTS PASSED")
 
 
@@ -75,3 +80,85 @@ func test_block_states_entered_and_exited_by_input() -> void:
 	CharacterStateMachine._step_grounded_free(p, neutral, data)
 	assert(p.state_id == CharacterStateId.Id.IDLE)
 	print("test_block_states_entered_and_exited_by_input: PASS")
+
+
+func test_state_specific_collision_boxes() -> void:
+	var data := CharacterData.placeholder()
+	var p := PlayerState.new()
+	var standing := data.hurtbox_for(p)
+	p.state_id = CharacterStateId.Id.CROUCH
+	var crouching := data.hurtbox_for(p)
+	p.state_id = CharacterStateId.Id.JUMP
+	p.pos_y = Fx.from_int(-10)
+	var airborne := data.hurtbox_for(p)
+	assert(crouching.min_y > standing.min_y)
+	assert(airborne.max_y < 0)
+	print("test_state_specific_collision_boxes: PASS")
+
+
+func test_pushboxes_separate_grounded_players() -> void:
+	GameState.reset(1)
+	GameState.players[0].pos_x = Fx.from_int(100)
+	GameState.players[1].pos_x = Fx.from_int(110)
+	var boxes := SimulationStep._collect_pushboxes(GameState.players)
+	CollisionSystem.resolve_pushboxes(GameState.players, boxes)
+	var left := boxes[0].world_box(
+		GameState.players[0].pos_x, GameState.players[0].pos_y,
+		GameState.players[0].facing_right
+	)
+	var right := boxes[1].world_box(
+		GameState.players[1].pos_x, GameState.players[1].pos_y,
+		GameState.players[1].facing_right
+	)
+	assert(not left.intersects(right))
+	assert(GameState.players[0].pos_x < GameState.players[1].pos_x)
+	print("test_pushboxes_separate_grounded_players: PASS")
+
+
+func test_pushbox_stage_edge_transfers_displacement() -> void:
+	GameState.reset(1)
+	var p1: PlayerState = GameState.players[0]
+	var p2: PlayerState = GameState.players[1]
+	p1.pos_x = CharacterStateMachine.STAGE_MIN_X_FX
+	p2.pos_x = p1.pos_x + Fx.from_int(10)
+	var boxes := SimulationStep._collect_pushboxes(GameState.players)
+	CollisionSystem.resolve_pushboxes(GameState.players, boxes)
+	assert(p1.pos_x == CharacterStateMachine.STAGE_MIN_X_FX)
+	assert(p2.pos_x == p1.pos_x + Fx.from_int(24))
+	print("test_pushbox_stage_edge_transfers_displacement: PASS")
+
+
+func test_airborne_player_can_pass_over_grounded_player() -> void:
+	GameState.reset(1)
+	var p1: PlayerState = GameState.players[0]
+	var p2: PlayerState = GameState.players[1]
+	p1.pos_x = Fx.from_int(120)
+	p2.pos_x = Fx.from_int(120)
+	p1.state_id = CharacterStateId.Id.JUMP
+	p1.pos_y = Fx.from_int(-80)
+	var before_p1 := p1.pos_x
+	var before_p2 := p2.pos_x
+	var boxes := SimulationStep._collect_pushboxes(GameState.players)
+	CollisionSystem.resolve_pushboxes(GameState.players, boxes)
+	assert(p1.pos_x == before_p1 and p2.pos_x == before_p2)
+	print("test_airborne_player_can_pass_over_grounded_player: PASS")
+
+
+func test_airborne_hitstun_does_not_strand_player() -> void:
+	var data := CharacterData.placeholder()
+	var p := PlayerState.new()
+	p.pos_y = Fx.from_int(-30)
+	p.vel_y = 0
+	p.state_id = CharacterStateId.Id.HITSTUN
+	p.hitstun = 2
+	var neutral := InputFrame.new()
+	CharacterStateMachine.step(p, neutral, data)
+	CharacterStateMachine.step(p, neutral, data)
+	assert(p.state_id == CharacterStateId.Id.JUMP)
+
+	var safety := 0
+	while p.state_id == CharacterStateId.Id.JUMP and safety < 180:
+		CharacterStateMachine.step(p, neutral, data)
+		safety += 1
+	assert(p.state_id == CharacterStateId.Id.IDLE and p.pos_y == 0)
+	print("test_airborne_hitstun_does_not_strand_player: PASS")

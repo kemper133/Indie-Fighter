@@ -18,8 +18,10 @@ Headless GDScript tests live under `tests/desync/`. Run the complete suite
 from the repository root with:
 
 ```sh
-godot --headless --path . --scene res://tests/desync/test_runner.tscn
+godot --headless --path . --scene res://tests/desync/test_runner.tscn --quit-after 600
 ```
 
 The scene-based runner is intentional: it initializes the same project
-autoloads used by the game before exercising integration tests.
+autoloads used by the game before exercising integration tests. The iteration
+limit is a safety net so a parse error in the runner cannot leave a headless
+process running indefinitely.

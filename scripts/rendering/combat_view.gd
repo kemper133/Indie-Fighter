@@ -82,7 +82,7 @@ func _hurtbox_local_rect(player: PlayerState) -> FxAABB:
 	# Mirrors Hurtbox.world_box()'s own mirroring but returns local
 	# (position-relative) coordinates since this file draws relative to
 	# `origin`, not in world space, for the body box specifically.
-	var local := SimulationStep.body_hurtbox_local()
+	var local := SimulationStep.body_hurtbox_local(player)
 	if player.facing_right:
 		return local
 	return FxAABB.new(-local.max_x, local.min_y, -local.min_x, local.max_y)

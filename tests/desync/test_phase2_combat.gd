@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## Run through the scene-based test harness so project autoloads such as
 ## GameState exist exactly as they do in the game:
-##   godot --headless --path . --scene res://tests/desync/test_runner.tscn
+##   godot --headless --path . --scene res://tests/desync/test_runner.tscn --quit-after 600
 ##
 ## Every test is a plain assert() — a failure aborts with a stack trace
 ## pointing at the exact assertion, no test framework needed for this scale.
