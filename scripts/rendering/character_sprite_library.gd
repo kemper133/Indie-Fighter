@@ -1,12 +1,23 @@
 class_name CharacterSpriteLibrary
 extends RefCounted
-## Presentation-only lookup for generated placeholder idle strips. Simulation
-## never references these textures; both combat and menus may read them.
+## Presentation-only lookup for generated prototype animation atlases. The
+## remaining roster falls back to idle strips until its full atlas is authored.
+## Simulation never references these textures.
 
 const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
 const FRAME_WIDTH: int = 64
 const FRAME_HEIGHT: int = 96
 const FRAME_COUNT: int = 4
+
+const ANIM_IDLE: int = 0
+const ANIM_WALK: int = 1
+const ANIM_JUMP: int = 2
+const ANIM_CROUCH: int = 3
+const ANIM_BLOCK: int = 4
+const ANIM_HIT: int = 5
+const ANIM_ATTACK: int = 6
+const ANIM_SPECIAL: int = 7
+const ANIMATION_COUNT: int = 8
 
 const IDLE_STRIPS := {
 	CharacterRoster.Id.BIG_MONSTER: preload("res://assets/characters/big_monster_idle.png"),
@@ -21,15 +32,34 @@ const IDLE_STRIPS := {
 	CharacterRoster.Id.CULT_LEADER: preload("res://assets/characters/cult_leader_idle.png"),
 }
 
+const PROTOTYPE_ATLASES := {
+	CharacterRoster.Id.BIG_MONSTER: preload("res://assets/characters/big_monster_prototype_atlas.png"),
+	CharacterRoster.Id.LUCHADOR: preload("res://assets/characters/luchador_prototype_atlas.png"),
+}
+
 
 static func texture_for(character_id: int) -> Texture2D:
-	return IDLE_STRIPS.get(character_id)
+	return PROTOTYPE_ATLASES.get(character_id, IDLE_STRIPS.get(character_id))
+
+
+static func has_prototype_atlas(character_id: int) -> bool:
+	return PROTOTYPE_ATLASES.has(character_id)
 
 
 static func frame_region(frame_index: int) -> Rect2:
 	return Rect2(
 		posmod(frame_index, FRAME_COUNT) * FRAME_WIDTH,
 		0,
+		FRAME_WIDTH,
+		FRAME_HEIGHT
+	)
+
+
+static func animation_region(character_id: int, animation_id: int, frame_index: int) -> Rect2:
+	var row := animation_id if has_prototype_atlas(character_id) else ANIM_IDLE
+	return Rect2(
+		posmod(frame_index, FRAME_COUNT) * FRAME_WIDTH,
+		row * FRAME_HEIGHT,
 		FRAME_WIDTH,
 		FRAME_HEIGHT
 	)

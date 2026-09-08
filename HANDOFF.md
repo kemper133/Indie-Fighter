@@ -172,22 +172,32 @@ lantern, chair, or staff), drawn by `CombatView`; collision remains ordinary
 frame-data hitboxes. This leaves `STATE_SCHEMA_VERSION` at `4` and brings the
 suite to 45 passing assertions.
 
+The first full-animation vertical slice gives Big Monster and Luchador dedicated
+idle, walk, jump, crouch, block, hit-reaction, normal-strike, and signature-
+strike rows. `prepare_character_animation_atlas.gd` combines each fighter's
+seven generated sources with the existing idle strip and performs one shared
+15-colour quantization pass across the resulting 256×768 atlas. `CombatView`
+selects rows and frames strictly from `PlayerState` and immutable character
+data; no animation callback affects simulation. The other eight fighters retain
+idle-strip fallback behavior. This is presentation-only, leaves
+`STATE_SCHEMA_VERSION` at `4`, and brings the suite to 46 passing assertions.
+
 ## Known gaps and next work
 
 The immediate next implementation task is deeper character-specific animation
 and mechanics. Continue with:
 
-1. authored state-specific/attack sprites using the current atlas pipeline;
-2. archetype mechanics such as armor, interference, and followers;
-3. training/practice tools for inspecting frame data and inputs;
-4. rollback/networking only when local-play priorities permit.
+1. playtest and tune the Big Monster/Luchador movement and strike matchup;
+2. add training/practice tools for inspecting frame data and inputs;
+3. expand the proven animation pipeline to the other eight fighters;
+4. add archetype mechanics, then return to rollback when priorities permit.
 
 Other known limitations:
 
 - all roster entries have two specials but still derive their six normals from
   one parametrically tuned base rather than unique authored kits;
-- no authored attack/state animation sheets, music, or networking; no grapple
-  system is planned by design;
+- eight roster members still lack state/attack atlases; no authored music or
+  networking; no grapple system is planned by design;
 - the tests are locally runnable but not connected to CI.
 
 Any change to `PlayerState`, `GameState.snapshot()`, or `state_hash()` changes

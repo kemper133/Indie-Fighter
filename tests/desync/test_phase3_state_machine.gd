@@ -9,6 +9,7 @@ const CharacterSelectView = preload("res://scripts/rendering/character_select_vi
 const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite_library.gd")
 const StageView = preload("res://scripts/rendering/stage_view.gd")
 const StageLibrary = preload("res://scripts/rendering/stage_library.gd")
+const CombatView = preload("res://scripts/rendering/combat_view.gd")
 
 func run_all() -> void:
 	test_jump_returns_to_ground_and_ends_idle()
@@ -37,6 +38,7 @@ func run_all() -> void:
 	test_second_round_win_ends_match()
 	test_round_flow_survives_snapshot_restore()
 	test_sprite_library_covers_roster()
+	test_vertical_slice_uses_state_animation_rows()
 	test_stage_layers_match_render_contract()
 	test_stage_selection_is_seeded_and_serialized()
 	test_only_one_stage_is_wrestling_themed()
@@ -440,8 +442,33 @@ func test_sprite_library_covers_roster() -> void:
 		var texture: Texture2D = CharacterSpriteLibrary.texture_for(character_id)
 		assert(texture != null)
 		assert(texture.get_width() == CharacterSpriteLibrary.FRAME_WIDTH * CharacterSpriteLibrary.FRAME_COUNT)
-		assert(texture.get_height() == CharacterSpriteLibrary.FRAME_HEIGHT)
+		var expected_rows := (
+			CharacterSpriteLibrary.ANIMATION_COUNT
+			if CharacterSpriteLibrary.has_prototype_atlas(character_id) else 1
+		)
+		assert(texture.get_height() == CharacterSpriteLibrary.FRAME_HEIGHT * expected_rows)
 	print("test_sprite_library_covers_roster: PASS")
+
+
+func test_vertical_slice_uses_state_animation_rows() -> void:
+	assert(CharacterSpriteLibrary.has_prototype_atlas(CharacterRoster.Id.BIG_MONSTER))
+	assert(CharacterSpriteLibrary.has_prototype_atlas(CharacterRoster.Id.LUCHADOR))
+	assert(not CharacterSpriteLibrary.has_prototype_atlas(CharacterRoster.Id.CULT_LEADER))
+	var view := CombatView.new()
+	var player := PlayerState.new()
+	player.state_id = CharacterStateId.Id.WALK_FORWARD
+	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_WALK)
+	player.state_id = CharacterStateId.Id.HITSTUN
+	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_HIT)
+	player.state_id = CharacterStateId.Id.ATTACK
+	player.active_attack_key = CharacterData.SIGNATURE_KEY_BASE
+	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_SPECIAL)
+	var special_region := CharacterSpriteLibrary.animation_region(
+		CharacterRoster.Id.LUCHADOR, CharacterSpriteLibrary.ANIM_SPECIAL, 2
+	)
+	assert(special_region.position == Vector2(128, 7 * CharacterSpriteLibrary.FRAME_HEIGHT))
+	view.free()
+	print("test_vertical_slice_uses_state_animation_rows: PASS")
 
 
 func test_stage_layers_match_render_contract() -> void:

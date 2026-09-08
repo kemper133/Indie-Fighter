@@ -188,6 +188,7 @@ func _draw_character_sprite(
 	var texture: Texture2D = CharacterSpriteLibrary.texture_for(character_data.character_id)
 	if texture == null:
 		return
+	var animation_id := _animation_id(player)
 	var frame_index := _animation_frame(player, character_data)
 	var destination := Rect2(
 		-CharacterSpriteLibrary.FRAME_WIDTH / 2.0,
@@ -200,10 +201,33 @@ func _draw_character_sprite(
 	draw_texture_rect_region(
 		texture,
 		destination,
-		CharacterSpriteLibrary.frame_region(frame_index),
+		CharacterSpriteLibrary.animation_region(
+			character_data.character_id, animation_id, frame_index
+		),
 		modulate
 	)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _animation_id(player: PlayerState) -> int:
+	match player.state_id:
+		CharacterStateId.Id.WALK_FORWARD, CharacterStateId.Id.WALK_BACKWARD:
+			return CharacterSpriteLibrary.ANIM_WALK
+		CharacterStateId.Id.JUMP:
+			return CharacterSpriteLibrary.ANIM_JUMP
+		CharacterStateId.Id.CROUCH:
+			return CharacterSpriteLibrary.ANIM_CROUCH
+		CharacterStateId.Id.BLOCK_STANDING, CharacterStateId.Id.BLOCK_CROUCHING, CharacterStateId.Id.BLOCKSTUN:
+			return CharacterSpriteLibrary.ANIM_BLOCK
+		CharacterStateId.Id.HITSTUN:
+			return CharacterSpriteLibrary.ANIM_HIT
+		CharacterStateId.Id.ATTACK:
+			return (
+				CharacterSpriteLibrary.ANIM_SPECIAL
+				if player.active_attack_key >= CharacterData.SIGNATURE_KEY_BASE
+				else CharacterSpriteLibrary.ANIM_ATTACK
+			)
+	return CharacterSpriteLibrary.ANIM_IDLE
 
 
 func _animation_frame(player: PlayerState, character_data: CharacterData) -> int:
@@ -218,11 +242,23 @@ func _animation_frame(player: PlayerState, character_data: CharacterData) -> int
 		CharacterStateId.Id.WALK_FORWARD, CharacterStateId.Id.WALK_BACKWARD:
 			return player.state_frame / WALK_FRAME_HOLD
 		CharacterStateId.Id.JUMP:
+			var estimated_airtime := maxi(
+				1, 2 * -character_data.jump_impulse_fx / character_data.gravity_fx
+			)
+			return mini(
+				CharacterSpriteLibrary.FRAME_COUNT - 1,
+				player.state_frame * CharacterSpriteLibrary.FRAME_COUNT / estimated_airtime
+			)
+		CharacterStateId.Id.CROUCH:
+			return mini(3, player.state_frame / 4)
+		CharacterStateId.Id.BLOCK_STANDING:
 			return 1
-		CharacterStateId.Id.CROUCH, CharacterStateId.Id.BLOCK_CROUCHING:
-			return 2
-		CharacterStateId.Id.HITSTUN, CharacterStateId.Id.BLOCKSTUN:
+		CharacterStateId.Id.BLOCK_CROUCHING:
 			return 3
+		CharacterStateId.Id.BLOCKSTUN:
+			return 2
+		CharacterStateId.Id.HITSTUN:
+			return mini(3, player.state_frame / 4)
 	return GameState.frame / IDLE_FRAME_HOLD + player.character_id
 
 
