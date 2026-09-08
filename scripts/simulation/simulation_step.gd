@@ -58,8 +58,15 @@ static func advance(inputs: Array[InputFrame]) -> void:
 	var players := GameState.players
 	assert(inputs.size() == players.size(), "SimulationStep.advance requires one input per player")
 
+	# Round announcements, between-round resets, and match-over are deterministic
+	# frozen phases. Hitstop also freezes the visible round clock.
+	if GameState.round_phase != GameState.RoundPhase.FIGHT:
+		GameState.tick_round_flow()
+		return
 	if GameState.hitstop > 0:
 		GameState.hitstop -= 1
+		return
+	if not GameState.tick_round_flow():
 		return
 
 	for i in players.size():
@@ -78,6 +85,7 @@ static func advance(inputs: Array[InputFrame]) -> void:
 		var events := CollisionSystem.resolve_hits(players, active_hitboxes, hurtboxes)
 		for event in events:
 			_apply_hit(players, inputs, event)
+	GameState.evaluate_round_end()
 
 
 static func _collect_active_hitboxes(players: Array[PlayerState]) -> Array[Hitbox]:

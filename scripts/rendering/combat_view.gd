@@ -37,18 +37,65 @@ func _draw() -> void:
 		var data := SimulationStep.character_data(i)
 		_draw_player(player, i, data)
 		_draw_player_hud(player, i, data)
+	_draw_match_hud()
 
 
 func _draw_player_hud(player: PlayerState, index: int, data: CharacterData) -> void:
 	var font := ThemeDB.fallback_font
-	var x := 8.0 if index == 0 else 206.0
+	var x := 12.0 if index == 0 else 202.0
 	var alignment := HORIZONTAL_ALIGNMENT_LEFT if index == 0 else HORIZONTAL_ALIGNMENT_RIGHT
-	draw_string(font, Vector2(x, 14), data.display_name, alignment, 170.0, 10, BODY_COLOR[index])
-	draw_string(font, Vector2(x, 25), "HP %d/%d" % [player.health, data.max_health], alignment, 170.0, 9, Color.WHITE)
+	draw_string(font, Vector2(x, 12), data.display_name, alignment, 170.0, 9, BODY_COLOR[index])
+	_draw_health_bar(player, index, data)
 	if player.state_id == CharacterStateId.Id.ATTACK:
 		var attack := data.get_move(player.active_attack_key)
 		if attack != null:
-			draw_string(font, Vector2(x, 36), attack.move_name, alignment, 170.0, 8, Color("f3e6a2"))
+			draw_string(font, Vector2(x, 35), attack.move_name, alignment, 170.0, 8, Color("f3e6a2"))
+
+
+func _draw_health_bar(player: PlayerState, index: int, data: CharacterData) -> void:
+	var outer := Rect2(12.0 if index == 0 else 222.0, 17.0, 150.0, 10.0)
+	draw_rect(outer, Color("d7d0b5"), true)
+	var inner := Rect2(outer.position + Vector2(2, 2), Vector2(146, 6))
+	draw_rect(inner, Color("391b20"), true)
+	var fill_width: float = floorf(146.0 * float(player.health) / float(data.max_health))
+	var fill_x: float = inner.position.x if index == 0 else inner.end.x - fill_width
+	draw_rect(Rect2(fill_x, inner.position.y, fill_width, inner.size.y), Color("e7b83b"), true)
+
+
+func _draw_match_hud() -> void:
+	var font := ThemeDB.fallback_font
+	var seconds := ceili(float(GameState.round_timer) / 60.0)
+	draw_string(font, Vector2(172, 22), "%02d" % seconds, HORIZONTAL_ALIGNMENT_CENTER, 40, 16, Color.WHITE)
+	for player_index in 2:
+		var start_x := 15.0 if player_index == 0 else 354.0
+		var direction := 1.0 if player_index == 0 else -1.0
+		for win_index in GameState.ROUNDS_TO_WIN:
+			var color := Color("f3e6a2") if win_index < GameState.round_wins[player_index] else Color("463f45")
+			draw_circle(Vector2(start_x + direction * win_index * 9.0, 34), 3.0, color)
+
+	var announcement := ""
+	match GameState.round_phase:
+		GameState.RoundPhase.INTRO:
+			announcement = (
+				"ROUND %d" % GameState.round_number
+				if GameState.phase_timer > 30 else "FIGHT!"
+			)
+		GameState.RoundPhase.ROUND_OVER:
+			announcement = _round_result_text()
+		GameState.RoundPhase.MATCH_OVER:
+			announcement = "PLAYER %d WINS THE MATCH" % (GameState.match_winner + 1)
+	if not announcement.is_empty():
+		draw_string(font, Vector2(0, 82), announcement, HORIZONTAL_ALIGNMENT_CENTER, 384, 18, Color("f3e6a2"))
+	if GameState.round_phase == GameState.RoundPhase.MATCH_OVER:
+		draw_string(font, Vector2(0, 103), "LP REMATCH   LK CHARACTER SELECT", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
+
+
+func _round_result_text() -> String:
+	var ko := GameState.players[0].health == 0 or GameState.players[1].health == 0
+	var reason := "KO" if ko else "TIME UP"
+	if GameState.round_winner < 0:
+		return "%s - DRAW" % reason
+	return "%s - PLAYER %d WINS" % [reason, GameState.round_winner + 1]
 
 
 func _draw_player(player: PlayerState, index: int, character_data: CharacterData) -> void:

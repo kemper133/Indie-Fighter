@@ -26,6 +26,11 @@ func run_all() -> void:
 	test_every_archetype_has_unique_signature_move()
 	test_big_monster_charge_signature_activates()
 	test_luchador_qcf_signature_activates()
+	test_match_intro_freezes_fighters()
+	test_ko_awards_round_and_resets_fighters()
+	test_timeout_compares_health_proportion()
+	test_second_round_win_ends_match()
+	test_round_flow_survives_snapshot_restore()
 	print("ALL PHASE 3 GDSCRIPT TESTS PASSED")
 
 
@@ -310,3 +315,76 @@ func test_luchador_qcf_signature_activates() -> void:
 	assert(player.active_attack_key == data.signature_move_key)
 	assert(data.get_move(player.active_attack_key).move_name == "Cometa Rana")
 	print("test_luchador_qcf_signature_activates: PASS")
+
+
+func test_match_intro_freezes_fighters() -> void:
+	GameState.start_match(CharacterRoster.DEFAULT_MATCHUP, 10)
+	var starting_positions := [GameState.players[0].pos_x, GameState.players[1].pos_x]
+	var neutral: Array[InputFrame] = [InputFrame.new(), InputFrame.new()]
+	for _frame in GameState.INTRO_FRAMES:
+		SimulationStep.advance(neutral)
+	assert(GameState.round_phase == GameState.RoundPhase.FIGHT)
+	assert(GameState.round_timer == GameState.ROUND_TIME_FRAMES)
+	assert(GameState.players[0].pos_x == starting_positions[0])
+	assert(GameState.players[1].pos_x == starting_positions[1])
+	print("test_match_intro_freezes_fighters: PASS")
+
+
+func test_ko_awards_round_and_resets_fighters() -> void:
+	GameState.reset(11)
+	GameState.players[1].health = 0
+	GameState.evaluate_round_end()
+	assert(GameState.round_phase == GameState.RoundPhase.ROUND_OVER)
+	assert(GameState.round_winner == 0 and GameState.round_wins == [1, 0])
+	var neutral: Array[InputFrame] = [InputFrame.new(), InputFrame.new()]
+	for _frame in GameState.ROUND_OVER_FRAMES:
+		SimulationStep.advance(neutral)
+	assert(GameState.round_phase == GameState.RoundPhase.INTRO)
+	assert(GameState.round_number == 2)
+	assert(
+		GameState.players[1].health
+		== CharacterRoster.create(GameState.players[1].character_id).max_health
+	)
+	print("test_ko_awards_round_and_resets_fighters: PASS")
+
+
+func test_timeout_compares_health_proportion() -> void:
+	GameState.reset(12)
+	GameState.players[0].health = 700  # 50% of Big Monster's 1400 health.
+	GameState.players[1].health = 600  # More than 50% of Luchador's 950 health.
+	GameState.round_timer = 1
+	var neutral: Array[InputFrame] = [InputFrame.new(), InputFrame.new()]
+	SimulationStep.advance(neutral)
+	assert(GameState.round_phase == GameState.RoundPhase.ROUND_OVER)
+	assert(GameState.round_winner == 1 and GameState.round_wins == [0, 1])
+	print("test_timeout_compares_health_proportion: PASS")
+
+
+func test_second_round_win_ends_match() -> void:
+	GameState.reset(13)
+	GameState.round_wins[0] = 1
+	GameState.players[1].health = 0
+	GameState.evaluate_round_end()
+	assert(GameState.round_phase == GameState.RoundPhase.MATCH_OVER)
+	assert(GameState.match_winner == 0 and GameState.round_wins == [2, 0])
+	print("test_second_round_win_ends_match: PASS")
+
+
+func test_round_flow_survives_snapshot_restore() -> void:
+	GameState.reset(14)
+	GameState.round_phase = GameState.RoundPhase.ROUND_OVER
+	GameState.phase_timer = 37
+	GameState.round_timer = 1234
+	GameState.round_number = 2
+	GameState.round_wins = [1, 0]
+	GameState.round_winner = 0
+	var saved := GameState.snapshot()
+	var expected_hash := GameState.state_hash()
+	GameState.round_phase = GameState.RoundPhase.MATCH_OVER
+	GameState.phase_timer = 0
+	GameState.round_wins = [2, 0]
+	GameState.restore(saved)
+	assert(GameState.state_hash() == expected_hash)
+	assert(GameState.round_phase == GameState.RoundPhase.ROUND_OVER)
+	assert(GameState.phase_timer == 37 and GameState.round_wins == [1, 0])
+	print("test_round_flow_survives_snapshot_restore: PASS")

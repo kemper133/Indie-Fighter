@@ -112,21 +112,31 @@ Combat displays the active move name. This does not change serialized state
 layout (`STATE_SCHEMA_VERSION` remains `2`). Commands and deferred mechanics are
 listed in `data/characters/README.md`. The suite contains 34 passing assertions.
 
+The round-flow pass adds a deterministic first-to-two match loop: 99-second
+round clock, intro/fight freeze, KO and proportional-health timeout judging,
+between-round fighter resets, round-win tracking, and match victory. All match
+variables live in `GameState`, snapshots, and `state_hash()`. This **changes the
+serialized frame-state layout**; `STATE_SCHEMA_VERSION` is now `3`, so schema-2
+snapshots are intentionally incompatible. The combat presentation now includes
+health bars, timer, win markers, announcements, and match-over navigation. Either
+player's LP rematches with the same characters; either player's LK returns to
+character select. The suite contains 39 passing assertions.
+
 ## Known gaps and next work
 
-The immediate next implementation task is round flow and health-bar UI, followed
-by deeper character-specific mechanics. Continue with:
+The immediate next implementation task is the first real visual-content pass,
+followed by deeper character-specific mechanics. Continue with:
 
-1. health bars, KO/round flow, and rematch/character-select navigation;
-2. deeper specials, throws, and archetype mechanics;
-3. sprite animation, stage presentation, and audio;
+1. palette-compliant placeholder sprite sheets and basic animation playback;
+2. a three-layer stage presentation and initial audio cues;
+3. deeper specials, throws, and archetype mechanics;
 4. rollback/networking only when local-play priorities permit.
 
 Other known limitations:
 
 - all roster entries have one signature attack but still derive their six
   normals from one parametrically tuned base rather than unique authored kits;
-- no actual sprite art, animation assets, stage, UI, match flow, or networking;
+- no actual sprite art, animation assets, stage, audio, or networking;
 - the tests are locally runnable but not connected to CI.
 
 Any change to `PlayerState`, `GameState.snapshot()`, or `state_hash()` changes

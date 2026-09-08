@@ -17,6 +17,28 @@ var rng: DeterministicRng
 # start_match() resets deterministic state before enabling combat again.
 var simulation_enabled: bool = true
 
+enum RoundPhase {
+	INTRO,
+	FIGHT,
+	ROUND_OVER,
+	MATCH_OVER,
+}
+
+const ROUND_TIME_FRAMES: int = 99 * 60
+const INTRO_FRAMES: int = 90
+const ROUND_OVER_FRAMES: int = 120
+const ROUNDS_TO_WIN: int = 2
+
+# Deterministic match flow. All values are frame-counted and serialized so a
+# rollback restore cannot disagree about whether combat is live or who won.
+var round_phase: int = RoundPhase.FIGHT
+var phase_timer: int = 0
+var round_timer: int = ROUND_TIME_FRAMES
+var round_number: int = 1
+var round_wins: Array[int] = [0, 0]
+var round_winner: int = -1
+var match_winner: int = -1
+
 # Added Phase 2. Global (not per-player) hitstop: on a landed hit both
 # players freeze together for this many remaining frames — simplest correct
 # model, and it keeps hit resolution single-source-of-truth on GameState
@@ -31,9 +53,9 @@ var hitstop: int = 0
 # aren't lost when resimulating from an earlier snapshot.
 var input_buffers: Array[InputBuffer] = []
 
-# First explicitly versioned snapshot schema. Snapshots created before this
-# version lack PlayerState.previous_buttons and are intentionally incompatible.
-const STATE_SCHEMA_VERSION: int = 2
+# Schema 3 adds deterministic round/match flow. Snapshots from schema 1 lack
+# input-edge state; schema 2 lacks the timers, wins, and phase values below.
+const STATE_SCHEMA_VERSION: int = 3
 
 
 func _ready() -> void:
@@ -46,6 +68,18 @@ func reset(seed_value: int, character_ids: Array = CharacterRoster.DEFAULT_MATCH
 	assert(character_ids.size() == 2, "GameState.reset requires two character ids")
 	frame = 0
 	hitstop = 0
+	round_phase = RoundPhase.FIGHT
+	phase_timer = 0
+	round_timer = ROUND_TIME_FRAMES
+	round_number = 1
+	round_wins = [0, 0]
+	round_winner = -1
+	match_winner = -1
+	_reset_round_fighters(character_ids)
+	rng = DeterministicRng.new(seed_value)
+
+
+func _reset_round_fighters(character_ids: Array) -> void:
 	players = [PlayerState.new(), PlayerState.new()]
 	for i in players.size():
 		players[i].character_id = character_ids[i]
@@ -58,13 +92,71 @@ func reset(seed_value: int, character_ids: Array = CharacterRoster.DEFAULT_MATCH
 	players[1].pos_x = Fx.from_int(264)
 	players[0].facing_right = true
 	players[1].facing_right = false
-	rng = DeterministicRng.new(seed_value)
 	input_buffers = [InputBuffer.new(), InputBuffer.new()]
 
 
 func start_match(character_ids: Array, seed_value: int = 1) -> void:
 	reset(seed_value, character_ids)
+	round_phase = RoundPhase.INTRO
+	phase_timer = INTRO_FRAMES
 	simulation_enabled = true
+
+
+## Advances non-combat phase timers and the 99-second fight clock. Returns
+## true only when fighter state/collision should run on this frame.
+func tick_round_flow() -> bool:
+	match round_phase:
+		RoundPhase.INTRO:
+			phase_timer = maxi(0, phase_timer - 1)
+			if phase_timer == 0:
+				round_phase = RoundPhase.FIGHT
+			return false
+		RoundPhase.ROUND_OVER:
+			phase_timer = maxi(0, phase_timer - 1)
+			if phase_timer == 0:
+				_begin_next_round()
+			return false
+		RoundPhase.MATCH_OVER:
+			return false
+
+	round_timer = maxi(0, round_timer - 1)
+	if round_timer == 0:
+		evaluate_round_end()
+		return false
+	return true
+
+
+## Resolves KO or timeout. Timeout compares remaining-health proportions with
+## integer cross multiplication because roster members have different maxima.
+func evaluate_round_end() -> void:
+	if round_phase != RoundPhase.FIGHT:
+		return
+	if round_timer > 0 and players[0].health > 0 and players[1].health > 0:
+		return
+
+	var p0_score := players[0].health * CharacterRoster.create(players[1].character_id).max_health
+	var p1_score := players[1].health * CharacterRoster.create(players[0].character_id).max_health
+	round_winner = 0 if p0_score > p1_score else (1 if p1_score > p0_score else -1)
+	if round_winner >= 0:
+		round_wins[round_winner] += 1
+		if round_wins[round_winner] >= ROUNDS_TO_WIN:
+			match_winner = round_winner
+			round_phase = RoundPhase.MATCH_OVER
+			phase_timer = 0
+			return
+	round_phase = RoundPhase.ROUND_OVER
+	phase_timer = ROUND_OVER_FRAMES
+
+
+func _begin_next_round() -> void:
+	var character_ids := [players[0].character_id, players[1].character_id]
+	round_number += 1
+	round_winner = -1
+	round_timer = ROUND_TIME_FRAMES
+	hitstop = 0
+	_reset_round_fighters(character_ids)
+	round_phase = RoundPhase.INTRO
+	phase_timer = INTRO_FRAMES
 
 
 func snapshot() -> Dictionary:
@@ -72,6 +164,13 @@ func snapshot() -> Dictionary:
 		"schema_version": STATE_SCHEMA_VERSION,
 		"frame": frame,
 		"hitstop": hitstop,
+		"round_phase": round_phase,
+		"phase_timer": phase_timer,
+		"round_timer": round_timer,
+		"round_number": round_number,
+		"round_wins": round_wins.duplicate(),
+		"round_winner": round_winner,
+		"match_winner": match_winner,
 		"players": [players[0].to_dict(), players[1].to_dict()],
 		"rng_state": rng.state,
 	}
@@ -84,6 +183,13 @@ func restore(state: Dictionary) -> void:
 	)
 	frame = state["frame"]
 	hitstop = state["hitstop"]
+	round_phase = state["round_phase"]
+	phase_timer = state["phase_timer"]
+	round_timer = state["round_timer"]
+	round_number = state["round_number"]
+	round_wins = [state["round_wins"][0], state["round_wins"][1]]
+	round_winner = state["round_winner"]
+	match_winner = state["match_winner"]
 	players[0].from_dict(state["players"][0])
 	players[1].from_dict(state["players"][1])
 	rng.state = state["rng_state"]
@@ -115,6 +221,14 @@ func state_hash() -> int:
 		h = h * 31 + p.active_attack_key
 		h = h * 31 + p.previous_buttons
 	h = h * 31 + hitstop
+	h = h * 31 + round_phase
+	h = h * 31 + phase_timer
+	h = h * 31 + round_timer
+	h = h * 31 + round_number
+	h = h * 31 + round_wins[0]
+	h = h * 31 + round_wins[1]
+	h = h * 31 + round_winner
+	h = h * 31 + match_winner
 	h = h * 31 + rng.state
 	h = h * 31 + frame
 	return h
