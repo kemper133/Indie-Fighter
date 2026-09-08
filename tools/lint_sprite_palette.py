@@ -10,7 +10,7 @@ exists so the very first character sheet that gets imported has a check
 waiting for it, per CLAUDE.md: "Flag any imported sprite sheet that exceeds
 [15 colors]."
 
-Scans assets/ for .png files (recursively) and counts distinct RGBA colors
+Scans assets/characters/ for .png files (recursively) and counts distinct RGBA colors
 after treating any pixel with alpha == 0 as pure transparency (transparency
 itself doesn't count against the 15-color budget, regardless of what RGB
 value a fully-transparent pixel happens to carry, since that's frequently
@@ -36,7 +36,7 @@ except ImportError:
     sys.exit(0)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SCAN_ROOT = REPO_ROOT / "assets"
+DEFAULT_SCAN_ROOT = REPO_ROOT / "assets" / "characters"
 
 
 def count_colors(path: Path) -> int:

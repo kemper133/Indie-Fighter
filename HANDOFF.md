@@ -133,21 +133,33 @@ frame zero as a portrait. Rendering remains read-only and this does **not** alte
 serialized state (`STATE_SCHEMA_VERSION` remains `3`). The suite contains 40
 passing assertions.
 
+The Warehouse Ring presentation pass fulfills the exact three-layer stage
+contract: static 384×128 warehouse/sky, four-frame 1536×72 crowd-and-ropes
+midground, and static 384×64 ring floor. Source prompts and processing are
+documented in `assets/stages/warehouse_ring/README.md`; the committed assets are
+normalized by `tools/prepare_stage_layer.gd`. `StageView` draws them behind the
+fighters and advances the midground from `GameState.frame`. `CombatAudio`
+synthesizes short round/fight/hit/KO/time-up/match cues at runtime and retains a
+presentation-side highest-heard frame, preventing rollback replay from
+double-emitting old cues. Headless runs skip dummy audio initialization. This is
+presentation-only, leaves `STATE_SCHEMA_VERSION` at `3`, and brings the suite to
+41 passing assertions.
+
 ## Known gaps and next work
 
-The immediate next implementation task is stage presentation and initial audio,
-followed by deeper character-specific animation/mechanics. Continue with:
+The immediate next implementation task is deeper character-specific animation
+and mechanics. Continue with:
 
-1. a three-layer wrestling stage (Floor, animated Midground, banded Sky);
-2. initial round/hit/KO audio cues with rollback-safe trigger planning;
-3. authored state-specific sprites, deeper specials, throws, and archetype mechanics;
+1. authored state-specific/attack sprites using the current atlas pipeline;
+2. deterministic throws and Technical Purist grappling foundations;
+3. deeper specials and archetype mechanics (armor, interference, followers);
 4. rollback/networking only when local-play priorities permit.
 
 Other known limitations:
 
 - all roster entries have one signature attack but still derive their six
   normals from one parametrically tuned base rather than unique authored kits;
-- no authored attack/state animation sheets, stage, audio, or networking;
+- no authored attack/state animation sheets, throw system, music, or networking;
 - the tests are locally runnable but not connected to CI.
 
 Any change to `PlayerState`, `GameState.snapshot()`, or `state_hash()` changes

@@ -7,6 +7,7 @@ extends RefCounted
 const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
 const CharacterSelectView = preload("res://scripts/rendering/character_select_view.gd")
 const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite_library.gd")
+const StageView = preload("res://scripts/rendering/stage_view.gd")
 
 func run_all() -> void:
 	test_jump_returns_to_ground_and_ends_idle()
@@ -33,6 +34,7 @@ func run_all() -> void:
 	test_second_round_win_ends_match()
 	test_round_flow_survives_snapshot_restore()
 	test_sprite_library_covers_roster()
+	test_stage_layers_match_render_contract()
 	print("ALL PHASE 3 GDSCRIPT TESTS PASSED")
 
 
@@ -399,3 +401,10 @@ func test_sprite_library_covers_roster() -> void:
 		assert(texture.get_width() == CharacterSpriteLibrary.FRAME_WIDTH * CharacterSpriteLibrary.FRAME_COUNT)
 		assert(texture.get_height() == CharacterSpriteLibrary.FRAME_HEIGHT)
 	print("test_sprite_library_covers_roster: PASS")
+
+
+func test_stage_layers_match_render_contract() -> void:
+	assert(StageView.SKY.get_size() == Vector2(384, 128))
+	assert(StageView.MIDGROUND.get_size() == Vector2(384 * StageView.MIDGROUND_FRAME_COUNT, 72))
+	assert(StageView.FLOOR.get_size() == Vector2(384, 64))
+	print("test_stage_layers_match_render_contract: PASS")

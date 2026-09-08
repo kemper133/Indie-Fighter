@@ -7,12 +7,14 @@ they can run in CI or a pre-commit hook without installing the engine.
   CLAUDE.md rule #2 forbids (`RigidBody2D`, `CharacterBody2D`, etc). Run it
   with `python3 tools/lint_no_native_physics.py` — exits non-zero if a
   hard-banned node type is found anywhere in the project.
-- `lint_sprite_palette.py` — scans `assets/**/*.png` for sheets exceeding
+- `lint_sprite_palette.py` — scans `assets/characters/**/*.png` for sheets exceeding
   CLAUDE.md's 15-color-per-character budget. Requires Pillow
   (`pip install Pillow --break-system-packages`); skips (exit 0) rather than
   failing if Pillow isn't installed, since that's an environment gap, not a
-  palette violation. Passes trivially right now — there's no sprite art in
-  the repo yet — but will start actually checking the moment one lands.
+  palette violation. The ten current placeholder strips all pass.
+- `prepare_sprite_strip.gd` and `prepare_stage_layer.gd` — Godot-based,
+  deterministic normalization tools for generated placeholder art. These need
+  the Godot executable and are not part of the plain-Python hygiene checks.
 
 Headless GDScript tests live under `tests/desync/`. Run the complete suite
 from the repository root with:

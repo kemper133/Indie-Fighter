@@ -63,6 +63,8 @@ Local matches now run as first-to-two-wins bouts with deterministic 99-second ro
 
 All ten roster entries now have generated, palette-compliant four-frame placeholder idle strips. Combat selects frames from deterministic character state while the character-select screen uses the first frame as a portrait. These are replaceable development assets rather than final authored animation.
 
-Still open: full state-specific/attack sprite sheets, deeper multi-move special/throw kits, stage/audio presentation, and rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
+The Warehouse Ring provides the required three presentation layers: a static banded warehouse/sky backdrop, a four-frame animated crowd and rope midground, and a ring-canvas foreground. Short synthesized arcade cues cover round intros, fight start, landed hits, KO/time-up, and match victory. Cue playback is gated by the highest simulation frame already heard so rollback resimulation cannot duplicate old sounds.
+
+Still open: full state-specific/attack sprite sheets, deeper multi-move special/throw kits, authored music/sound, and rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
 
 See `CLAUDE.md` for the engine decision record — Godot 4.x was chosen over Godot 3 + Castagne specifically to avoid tying this project to an engine line that's now in maintenance mode, which means the deterministic/rollback layer (Phases 1–4) is being built in-house rather than inherited from a framework.

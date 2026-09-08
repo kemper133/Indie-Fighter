@@ -12,7 +12,7 @@ extends Node2D
 
 const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite_library.gd")
 
-const GROUND_SCREEN_Y: float = 200.0  # where "pos_y == 0" sits in the
+const GROUND_SCREEN_Y: float = 192.0  # where "pos_y == 0" sits on the ring
                                        # 384x224 internal viewport — purely
                                        # a rendering choice, not a
                                        # simulation value.
