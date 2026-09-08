@@ -32,4 +32,4 @@ tests/desync/     Headless tests comparing local/remote state hashes
 
 ## Status
 
-Phase 0 (pre-production/tooling) in progress. See `CLAUDE.md` for the engine decision record — Godot 4.x was chosen over Godot 3 + Castagne specifically to avoid tying this project to an engine line that's now in maintenance mode, which means the deterministic/rollback layer (Phases 1–4) is being built in-house rather than inherited from a framework.
+Phase 0 (pre-production/tooling) complete. Phase 1 (deterministic foundation) underway: fixed-point math, deterministic RNG, the PlayerState/GameState data shape, and a native-physics repo lint are in place. Still open in Phase 1: nothing actually steps state yet — no input, no movement, no collision — that begins in Phase 2. See `CLAUDE.md` for the engine decision record — Godot 4.x was chosen over Godot 3 + Castagne specifically to avoid tying this project to an engine line that's now in maintenance mode, which means the deterministic/rollback layer (Phases 1–4) is being built in-house rather than inherited from a framework.

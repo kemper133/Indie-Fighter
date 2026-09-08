@@ -1,0 +1,16 @@
+class_name CharacterStateId
+## Placeholder state identifiers only — Phase 3 ("Frame Data and Character
+## Tooling") owns the real, per-move hierarchical state machine. This exists
+## purely so PlayerState.state_id is a well-typed enum instead of a bare int
+## with no meaning. Expect this to be replaced, not extended in place.
+
+enum Id {
+	IDLE,
+	WALK_FORWARD,
+	WALK_BACKWARD,
+	JUMP,
+	CROUCH,
+	BLOCK_STANDING,
+	BLOCK_CROUCHING,
+	ATTACK,
+}

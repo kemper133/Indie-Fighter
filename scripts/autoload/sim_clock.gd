@@ -1,16 +1,16 @@
 extends Node
-## SimClock — the single authority for "what frame is it".
+## SimClock — the fixed-timestep driver, and nothing else.
 ##
 ## Per CLAUDE.md rule #1: simulation runs at exactly 60Hz, decoupled from
-## render framerate. Gameplay code reads `current_frame` and hooks into
-## `_physics_process`; nothing that affects game state may live in `_process`.
+## render framerate. This node's only job is guaranteeing _physics_process
+## fires at that rate and is the one place gameplay code hooks into the tick.
 ##
-## This is scaffolding only — Phase 1 ("Deterministic Foundation") is where
-## this gets wired into the actual state machine and rollback snapshotting.
+## Frame count itself deliberately does NOT live here — GameState.frame is
+## the single source of truth per rule #4. An earlier draft of this file
+## kept its own counter, which would have meant two "current frame" values
+## that could drift; that duplication has been removed.
 
 const TICK_RATE: int = 60
-
-var current_frame: int = 0
 
 
 func _ready() -> void:
@@ -23,4 +23,6 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	# _delta is intentionally unused for simulation purposes: every tick is
 	# exactly 1/60s by construction, so gameplay code must never read _delta.
-	current_frame += 1
+	GameState.frame += 1
+	# Phase 2 (input) and Phase 3 (state machine) hook their per-player step
+	# functions in here once they exist.

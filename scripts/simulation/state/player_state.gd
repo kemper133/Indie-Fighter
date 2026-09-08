@@ -1,0 +1,50 @@
+class_name PlayerState
+extends RefCounted
+## One character's complete deterministic per-frame state.
+##
+## Per CLAUDE.md rule #4, this is a piece of the single global state object
+## (see GameState) and must stay trivially serializable: fixed-point ints,
+## bools, and enums only — no floats, no Node/engine object references.
+## Position and velocity are Q16.16 fixed-point (scripts/simulation/math/fixed.gd),
+## with 1.0 fixed-point unit == 1 pixel at the 384x224 internal resolution.
+
+var pos_x: int = 0
+var pos_y: int = 0
+var vel_x: int = 0
+var vel_y: int = 0
+
+var facing_right: bool = true
+
+var state_id: int = CharacterStateId.Id.IDLE
+var state_frame: int = 0  # frames elapsed since entering state_id
+
+var health: int = 1000
+var meter: int = 0
+
+
+func duplicate_state() -> PlayerState:
+	var copy := PlayerState.new()
+	copy.from_dict(to_dict())
+	return copy
+
+
+func to_dict() -> Dictionary:
+	return {
+		"pos_x": pos_x, "pos_y": pos_y,
+		"vel_x": vel_x, "vel_y": vel_y,
+		"facing_right": facing_right,
+		"state_id": state_id, "state_frame": state_frame,
+		"health": health, "meter": meter,
+	}
+
+
+func from_dict(d: Dictionary) -> void:
+	pos_x = d["pos_x"]
+	pos_y = d["pos_y"]
+	vel_x = d["vel_x"]
+	vel_y = d["vel_y"]
+	facing_right = d["facing_right"]
+	state_id = d["state_id"]
+	state_frame = d["state_frame"]
+	health = d["health"]
+	meter = d["meter"]
