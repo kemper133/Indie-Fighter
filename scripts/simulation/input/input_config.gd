@@ -1,10 +1,20 @@
 class_name InputConfig
-## Local keyboard binding scheme, expressed as plain Godot key constants.
+## Local binding scheme: which physical key each player's actions map to.
 ##
-## Placeholder defaults for solo/local-dev testing only — Phase 4 (network)
-## and any later input-remapping UI will need a real per-player, user-
-## configurable scheme. Kept as data here (not scattered through
-## simulation_step) so remapping later is a data change, not a logic change.
+## These Key constants are the single source of truth for keyboard bindings
+## — InputBindings (autoload, scripts/simulation/input/input_bindings.gd)
+## reads them directly when it builds Godot's InputMap actions at startup,
+## rather than duplicating the scheme. InputBindings also layers gamepad
+## (Xbox/XInput-style) and fightstick support onto the same actions, so
+## capture() below reads through InputMap rather than raw keycodes — see
+## InputBindings' header comment for why that's built in code instead of
+## project.godot's [input] section, and for the full keyboard+gamepad
+## mapping.
+##
+## Placeholder defaults for solo/local-dev testing only — a later input-
+## remapping UI will need a real per-player, user-configurable scheme.
+## Kept as data here (not scattered through simulation_step) so remapping
+## later is a data change, not a logic change.
 
 enum Btn {
 	LP = 1 << 0,
@@ -37,32 +47,29 @@ const P2_LK: Key = KEY_J
 const P2_MK: Key = KEY_K
 const P2_HK: Key = KEY_L
 
-
-## Reads the real keyboard for one player and resolves it to numpad notation
-## plus a button bitmask. This is the one place non-deterministic local input
-## enters the simulation — everything downstream of the returned InputFrame
-## is pure, deterministic logic over that captured value.
+## Reads real local input (keyboard, gamepad, or fightstick — whatever
+## InputBindings registered under this player's InputMap actions) and
+## resolves it to numpad notation plus a button bitmask. This is the one
+## place non-deterministic local input enters the simulation — everything
+## downstream of the returned InputFrame is pure, deterministic logic over
+## that captured value. Input.is_action_pressed() is a single synchronous
+## hardware sample per call, exactly like the raw physical-keycode reads
+## it replaces, so this is equally safe under fixed-tick determinism.
 static func capture(player_index: int) -> InputFrame:
-	var left: Key = P1_LEFT if player_index == 0 else P2_LEFT
-	var right: Key = P1_RIGHT if player_index == 0 else P2_RIGHT
-	var up: Key = P1_UP if player_index == 0 else P2_UP
-	var down: Key = P1_DOWN if player_index == 0 else P2_DOWN
+	var prefix: String = "p%d_" % (player_index + 1)
 
 	var dx := 0
-	if Input.is_physical_key_pressed(left):
+	if Input.is_action_pressed(prefix + "left"):
 		dx -= 1
-	if Input.is_physical_key_pressed(right):
+	if Input.is_action_pressed(prefix + "right"):
 		dx += 1
 	var dy := 0
-	if Input.is_physical_key_pressed(up):
+	if Input.is_action_pressed(prefix + "up"):
 		dy -= 1
-	if Input.is_physical_key_pressed(down):
+	if Input.is_action_pressed(prefix + "down"):
 		dy += 1
 
-	# Map (dx, dy) to numpad notation. dy == -1 (up) collapses to the
-	# horizontal-only 4/6/5 rows for now: Phase 2 has no jump/gravity system
-	# yet (see simulation_step.gd), so "up" is captured faithfully for future
-	# motion-input use but does not affect movement this phase.
+	# Map (dx, dy) to numpad notation (7/8/9, 4/5/6, 1/2/3).
 	var dir := InputFrame.DIR_NEUTRAL
 	if dy > 0:
 		dir = 1 if dx < 0 else (3 if dx > 0 else 2)
@@ -72,23 +79,17 @@ static func capture(player_index: int) -> InputFrame:
 		dir = 4 if dx < 0 else (6 if dx > 0 else 5)
 
 	var buttons := 0
-	var lp: Key = P1_LP if player_index == 0 else P2_LP
-	var mp: Key = P1_MP if player_index == 0 else P2_MP
-	var hp: Key = P1_HP if player_index == 0 else P2_HP
-	var lk: Key = P1_LK if player_index == 0 else P2_LK
-	var mk: Key = P1_MK if player_index == 0 else P2_MK
-	var hk: Key = P1_HK if player_index == 0 else P2_HK
-	if Input.is_physical_key_pressed(lp):
+	if Input.is_action_pressed(prefix + "lp"):
 		buttons |= Btn.LP
-	if Input.is_physical_key_pressed(mp):
+	if Input.is_action_pressed(prefix + "mp"):
 		buttons |= Btn.MP
-	if Input.is_physical_key_pressed(hp):
+	if Input.is_action_pressed(prefix + "hp"):
 		buttons |= Btn.HP
-	if Input.is_physical_key_pressed(lk):
+	if Input.is_action_pressed(prefix + "lk"):
 		buttons |= Btn.LK
-	if Input.is_physical_key_pressed(mk):
+	if Input.is_action_pressed(prefix + "mk"):
 		buttons |= Btn.MK
-	if Input.is_physical_key_pressed(hk):
+	if Input.is_action_pressed(prefix + "hk"):
 		buttons |= Btn.HK
 
 	return InputFrame.new(dir, buttons)

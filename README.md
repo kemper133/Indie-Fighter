@@ -32,12 +32,14 @@ tests/desync/     Headless tests comparing local/remote state hashes
 
 ## Controls (placeholder scheme)
 
-Hardcoded in `scripts/simulation/input/input_config.gd` — no remapping UI yet (that's a later phase). Hold toward the opponent to walk forward, away to walk back or block (standing or crouching depending on whether you're also holding down); hold up to jump.
+Keyboard bindings are hardcoded in `scripts/simulation/input/input_config.gd` — no remapping UI yet (that's a later phase). Hold toward the opponent to walk forward, away to walk back or block (standing or crouching depending on whether you're also holding down); hold up to jump.
 
 | | Left | Right | Up | Down | LP | MP | HP | LK | MK | HK |
 |---|---|---|---|---|---|---|---|---|---|---|
 | P1 | ← | → | ↑ | ↓ | Z | X | C | V | B | N |
 | P2 | A | D | W | S | U | I | O | J | K | L |
+
+**Gamepads and fightsticks also work**, side by side with the keyboard — no setup needed. `scripts/simulation/input/input_bindings.gd` (an autoload) registers Xbox/XInput-style bindings alongside the keyboard scheme above: D-pad or left stick for movement, and LP=X, MP=Y, HP=RB, LK=A, MK=B, HK=LB for buttons. Joypad device 0 is player 1, device 1 is player 2. Most fightsticks work out of the box because they emulate an XInput controller for exactly this kind of PC compatibility; a stick with a non-standard raw button layout isn't guaranteed until a remapping screen exists (not built yet).
 
 All six buttons throw a real attack now (`CharacterData.placeholder()`) — punches are chest-height and get slower/stronger/longer-reaching from LP to HP, kicks are lower and follow the same weight curve.
 

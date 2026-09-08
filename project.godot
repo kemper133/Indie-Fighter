@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+InputBindings="*res://scripts/simulation/input/input_bindings.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 SimClock="*res://scripts/autoload/sim_clock.gd"
 

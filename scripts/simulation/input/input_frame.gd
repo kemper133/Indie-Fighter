@@ -2,13 +2,12 @@ class_name InputFrame
 extends RefCounted
 ## One player's fully-resolved input for a single simulation frame.
 ##
-## Deliberately NOT read straight from Godot's InputMap: InputMap actions are
-## serialized as verbose InputEventKey resource blobs in project.godot, which
-## are easy to corrupt by hand and awkward to review as text. Reading raw
-## physical keycodes here instead keeps the entire binding scheme in
-## reviewable GDScript (see InputConfig) while staying just as deterministic
-## — a local human keypress is still sampled once, synchronously, per fixed
-## tick, never smoothed or time-scaled.
+## Populated by InputConfig.capture(), which reads Godot InputMap actions
+## that InputBindings (autoload) builds in code at startup — covering
+## keyboard, gamepad, and fightstick input without ever hand-editing
+## project.godot's [input] section (see InputBindings' header comment).
+## Still fully deterministic: a local hardware sample is read once,
+## synchronously, per fixed tick, never smoothed or time-scaled.
 ##
 ## dir uses classic fighting-game numpad notation (as if player 1, facing
 ## right, is at the keyboard): 7 8 9 / 4 5 6 / 1 2 3, where 5 is neutral.
