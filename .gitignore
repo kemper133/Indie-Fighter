@@ -1,0 +1,22 @@
+# Godot 4 generated cache/import artifacts — never hand-edit these, and per
+# CLAUDE.md ("File & repo hygiene") they must stay out of diffs entirely.
+.godot/
+.import/
+export.cfg
+export_presets.cfg
+
+# Godot editor / OS cruft
+*.translation
+.DS_Store
+Thumbs.db
+
+# Build output
+/build/
+/dist/
+*.exe
+*.pck
+*.dmg
+*.app
+
+# Editor swap files
+*.tmp
