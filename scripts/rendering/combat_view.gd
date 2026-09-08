@@ -32,10 +32,9 @@ func _draw() -> void:
 	draw_line(Vector2(0, GROUND_SCREEN_Y), Vector2(384, GROUND_SCREEN_Y), GROUND_LINE_COLOR, 1.0)
 
 	var players := GameState.players
-	var character_data := SimulationStep.character_data()
 	for i in players.size():
 		var player: PlayerState = players[i]
-		_draw_player(player, i, character_data)
+		_draw_player(player, i, SimulationStep.character_data(i))
 
 
 func _draw_player(player: PlayerState, index: int, character_data: CharacterData) -> void:

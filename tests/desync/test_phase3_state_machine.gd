@@ -4,6 +4,8 @@ extends RefCounted
 ## Run through the shared scene-based harness:
 ##   godot --headless --path . --scene res://tests/desync/test_runner.tscn --quit-after 600
 
+const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
+
 func run_all() -> void:
 	test_jump_returns_to_ground_and_ends_idle()
 	test_jump_deterministic_across_runs()
@@ -15,6 +17,9 @@ func run_all() -> void:
 	test_pushbox_stage_edge_transfers_displacement()
 	test_airborne_player_can_pass_over_grounded_player()
 	test_airborne_hitstun_does_not_strand_player()
+	test_roster_contains_ten_valid_profiles()
+	test_default_matchup_uses_distinct_archetypes()
+	test_big_monster_and_luchador_have_distinct_stats()
 	print("ALL PHASE 3 GDSCRIPT TESTS PASSED")
 
 
@@ -26,8 +31,9 @@ func _simulate_jump(dx: int, max_frames: int = 300) -> Dictionary:
 	var frames := 0
 	var apex_y := 0
 	var input := InputFrame.new(6 if dx > 0 else (4 if dx < 0 else 5), 0)
+	var data := CharacterData.placeholder()
 	while p.state_id == CharacterStateId.Id.JUMP and frames < max_frames:
-		CharacterStateMachine._step_airborne(p, input)
+		CharacterStateMachine._step_airborne(p, input, data)
 		apex_y = mini(apex_y, p.pos_y)
 		frames += 1
 	return {"frames": frames, "apex_y": apex_y, "final_y": p.pos_y, "final_x": p.pos_x}
@@ -146,7 +152,9 @@ func test_pushbox_stage_edge_transfers_displacement() -> void:
 	var boxes := SimulationStep._collect_pushboxes(GameState.players)
 	CollisionSystem.resolve_pushboxes(GameState.players, boxes)
 	assert(p1.pos_x == CharacterStateMachine.STAGE_MIN_X_FX)
-	assert(p2.pos_x == p1.pos_x + Fx.from_int(24))
+	var resolved_p1 := boxes[0].world_box(p1.pos_x, p1.pos_y, p1.facing_right)
+	var resolved_p2 := boxes[1].world_box(p2.pos_x, p2.pos_y, p2.facing_right)
+	assert(not resolved_p1.intersects(resolved_p2))
 	print("test_pushbox_stage_edge_transfers_displacement: PASS")
 
 
@@ -184,3 +192,39 @@ func test_airborne_hitstun_does_not_strand_player() -> void:
 		safety += 1
 	assert(p.state_id == CharacterStateId.Id.IDLE and p.pos_y == 0)
 	print("test_airborne_hitstun_does_not_strand_player: PASS")
+
+
+func test_roster_contains_ten_valid_profiles() -> void:
+	assert(CharacterRoster.ALL_IDS.size() == 10)
+	var names: Dictionary = {}
+	for character_id in CharacterRoster.ALL_IDS:
+		var data := CharacterRoster.create(character_id)
+		assert(data.character_id == character_id)
+		assert(not data.display_name.is_empty())
+		assert(data.moves.size() == 6)
+		assert(data.max_health > 0)
+		names[data.display_name] = true
+	assert(names.size() == 10)
+	print("test_roster_contains_ten_valid_profiles: PASS")
+
+
+func test_default_matchup_uses_distinct_archetypes() -> void:
+	GameState.reset(1)
+	assert(GameState.players[0].character_id == CharacterRoster.Id.BIG_MONSTER)
+	assert(GameState.players[1].character_id == CharacterRoster.Id.LUCHADOR)
+	assert(GameState.players[0].health != GameState.players[1].health)
+	print("test_default_matchup_uses_distinct_archetypes: PASS")
+
+
+func test_big_monster_and_luchador_have_distinct_stats() -> void:
+	var monster := CharacterRoster.create(CharacterRoster.Id.BIG_MONSTER)
+	var luchador := CharacterRoster.create(CharacterRoster.Id.LUCHADOR)
+	assert(monster.max_health > luchador.max_health)
+	assert(monster.walk_speed_fx < luchador.walk_speed_fx)
+	assert(monster.jump_impulse_fx > luchador.jump_impulse_fx)
+	assert(monster.standing_hurtbox.min_x < luchador.standing_hurtbox.min_x)
+	assert(
+		monster.get_move(InputConfig.Btn.HP).damage
+		> luchador.get_move(InputConfig.Btn.HP).damage
+	)
+	print("test_big_monster_and_luchador_have_distinct_stats: PASS")

@@ -156,6 +156,7 @@ func test_full_hit_pipeline_unblocked() -> void:
 	p2.facing_right = false
 	p1.state_id = CharacterStateId.Id.ATTACK
 	p1.state_frame = 4  # first active frame of test_jab (startup=4)
+	var starting_health := p2.health
 
 	var event := {
 		"hitbox": AttackData.test_jab().to_hitbox(0),
@@ -166,7 +167,7 @@ func test_full_hit_pipeline_unblocked() -> void:
 	SimulationStep._apply_hit(GameState.players, inputs, event)
 
 	assert(p2.state_id == CharacterStateId.Id.HITSTUN)
-	assert(p2.health == 1000 - 80)
+	assert(p2.health == starting_health - 80)
 	assert(GameState.hitstop == 4)
 	print("test_full_hit_pipeline_unblocked: PASS")
 
@@ -181,6 +182,7 @@ func test_full_hit_pipeline_blocked() -> void:
 	p2.facing_right = false  # p2 faces left, so holding "left" (dx=-1) is back... wait,
 	# facing_right=false means forward is -1 (left); holding back means dx == +1 (right).
 	p2.state_id = CharacterStateId.Id.BLOCK_STANDING
+	var starting_health := p2.health
 
 	var event := {
 		"hitbox": AttackData.test_jab().to_hitbox(0),
@@ -192,7 +194,7 @@ func test_full_hit_pipeline_blocked() -> void:
 	SimulationStep._apply_hit(GameState.players, inputs, event)
 
 	assert(p2.state_id == CharacterStateId.Id.BLOCKSTUN)
-	assert(p2.health == 1000)
+	assert(p2.health == starting_health)
 	print("test_full_hit_pipeline_blocked: PASS")
 
 
@@ -205,16 +207,18 @@ func test_low_requires_crouching_guard() -> void:
 	GameState.reset(1)
 	GameState.players[1].facing_right = false
 	GameState.players[1].state_id = CharacterStateId.Id.BLOCK_STANDING
+	var standing_start_health := GameState.players[1].health
 	var standing_inputs: Array[InputFrame] = [InputFrame.new(), stand_back]
 	SimulationStep._apply_hit(GameState.players, standing_inputs, event)
-	assert(GameState.players[1].health < 1000)
+	assert(GameState.players[1].health < standing_start_health)
 
 	GameState.reset(1)
 	GameState.players[1].facing_right = false
 	GameState.players[1].state_id = CharacterStateId.Id.BLOCK_CROUCHING
+	var crouching_start_health := GameState.players[1].health
 	var crouching_inputs: Array[InputFrame] = [InputFrame.new(), crouch_back]
 	SimulationStep._apply_hit(GameState.players, crouching_inputs, event)
-	assert(GameState.players[1].health == 1000)
+	assert(GameState.players[1].health == crouching_start_health)
 	print("test_low_requires_crouching_guard: PASS")
 
 
@@ -227,16 +231,18 @@ func test_overhead_requires_standing_guard() -> void:
 	GameState.reset(1)
 	GameState.players[1].facing_right = false
 	GameState.players[1].state_id = CharacterStateId.Id.BLOCK_CROUCHING
+	var crouching_start_health := GameState.players[1].health
 	var crouching_inputs: Array[InputFrame] = [InputFrame.new(), crouch_back]
 	SimulationStep._apply_hit(GameState.players, crouching_inputs, event)
-	assert(GameState.players[1].health < 1000)
+	assert(GameState.players[1].health < crouching_start_health)
 
 	GameState.reset(1)
 	GameState.players[1].facing_right = false
 	GameState.players[1].state_id = CharacterStateId.Id.BLOCK_STANDING
+	var standing_start_health := GameState.players[1].health
 	var standing_inputs: Array[InputFrame] = [InputFrame.new(), stand_back]
 	SimulationStep._apply_hit(GameState.players, standing_inputs, event)
-	assert(GameState.players[1].health == 1000)
+	assert(GameState.players[1].health == standing_start_health)
 	print("test_overhead_requires_standing_guard: PASS")
 
 

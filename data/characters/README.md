@@ -1,0 +1,27 @@
+# Placeholder Wrestling Roster
+
+These ten non-canonical archetypes were supplied by the user during the 2026-09-08
+Claude Cowork → Codex handoff. Their current implementation lives in
+`scripts/simulation/combat/character_roster.gd` and deliberately uses coarse
+programmer tuning until bespoke moves, sprites, and match mechanics exist.
+
+The supplied reference image is visual direction only. It contains a complete
+CRT-framed lineup rather than import-ready sprite sheets and has not been copied
+into game assets or treated as compliant with the 15-color-per-character rule.
+
+| Archetype | Intended identity | Current placeholder emphasis | Deferred mechanics |
+|---|---|---|---|
+| Big Monster | Enormous wrestler with overwhelming strength and a manager who often speaks for them | Highest health, damage, and body size; slow walk and jump | Armor/poise and manager presentation |
+| Cowardly Heel | Boastful villain who avoids fair confrontation | Fast, fragile, quick-starting attacks | Cheating, interference, and intentional disqualification |
+| Luchador | Masked Mexican-tradition aerial and rapid-movement specialist | Fastest/highest jump, small body, quick attacks | Bespoke aerial maneuvers and culturally informed mask/art design |
+| Pure Babyface | Rule-following traditional hero powered by perseverance and audience support | Durable all-rounder | Comeback and crowd-support systems |
+| Foreign Menace | Antagonistic outsider claiming superiority over the host country | Tough, strong generalist | Must remain fictional and avoid attaching hostility to a real ethnicity or nationality |
+| Wealthy Aristocrat | Upper-class villain who uses wealth to demean and insulate themselves | Lower health with moderate reach | Bodyguards and bribery systems |
+| Supernatural Entity | Mystical/horror presence using intimidation and apparent unnatural powers | High health, slow movement, low gravity | Psychological and supernatural presentation mechanics |
+| Anti-Hero | Authority-rejecting rule-breaker fighting for personal interests | Fast, damaging pressure profile | Crowd-reaction and narrative alignment systems |
+| Technical Purist | Amateur-style grappling and submission specialist | Precise, quick-starting baseline | Throws, holds, submissions, and grappling superiority |
+| Cult Leader | Manipulator backed by devoted followers and cryptic psychological tactics | Longest reach with measured speed | Followers, interference, and pre-match psychological systems |
+
+The names are archetype labels, not final character names. Preserve that
+distinction in menus, code comments, and future art briefs until the user defines
+the actual roster identities.

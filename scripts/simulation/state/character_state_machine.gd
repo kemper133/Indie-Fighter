@@ -32,23 +32,23 @@ static func step(player: PlayerState, input: InputFrame, character_data: Charact
 	var previous_buttons := player.previous_buttons
 	match player.state_id:
 		CharacterStateId.Id.HITSTUN:
-			_step_hitstun(player)
+			_step_hitstun(player, character_data)
 		CharacterStateId.Id.BLOCKSTUN:
 			_step_blockstun(player)
 		CharacterStateId.Id.ATTACK:
 			_step_attack(player, character_data)
 		CharacterStateId.Id.JUMP:
-			_step_airborne(player, input)
+			_step_airborne(player, input, character_data)
 		_:
 			_step_grounded_free(player, input, character_data, previous_buttons)
 	player.previous_buttons = input.buttons
 
 
-static func _step_hitstun(player: PlayerState) -> void:
+static func _step_hitstun(player: PlayerState, character_data: CharacterData) -> void:
 	player.hitstun -= 1
 	player.vel_x = 0
 	if player.pos_y < 0:
-		_advance_vertical(player)
+		_advance_vertical(player, character_data)
 	if player.hitstun <= 0:
 		# Airborne hitstun returns to the airborne state so gravity continues;
 		# otherwise a player hit in the air could become IDLE above the ground.
@@ -87,10 +87,12 @@ static func _step_attack(player: PlayerState, character_data: CharacterData) -> 
 ## a determinism concern either way since it's still pure integer math).
 ## Landing snaps pos_y to exactly 0 the frame gravity would carry it past
 ## ground level, so the character never rests at a nonzero height.
-static func _step_airborne(player: PlayerState, input: InputFrame) -> void:
+static func _step_airborne(
+	player: PlayerState, input: InputFrame, character_data: CharacterData
+) -> void:
 	var dx := input.dx()
-	player.vel_x = Fx.mul(Fx.from_int(dx), WALK_SPEED_FX)
-	if _advance_vertical(player):
+	player.vel_x = Fx.mul(Fx.from_int(dx), character_data.walk_speed_fx)
+	if _advance_vertical(player, character_data):
 		_enter(player, CharacterStateId.Id.IDLE)
 	else:
 		player.state_frame += 1
@@ -98,8 +100,8 @@ static func _step_airborne(player: PlayerState, input: InputFrame) -> void:
 
 
 ## Applies one gravity/vertical-motion frame and returns true on landing.
-static func _advance_vertical(player: PlayerState) -> bool:
-	player.vel_y += GRAVITY_FX
+static func _advance_vertical(player: PlayerState, character_data: CharacterData) -> bool:
+	player.vel_y += character_data.gravity_fx
 	var next_pos_y := player.pos_y + player.vel_y
 	if next_pos_y >= 0:
 		player.pos_y = 0
@@ -130,8 +132,8 @@ static func _step_grounded_free(
 	var dy := input.dy()
 
 	if dy < 0:  # holding up: jump. (Diagonal jumps keep whatever dx is held.)
-		player.vel_x = Fx.mul(Fx.from_int(dx), WALK_SPEED_FX)
-		player.vel_y = JUMP_IMPULSE_FX
+		player.vel_x = Fx.mul(Fx.from_int(dx), character_data.walk_speed_fx)
+		player.vel_y = character_data.jump_impulse_fx
 		_enter(player, CharacterStateId.Id.JUMP)
 		_apply_position(player)
 		return
@@ -150,7 +152,7 @@ static func _step_grounded_free(
 	else:
 		var moving_forward := (dx > 0) == player.facing_right
 		new_state = CharacterStateId.Id.WALK_FORWARD if moving_forward else CharacterStateId.Id.WALK_BACKWARD
-		player.vel_x = Fx.mul(Fx.from_int(dx), WALK_SPEED_FX)
+		player.vel_x = Fx.mul(Fx.from_int(dx), character_data.walk_speed_fx)
 
 	if new_state != player.state_id:
 		_enter(player, new_state)

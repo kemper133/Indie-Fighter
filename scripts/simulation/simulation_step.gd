@@ -14,10 +14,9 @@ class_name SimulationStep
 ## file; this class is now purely the per-frame orchestrator.
 
 const Pushbox = preload("res://scripts/simulation/collision/pushbox.gd")
+const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
 
-# Shared by both players — there's no real per-character roster yet (no
-# sprite art, no distinct movesets). See character_data.gd.
-static var _character_data := CharacterData.placeholder()
+static var _character_data_cache: Dictionary = {}
 
 ## Read-only accessor for the rendering layer (CLAUDE.md rule #5: rendering
 ## reads simulation state/data, never writes to or duplicates it). Exposes
@@ -25,14 +24,14 @@ static var _character_data := CharacterData.placeholder()
 ## so a renderer can independently ask "is this player's move active right
 ## now" from the same frame data without simulation_step needing to publish
 ## a separate per-frame hitbox list just for drawing.
-static func character_data() -> CharacterData:
-	return _character_data
+static func character_data(player_index: int = 0) -> CharacterData:
+	return _data_for_player(GameState.players[player_index])
 
 
 ## Same rationale as character_data() above. The visible programmer-art body
 ## follows the exact state-specific hurtbox selected by simulation.
 static func body_hurtbox_local(player: PlayerState) -> FxAABB:
-	return _character_data.hurtbox_for(player)
+	return _data_for_player(player).hurtbox_for(player)
 
 
 static func run() -> void:
@@ -64,7 +63,7 @@ static func advance(inputs: Array[InputFrame]) -> void:
 		return
 
 	for i in players.size():
-		CharacterStateMachine.step(players[i], inputs[i], _character_data)
+		CharacterStateMachine.step(players[i], inputs[i], _data_for_player(players[i]))
 
 	var pushboxes := _collect_pushboxes(players)
 	CollisionSystem.resolve_pushboxes(players, pushboxes)
@@ -84,7 +83,7 @@ static func _collect_active_hitboxes(players: Array[PlayerState]) -> Array[Hitbo
 		var player: PlayerState = players[i]
 		if player.state_id != CharacterStateId.Id.ATTACK:
 			continue
-		var attack := _character_data.get_move(player.active_attack_key)
+		var attack := _data_for_player(player).get_move(player.active_attack_key)
 		if attack != null and attack.is_active_on(player.state_frame):
 			boxes.append(attack.to_hitbox(i))
 	return boxes
@@ -93,15 +92,21 @@ static func _collect_active_hitboxes(players: Array[PlayerState]) -> Array[Hitbo
 static func _collect_hurtboxes(players: Array[PlayerState]) -> Array[Hurtbox]:
 	var boxes: Array[Hurtbox] = []
 	for i in players.size():
-		boxes.append(Hurtbox.new(i, _character_data.hurtbox_for(players[i])))
+		boxes.append(Hurtbox.new(i, _data_for_player(players[i]).hurtbox_for(players[i])))
 	return boxes
 
 
 static func _collect_pushboxes(players: Array[PlayerState]) -> Array[Pushbox]:
 	var boxes: Array[Pushbox] = []
 	for i in players.size():
-		boxes.append(Pushbox.new(i, _character_data.pushbox_for(players[i])))
+		boxes.append(Pushbox.new(i, _data_for_player(players[i]).pushbox_for(players[i])))
 	return boxes
+
+
+static func _data_for_player(player: PlayerState) -> CharacterData:
+	if not _character_data_cache.has(player.character_id):
+		_character_data_cache[player.character_id] = CharacterRoster.create(player.character_id)
+	return _character_data_cache[player.character_id]
 
 
 ## Defender always faces the attacker (see CharacterStateMachine.

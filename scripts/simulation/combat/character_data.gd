@@ -15,6 +15,16 @@ extends RefCounted
 
 var moves: Dictionary = {}  # InputConfig.Btn -> AttackData
 
+# Roster metadata and deterministic base stats. Names/notes are presentation
+# data; numeric fields are the fixed-point/integer values used by simulation.
+var character_id: int = -1
+var display_name: String = "Generic Fighter"
+var design_notes: String = "Shared development baseline."
+var max_health: int = 1000
+var walk_speed_fx: int = 196608
+var gravity_fx: int = 13107
+var jump_impulse_fx: int = -393216
+
 # Collision geometry is immutable character data, not frame state. Boxes are
 # authored facing right in Q16.16 coordinates relative to the fighter origin.
 var standing_hurtbox: FxAABB
@@ -64,6 +74,60 @@ func pushbox_for(player: PlayerState) -> FxAABB:
 	if player.state_id in [CharacterStateId.Id.CROUCH, CharacterStateId.Id.BLOCK_CROUCHING]:
 		return crouching_pushbox
 	return standing_pushbox
+
+
+## Applies coarse placeholder differentiation to an independently-created
+## moveset. These are development profiles, not final balance values.
+func configure_profile(
+	p_character_id: int,
+	p_display_name: String,
+	p_design_notes: String,
+	p_max_health: int,
+	p_walk_speed_fx: int,
+	p_jump_impulse_fx: int,
+	p_gravity_fx: int,
+	damage_percent: int,
+	startup_adjust: int,
+	reach_bonus_fx: int,
+	body_half_width_px: int = 14,
+	body_height_px: int = 70
+) -> CharacterData:
+	character_id = p_character_id
+	display_name = p_display_name
+	design_notes = p_design_notes
+	max_health = p_max_health
+	walk_speed_fx = p_walk_speed_fx
+	jump_impulse_fx = p_jump_impulse_fx
+	gravity_fx = p_gravity_fx
+	standing_hurtbox = FxAABB.new(
+		Fx.from_int(-body_half_width_px), Fx.from_int(-body_height_px),
+		Fx.from_int(body_half_width_px), 0
+	)
+	crouching_hurtbox = FxAABB.new(
+		Fx.from_int(-body_half_width_px - 2), Fx.from_int(-(body_height_px * 3 / 5)),
+		Fx.from_int(body_half_width_px + 2), 0
+	)
+	airborne_hurtbox = FxAABB.new(
+		Fx.from_int(-body_half_width_px + 1), Fx.from_int(-(body_height_px - 12)),
+		Fx.from_int(body_half_width_px - 1), Fx.from_int(-8)
+	)
+	standing_pushbox = FxAABB.new(
+		Fx.from_int(-body_half_width_px + 2), Fx.from_int(-(body_height_px - 2)),
+		Fx.from_int(body_half_width_px - 2), 0
+	)
+	crouching_pushbox = FxAABB.new(
+		Fx.from_int(-body_half_width_px), Fx.from_int(-(body_height_px * 3 / 5 - 2)),
+		Fx.from_int(body_half_width_px), 0
+	)
+	airborne_pushbox = FxAABB.new(
+		Fx.from_int(-body_half_width_px + 3), Fx.from_int(-(body_height_px - 16)),
+		Fx.from_int(body_half_width_px - 3), Fx.from_int(-8)
+	)
+	for attack: AttackData in moves.values():
+		attack.damage = maxi(1, attack.damage * damage_percent / 100)
+		attack.startup_frames = maxi(1, attack.startup_frames + startup_adjust)
+		attack.local_box.max_x += reach_bonus_fx
+	return self
 
 
 static func placeholder() -> CharacterData:

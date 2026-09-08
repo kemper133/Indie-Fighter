@@ -7,6 +7,8 @@ extends Node
 ## stay the single source of truth: nothing simulation-relevant may live
 ## anywhere else (not on SimClock, not on any node, nowhere).
 
+const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
+
 var frame: int = 0
 var players: Array[PlayerState] = []
 var rng: DeterministicRng
@@ -27,7 +29,7 @@ var input_buffers: Array[InputBuffer] = []
 
 # First explicitly versioned snapshot schema. Snapshots created before this
 # version lack PlayerState.previous_buttons and are intentionally incompatible.
-const STATE_SCHEMA_VERSION: int = 1
+const STATE_SCHEMA_VERSION: int = 2
 
 
 func _ready() -> void:
@@ -40,6 +42,9 @@ func reset(seed_value: int) -> void:
 	frame = 0
 	hitstop = 0
 	players = [PlayerState.new(), PlayerState.new()]
+	for i in players.size():
+		players[i].character_id = CharacterRoster.DEFAULT_MATCHUP[i]
+		players[i].health = CharacterRoster.create(players[i].character_id).max_health
 	# P1 on the left facing right, P2 on the right facing left — the usual
 	# fighting-game start. Auto-facing (SimulationStep._update_facing) keeps
 	# this correct as soon as the first frame runs regardless, but starting
@@ -89,6 +94,7 @@ func state_hash() -> int:
 		h = h * 31 + p.vel_x
 		h = h * 31 + p.vel_y
 		h = h * 31 + int(p.facing_right)
+		h = h * 31 + p.character_id
 		h = h * 31 + p.state_id
 		h = h * 31 + p.state_frame
 		h = h * 31 + p.health

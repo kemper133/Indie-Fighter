@@ -14,6 +14,7 @@ var vel_x: int = 0
 var vel_y: int = 0
 
 var facing_right: bool = true
+var character_id: int = 0
 
 var state_id: int = CharacterStateId.Id.IDLE
 var state_frame: int = 0  # frames elapsed since entering state_id
@@ -52,6 +53,7 @@ func to_dict() -> Dictionary:
 		"pos_x": pos_x, "pos_y": pos_y,
 		"vel_x": vel_x, "vel_y": vel_y,
 		"facing_right": facing_right,
+		"character_id": character_id,
 		"state_id": state_id, "state_frame": state_frame,
 		"health": health, "meter": meter,
 		"hitstun": hitstun, "blockstun": blockstun,
@@ -67,6 +69,7 @@ func from_dict(d: Dictionary) -> void:
 	vel_x = d["vel_x"]
 	vel_y = d["vel_y"]
 	facing_right = d["facing_right"]
+	character_id = d["character_id"]
 	state_id = d["state_id"]
 	state_frame = d["state_frame"]
 	health = d["health"]

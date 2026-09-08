@@ -87,18 +87,28 @@ restore asserts compatibility rather than silently accepting an older shape.
 after a 45-frame continuous hold, with up to 10 transition/release frames. The
 current suite contains 26 passing assertions.
 
+The placeholder-roster pass adds all ten user-supplied wrestling archetypes in
+`character_roster.gd`. Each has distinct deterministic health, walk speed,
+jump/gravity, body dimensions, damage, startup, and reach tuning. Big Monster
+versus Luchador is the default matchup. `PlayerState.character_id` is now part
+of snapshots and hashes, so `GameState.STATE_SCHEMA_VERSION` is `2`; snapshots
+from schema 1 are intentionally incompatible. The current suite contains 29
+passing assertions. The roster is still parametric programmer data, not final
+character kits or culturally specific art.
+
 ## Known gaps and next work
 
-The immediate next implementation task is two genuinely distinct character
-definitions. Follow that with:
+The immediate next implementation task is a minimal character-select flow and
+unique move/special identities for the roster. Follow that with:
 
-1. two genuinely distinct character definitions;
+1. minimal character selection and unique move/special identities;
 2. sprite animation, stage presentation, health bars, round flow, and audio;
 3. rollback/networking only when local-play priorities permit.
 
 Other known limitations:
 
-- one shared placeholder six-button moveset;
+- all roster entries still derive from one parametrically tuned six-button
+  moveset rather than owning unique authored kits;
 - no actual sprite art, animation assets, stage, UI, match flow, or networking;
 - the tests are locally runnable but not connected to CI.
 
