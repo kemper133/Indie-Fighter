@@ -28,7 +28,13 @@ const _LOCKED_FACING_STATES := [
 
 ## Advances one player by one frame. character_data supplies the move bound
 ## to whichever attack button (if any) is pressed.
-static func step(player: PlayerState, input: InputFrame, character_data: CharacterData) -> void:
+static func step(
+	player: PlayerState,
+	input: InputFrame,
+	character_data: CharacterData,
+	input_buffer: InputBuffer = null,
+	current_frame: int = -1
+) -> void:
 	var previous_buttons := player.previous_buttons
 	match player.state_id:
 		CharacterStateId.Id.HITSTUN:
@@ -40,7 +46,9 @@ static func step(player: PlayerState, input: InputFrame, character_data: Charact
 		CharacterStateId.Id.JUMP:
 			_step_airborne(player, input, character_data)
 		_:
-			_step_grounded_free(player, input, character_data, previous_buttons)
+			_step_grounded_free(
+				player, input, character_data, previous_buttons, input_buffer, current_frame
+			)
 	player.previous_buttons = input.buttons
 
 
@@ -117,11 +125,15 @@ static func _step_grounded_free(
 	player: PlayerState,
 	input: InputFrame,
 	character_data: CharacterData,
-	previous_buttons: int = 0
+	previous_buttons: int = 0,
+	input_buffer: InputBuffer = null,
+	current_frame: int = -1
 ) -> void:
-	var attack_button := character_data.pressed_move_button(input, previous_buttons)
-	if attack_button != -1:
-		player.active_attack_key = attack_button
+	var move_key := character_data.select_move_key(
+		input, previous_buttons, input_buffer, current_frame, player.facing_right
+	)
+	if move_key != -1:
+		player.active_attack_key = move_key
 		player.attack_active_hit_landed = false
 		_enter(player, CharacterStateId.Id.ATTACK)
 		player.vel_x = 0

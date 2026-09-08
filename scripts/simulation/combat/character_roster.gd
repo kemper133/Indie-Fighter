@@ -29,25 +29,52 @@ static func create(character_id: int) -> CharacterData:
 	var data := CharacterData.placeholder()
 	match character_id:
 		Id.BIG_MONSTER:
-			return data.configure_profile(character_id, "Big Monster", "Armored-feeling powerhouse; manager-driven personality later.", 1400, Fx.from_int(2), -327680, 16384, 135, 2, Fx.from_int(3), 20, 82)
+			data = data.configure_profile(character_id, "Big Monster", "Armored-feeling powerhouse; manager-driven personality later.", 1400, Fx.from_int(2), -327680, 16384, 135, 2, Fx.from_int(3), 20, 82)
 		Id.COWARDLY_HEEL:
-			return data.configure_profile(character_id, "Cowardly Heel", "Evasive rule-breaker; cheating systems belong to later match logic.", 900, Fx.from_int(4), -393216, 13107, 85, -1, 0, 13, 67)
+			data = data.configure_profile(character_id, "Cowardly Heel", "Evasive rule-breaker; cheating systems belong to later match logic.", 900, Fx.from_int(4), -393216, 13107, 85, -1, 0, 13, 67)
 		Id.LUCHADOR:
-			return data.configure_profile(character_id, "Luchador", "Fast masked aerial specialist; cultural details require deliberate art design.", 950, Fx.from_int(4), -524288, 13107, 90, -1, Fx.from_int(2), 12, 64)
+			data = data.configure_profile(character_id, "Luchador", "Fast masked aerial specialist; cultural details require deliberate art design.", 950, Fx.from_int(4), -524288, 13107, 90, -1, Fx.from_int(2), 12, 64)
 		Id.PURE_BABYFACE:
-			return data.configure_profile(character_id, "Pure Babyface", "Reliable heroic all-rounder with comeback-oriented identity later.", 1100, Fx.from_int(3), -393216, 13107, 100, 0, 0)
+			data = data.configure_profile(character_id, "Pure Babyface", "Reliable heroic all-rounder with comeback-oriented identity later.", 1100, Fx.from_int(3), -393216, 13107, 100, 0, 0)
 		Id.FOREIGN_MENACE:
-			return data.configure_profile(character_id, "Foreign Menace", "Generic antagonist placeholder; avoid attaching real-world ethnic stereotypes.", 1150, Fx.from_int(3), -393216, 13107, 110, 1, Fx.from_int(1))
+			data = data.configure_profile(character_id, "Foreign Menace", "Generic antagonist placeholder; avoid attaching real-world ethnic stereotypes.", 1150, Fx.from_int(3), -393216, 13107, 110, 1, Fx.from_int(1))
 		Id.WEALTHY_ARISTOCRAT:
-			return data.configure_profile(character_id, "Wealthy Aristocrat", "Privileged showboat; bodyguards and bribery belong to later match systems.", 950, Fx.from_int(3), -360448, 13107, 90, 0, Fx.from_int(2))
+			data = data.configure_profile(character_id, "Wealthy Aristocrat", "Privileged showboat; bodyguards and bribery belong to later match systems.", 950, Fx.from_int(3), -360448, 13107, 90, 0, Fx.from_int(2))
 		Id.SUPERNATURAL_ENTITY:
-			return data.configure_profile(character_id, "Supernatural Entity", "Slow horror presence with unusually floaty movement.", 1200, Fx.from_int(2), -393216, 10486, 115, 1, Fx.from_int(2), 15, 74)
+			data = data.configure_profile(character_id, "Supernatural Entity", "Slow horror presence with unusually floaty movement.", 1200, Fx.from_int(2), -393216, 10486, 115, 1, Fx.from_int(2), 15, 74)
 		Id.ANTI_HERO:
-			return data.configure_profile(character_id, "Anti-Hero", "Aggressive pressure fighter unconcerned with authority.", 1050, Fx.from_int(4), -393216, 13107, 110, 0, Fx.from_int(1))
+			data = data.configure_profile(character_id, "Anti-Hero", "Aggressive pressure fighter unconcerned with authority.", 1050, Fx.from_int(4), -393216, 13107, 110, 0, Fx.from_int(1))
 		Id.TECHNICAL_PURIST:
-			return data.configure_profile(character_id, "Technical Purist", "Precise grappling/submission specialist pending throw systems.", 1000, Fx.from_int(3), -393216, 13107, 100, -1, 0)
+			data = data.configure_profile(character_id, "Technical Purist", "Precise grappling/submission specialist pending throw systems.", 1000, Fx.from_int(3), -393216, 13107, 100, -1, 0)
 		Id.CULT_LEADER:
-			return data.configure_profile(character_id, "Cult Leader", "Long-reach manipulator; follower mechanics belong to later match systems.", 1000, Fx.from_int(3), -360448, 13107, 95, 1, Fx.from_int(4))
+			data = data.configure_profile(character_id, "Cult Leader", "Long-reach manipulator; follower mechanics belong to later match systems.", 1000, Fx.from_int(3), -360448, 13107, 95, 1, Fx.from_int(4))
 		_:
 			assert(false, "Unknown character roster id: %d" % character_id)
+			return data
+	return _add_signature_move(data)
+
+
+static func _add_signature_move(data: CharacterData) -> CharacterData:
+	match data.character_id:
+		Id.BIG_MONSTER:
+			return data.add_signature_move("Avalanche Lariat", MotionInput.Special.CHARGE_BACK_FORWARD, InputConfig.Btn.HP, AttackData.new(12, 6, 22, FxAABB.new(Fx.from_int(12), Fx.from_int(-66), Fx.from_int(72), Fx.from_int(-12)), 240, 28, 15, 12, Fx.from_int(16)))
+		Id.COWARDLY_HEEL:
+			return data.add_signature_move("Getaway Cheap Shot", MotionInput.Special.QCB, InputConfig.Btn.LK, AttackData.new(3, 2, 7, FxAABB.new(Fx.from_int(8), Fx.from_int(-22), Fx.from_int(38), Fx.from_int(-2)), 65, 9, 5, 2, Fx.from_int(12), AttackData.GuardType.LOW))
+		Id.LUCHADOR:
+			return data.add_signature_move("Cometa Rana", MotionInput.Special.QCF, InputConfig.Btn.HK, AttackData.new(5, 7, 12, FxAABB.new(Fx.from_int(8), Fx.from_int(-62), Fx.from_int(62), Fx.from_int(-12)), 125, 18, 10, 6, Fx.from_int(10), AttackData.GuardType.OVERHEAD))
+		Id.PURE_BABYFACE:
+			return data.add_signature_move("Crowd-Riser Uppercut", MotionInput.Special.DP, InputConfig.Btn.HP, AttackData.new(5, 5, 17, FxAABB.new(Fx.from_int(6), Fx.from_int(-78), Fx.from_int(38), Fx.from_int(-20)), 155, 22, 11, 8, Fx.from_int(11), AttackData.GuardType.OVERHEAD))
+		Id.FOREIGN_MENACE:
+			return data.add_signature_move("Hostile Takeover", MotionInput.Special.CHARGE_DOWN_UP, InputConfig.Btn.HP, AttackData.new(8, 6, 18, FxAABB.new(Fx.from_int(8), Fx.from_int(-82), Fx.from_int(44), Fx.from_int(-16)), 190, 24, 13, 10, Fx.from_int(13)))
+		Id.WEALTHY_ARISTOCRAT:
+			return data.add_signature_move("Golden Cane", MotionInput.Special.QCB, InputConfig.Btn.HP, AttackData.new(7, 4, 15, FxAABB.new(Fx.from_int(16), Fx.from_int(-60), Fx.from_int(82), Fx.from_int(-18)), 135, 17, 10, 7, Fx.from_int(9), AttackData.GuardType.OVERHEAD))
+		Id.SUPERNATURAL_ENTITY:
+			return data.add_signature_move("Grave Mist", MotionInput.Special.QCF, InputConfig.Btn.HP, AttackData.new(13, 10, 23, FxAABB.new(Fx.from_int(10), Fx.from_int(-68), Fx.from_int(92), Fx.from_int(-8)), 175, 26, 16, 11, Fx.from_int(8)))
+		Id.ANTI_HERO:
+			return data.add_signature_move("Rebel Driver", MotionInput.Special.DP, InputConfig.Btn.HK, AttackData.new(6, 5, 15, FxAABB.new(Fx.from_int(8), Fx.from_int(-70), Fx.from_int(52), Fx.from_int(-10)), 180, 23, 11, 9, Fx.from_int(14), AttackData.GuardType.OVERHEAD))
+		Id.TECHNICAL_PURIST:
+			return data.add_signature_move("Shoot Takedown", MotionInput.Special.QCF, InputConfig.Btn.LP, AttackData.new(4, 4, 13, FxAABB.new(Fx.from_int(6), Fx.from_int(-24), Fx.from_int(54), Fx.from_int(-2)), 105, 28, 14, 5, Fx.from_int(6), AttackData.GuardType.LOW))
+		Id.CULT_LEADER:
+			return data.add_signature_move("Mesmerizing Reach", MotionInput.Special.QCB, InputConfig.Btn.MP, AttackData.new(10, 8, 20, FxAABB.new(Fx.from_int(14), Fx.from_int(-64), Fx.from_int(104), Fx.from_int(-10)), 145, 24, 15, 9, Fx.from_int(7)))
+		_:
 			return data

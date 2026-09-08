@@ -45,6 +45,10 @@ func _draw_player_hud(player: PlayerState, index: int, data: CharacterData) -> v
 	var alignment := HORIZONTAL_ALIGNMENT_LEFT if index == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 	draw_string(font, Vector2(x, 14), data.display_name, alignment, 170.0, 10, BODY_COLOR[index])
 	draw_string(font, Vector2(x, 25), "HP %d/%d" % [player.health, data.max_health], alignment, 170.0, 9, Color.WHITE)
+	if player.state_id == CharacterStateId.Id.ATTACK:
+		var attack := data.get_move(player.active_attack_key)
+		if attack != null:
+			draw_string(font, Vector2(x, 36), attack.move_name, alignment, 170.0, 8, Color("f3e6a2"))
 
 
 func _draw_player(player: PlayerState, index: int, character_data: CharacterData) -> void:

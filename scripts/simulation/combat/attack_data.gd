@@ -27,6 +27,7 @@ var blockstun_frames: int
 var hitstop_frames: int
 var pushback_fx: int
 var guard_type: int
+var move_name: String
 
 
 func _init(
@@ -39,7 +40,8 @@ func _init(
 	p_blockstun_frames: int,
 	p_hitstop_frames: int,
 	p_pushback_fx: int,
-	p_guard_type: int = GuardType.MID
+	p_guard_type: int = GuardType.MID,
+	p_move_name: String = "Unnamed Attack"
 ) -> void:
 	startup_frames = p_startup_frames
 	active_frames = p_active_frames
@@ -51,6 +53,7 @@ func _init(
 	hitstop_frames = p_hitstop_frames
 	pushback_fx = p_pushback_fx
 	guard_type = p_guard_type
+	move_name = p_move_name
 
 
 func total_frames() -> int:

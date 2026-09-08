@@ -55,8 +55,10 @@ The placeholder moveset now has explicit guard-height metadata: LP/MP are mids, 
 
 Input primitives now include deterministic button press-edge tracking plus back→forward and down→up charge recognition (45-frame hold, 10-frame release/transition allowance), including facing-direction mirroring.
 
+Every placeholder archetype also has one motion-command signature attack with unique frame data, range, damage, guard height, and pushback. The active move name appears in the combat HUD; commands are listed in `data/characters/README.md`.
+
 The placeholder roster now contains ten wrestling archetypes with distinct health, movement, jump, body-size, reach, startup, and damage profiles. Big Monster versus Luchador is the default development matchup. The six normal-button move shapes are still shared and parametrically tuned rather than being finished character-specific kits; see `data/characters/README.md`.
 
-Still open: unique special/throw kits, sprite art, round flow, and rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
+Still open: deeper multi-move special/throw kits, sprite art, round flow, and rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
 
 See `CLAUDE.md` for the engine decision record — Godot 4.x was chosen over Godot 3 + Castagne specifically to avoid tying this project to an engine line that's now in maintenance mode, which means the deterministic/rollback layer (Phases 1–4) is being built in-house rather than inherited from a framework.

@@ -23,6 +23,9 @@ func run_all() -> void:
 	test_big_monster_and_luchador_have_distinct_stats()
 	test_start_match_applies_selected_characters()
 	test_character_select_wraps_roster()
+	test_every_archetype_has_unique_signature_move()
+	test_big_monster_charge_signature_activates()
+	test_luchador_qcf_signature_activates()
 	print("ALL PHASE 3 GDSCRIPT TESTS PASSED")
 
 
@@ -204,7 +207,7 @@ func test_roster_contains_ten_valid_profiles() -> void:
 		var data := CharacterRoster.create(character_id)
 		assert(data.character_id == character_id)
 		assert(not data.display_name.is_empty())
-		assert(data.moves.size() == 6)
+		assert(data.moves.size() == 7)
 		assert(data.max_health > 0)
 		names[data.display_name] = true
 	assert(names.size() == 10)
@@ -260,3 +263,50 @@ func test_character_select_wraps_roster() -> void:
 	assert(select_view.selected_ids[1] == CharacterRoster.ALL_IDS[0])
 	select_view.free()
 	print("test_character_select_wraps_roster: PASS")
+
+
+func test_every_archetype_has_unique_signature_move() -> void:
+	var signature_names: Dictionary = {}
+	for character_id in CharacterRoster.ALL_IDS:
+		var data := CharacterRoster.create(character_id)
+		assert(data.signature_move_key >= CharacterData.SIGNATURE_KEY_BASE)
+		assert(data.signature_motion != MotionInput.Special.NONE)
+		assert(data.signature_button != 0)
+		var signature := data.get_move(data.signature_move_key)
+		assert(signature != null and not signature.move_name.is_empty())
+		signature_names[signature.move_name] = true
+	assert(signature_names.size() == CharacterRoster.ALL_IDS.size())
+	print("test_every_archetype_has_unique_signature_move: PASS")
+
+
+func test_big_monster_charge_signature_activates() -> void:
+	var data := CharacterRoster.create(CharacterRoster.Id.BIG_MONSTER)
+	var buffer := InputBuffer.new()
+	for frame in MotionInput.DEFAULT_CHARGE_FRAMES:
+		buffer.set_frame(frame, InputFrame.new(4, 0))
+	var completion := MotionInput.DEFAULT_CHARGE_FRAMES
+	var input := InputFrame.new(6, InputConfig.Btn.HP)
+	buffer.set_frame(completion, input)
+	var player := PlayerState.new()
+	player.facing_right = true
+	CharacterStateMachine.step(player, input, data, buffer, completion)
+	assert(player.state_id == CharacterStateId.Id.ATTACK)
+	assert(player.active_attack_key == data.signature_move_key)
+	assert(data.get_move(player.active_attack_key).move_name == "Avalanche Lariat")
+	print("test_big_monster_charge_signature_activates: PASS")
+
+
+func test_luchador_qcf_signature_activates() -> void:
+	var data := CharacterRoster.create(CharacterRoster.Id.LUCHADOR)
+	var buffer := InputBuffer.new()
+	buffer.set_frame(0, InputFrame.new(2, 0))
+	buffer.set_frame(1, InputFrame.new(3, 0))
+	var input := InputFrame.new(6, InputConfig.Btn.HK)
+	buffer.set_frame(2, input)
+	var player := PlayerState.new()
+	player.facing_right = true
+	CharacterStateMachine.step(player, input, data, buffer, 2)
+	assert(player.state_id == CharacterStateId.Id.ATTACK)
+	assert(player.active_attack_key == data.signature_move_key)
+	assert(data.get_move(player.active_attack_key).move_name == "Cometa Rana")
+	print("test_luchador_qcf_signature_activates: PASS")

@@ -104,19 +104,28 @@ pauses fixed-step combat while the menu is open and is session flow rather than
 serialized rollback state. Combat now displays selected character names and
 health. The current suite contains 31 passing assertions.
 
+The signature-move pass gives every archetype one unique motion-command attack
+whose frame data, reach, damage, hit/block stun, pushback, and guard height
+reflect its profile. `CharacterData.select_move_key()` checks the current input
+buffer on a new button press, so the system remains deterministic and replayable.
+Combat displays the active move name. This does not change serialized state
+layout (`STATE_SCHEMA_VERSION` remains `2`). Commands and deferred mechanics are
+listed in `data/characters/README.md`. The suite contains 34 passing assertions.
+
 ## Known gaps and next work
 
-The immediate next implementation task is unique move/special identities for
-the roster. Follow that with:
+The immediate next implementation task is round flow and health-bar UI, followed
+by deeper character-specific mechanics. Continue with:
 
-1. unique move/special identities;
-2. sprite animation, stage presentation, health bars, round flow, and audio;
-3. rollback/networking only when local-play priorities permit.
+1. health bars, KO/round flow, and rematch/character-select navigation;
+2. deeper specials, throws, and archetype mechanics;
+3. sprite animation, stage presentation, and audio;
+4. rollback/networking only when local-play priorities permit.
 
 Other known limitations:
 
-- all roster entries still derive from one parametrically tuned six-button
-  moveset rather than owning unique authored kits;
+- all roster entries have one signature attack but still derive their six
+  normals from one parametrically tuned base rather than unique authored kits;
 - no actual sprite art, animation assets, stage, UI, match flow, or networking;
 - the tests are locally runnable but not connected to CI.
 

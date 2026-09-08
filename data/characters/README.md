@@ -22,6 +22,25 @@ into game assets or treated as compliant with the 15-color-per-character rule.
 | Technical Purist | Amateur-style grappling and submission specialist | Precise, quick-starting baseline | Throws, holds, submissions, and grappling superiority |
 | Cult Leader | Manipulator backed by devoted followers and cryptic psychological tactics | Longest reach with measured speed | Followers, interference, and pre-match psychological systems |
 
+## Signature commands
+
+Notation is facing-relative: QCF is down, down-forward, forward; QCB is down,
+down-back, back; DP is forward, down, down-forward. Charge commands require a
+45-frame hold and allow up to 10 transition frames before completion.
+
+| Archetype | Command | Signature | Placeholder gameplay expression |
+|---|---|---|---|
+| Big Monster | charge back → forward + HP | Avalanche Lariat | Slow, enormous, highest-damage advancing-range strike |
+| Cowardly Heel | QCB + LK | Getaway Cheap Shot | Extremely fast low poke with large defensive pushback |
+| Luchador | QCF + HK | Cometa Rana | Fast, long-active overhead aerial-style attack |
+| Pure Babyface | DP + HP | Crowd-Riser Uppercut | Dependable vertical comeback strike |
+| Foreign Menace | charge down → up + HP | Hostile Takeover | Durable, high-damage vertical power attack without a real-world national identity |
+| Wealthy Aristocrat | QCB + HP | Golden Cane | Long-reaching overhead weapon-style strike |
+| Supernatural Entity | QCF + HP | Grave Mist | Slow, lingering, exceptionally long-range pressure |
+| Anti-Hero | DP + HK | Rebel Driver | Aggressive high-damage overhead reversal |
+| Technical Purist | QCF + LP | Shoot Takedown | Fast low entry with unusually long hitstun |
+| Cult Leader | QCB + MP | Mesmerizing Reach | Slow, lingering attack with the roster's longest reach |
+
 The names are archetype labels, not final character names. Preserve that
 distinction in menus, code comments, and future art briefs until the user defines
 the actual roster identities.
@@ -29,3 +48,7 @@ the actual roster identities.
 All ten profiles are available from the local character-select screen. Big
 Monster and Luchador are the initial P1/P2 cursor positions, not forced match
 choices.
+
+These are single signature attacks expressed through the current hitbox/state
+system. They do not yet implement armor, attacker movement, throws, projectiles,
+followers, managers, interference, bribery, crowd reactions, or disqualification.

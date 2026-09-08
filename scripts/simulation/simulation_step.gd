@@ -63,7 +63,10 @@ static func advance(inputs: Array[InputFrame]) -> void:
 		return
 
 	for i in players.size():
-		CharacterStateMachine.step(players[i], inputs[i], _data_for_player(players[i]))
+		CharacterStateMachine.step(
+			players[i], inputs[i], _data_for_player(players[i]),
+			GameState.input_buffers[i], GameState.frame
+		)
 
 	var pushboxes := _collect_pushboxes(players)
 	CollisionSystem.resolve_pushboxes(players, pushboxes)
