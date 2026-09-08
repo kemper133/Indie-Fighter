@@ -163,20 +163,29 @@ incompatible. The user's strike-first/no-grappling direction and allowance for
 character weapon specials are recorded above and in `data/characters/README.md`.
 The suite contains 43 passing assertions.
 
+The second-special pass expands every character from one special to two without
+adding any new simulation state or grapple mechanics. `CharacterData` now keeps
+an ordered list of motion/button bindings while preserving the original
+signature move keys; secondary keys use a separate stable range. Seven moves
+use lightweight presentation-only prop types (cane, loaded glove, chain,
+lantern, chair, or staff), drawn by `CombatView`; collision remains ordinary
+frame-data hitboxes. This leaves `STATE_SCHEMA_VERSION` at `4` and brings the
+suite to 45 passing assertions.
+
 ## Known gaps and next work
 
 The immediate next implementation task is deeper character-specific animation
 and mechanics. Continue with:
 
 1. authored state-specific/attack sprites using the current atlas pipeline;
-2. deeper strike, atomic takedown, and character-weapon special kits;
-3. archetype mechanics such as armor, interference, and followers;
+2. archetype mechanics such as armor, interference, and followers;
+3. training/practice tools for inspecting frame data and inputs;
 4. rollback/networking only when local-play priorities permit.
 
 Other known limitations:
 
-- all roster entries have one signature attack but still derive their six
-  normals from one parametrically tuned base rather than unique authored kits;
+- all roster entries have two specials but still derive their six normals from
+  one parametrically tuned base rather than unique authored kits;
 - no authored attack/state animation sheets, music, or networking; no grapple
   system is planned by design;
 - the tests are locally runnable but not connected to CI.

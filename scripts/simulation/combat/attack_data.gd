@@ -17,6 +17,16 @@ enum GuardType {
 	OVERHEAD,  # must be blocked standing
 }
 
+enum PropType {
+	NONE,
+	CANE,
+	LOADED_GLOVE,
+	CHAIN,
+	LANTERN,
+	CHAIR,
+	STAFF,
+}
+
 var startup_frames: int
 var active_frames: int
 var recovery_frames: int
@@ -28,6 +38,7 @@ var hitstop_frames: int
 var pushback_fx: int
 var guard_type: int
 var move_name: String
+var prop_type: int = PropType.NONE
 
 
 func _init(

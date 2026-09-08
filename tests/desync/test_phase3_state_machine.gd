@@ -27,6 +27,8 @@ func run_all() -> void:
 	test_start_match_applies_selected_characters()
 	test_character_select_wraps_roster()
 	test_every_archetype_has_unique_signature_move()
+	test_every_archetype_has_two_distinct_specials()
+	test_cowardly_heel_weapon_special_activates()
 	test_big_monster_charge_signature_activates()
 	test_luchador_qcf_signature_activates()
 	test_match_intro_freezes_fighters()
@@ -219,7 +221,7 @@ func test_roster_contains_ten_valid_profiles() -> void:
 		var data := CharacterRoster.create(character_id)
 		assert(data.character_id == character_id)
 		assert(not data.display_name.is_empty())
-		assert(data.moves.size() == 7)
+		assert(data.moves.size() == 8)
 		assert(data.max_health > 0)
 		names[data.display_name] = true
 	assert(names.size() == 10)
@@ -289,6 +291,42 @@ func test_every_archetype_has_unique_signature_move() -> void:
 		signature_names[signature.move_name] = true
 	assert(signature_names.size() == CharacterRoster.ALL_IDS.size())
 	print("test_every_archetype_has_unique_signature_move: PASS")
+
+
+func test_every_archetype_has_two_distinct_specials() -> void:
+	var secondary_names: Dictionary = {}
+	var weapon_specials := 0
+	for character_id in CharacterRoster.ALL_IDS:
+		var data := CharacterRoster.create(character_id)
+		assert(data.special_bindings.size() == 2)
+		assert(data.secondary_move_key >= CharacterData.SECONDARY_KEY_BASE)
+		assert(data.secondary_move_key != data.signature_move_key)
+		var secondary := data.get_move(data.secondary_move_key)
+		assert(secondary != null and not secondary.move_name.is_empty())
+		secondary_names[secondary.move_name] = true
+		for binding in data.special_bindings:
+			var attack := data.get_move(binding["move_key"])
+			weapon_specials += int(attack.prop_type != AttackData.PropType.NONE)
+	assert(secondary_names.size() == CharacterRoster.ALL_IDS.size())
+	assert(weapon_specials >= 6)
+	print("test_every_archetype_has_two_distinct_specials: PASS")
+
+
+func test_cowardly_heel_weapon_special_activates() -> void:
+	var data := CharacterRoster.create(CharacterRoster.Id.COWARDLY_HEEL)
+	var buffer := InputBuffer.new()
+	buffer.set_frame(0, InputFrame.new(2, 0))
+	buffer.set_frame(1, InputFrame.new(3, 0))
+	var input := InputFrame.new(6, InputConfig.Btn.MP)
+	buffer.set_frame(2, input)
+	var player := PlayerState.new()
+	player.facing_right = true
+	CharacterStateMachine.step(player, input, data, buffer, 2)
+	assert(player.active_attack_key == data.secondary_move_key)
+	var attack := data.get_move(player.active_attack_key)
+	assert(attack.move_name == "Loaded Glove")
+	assert(attack.prop_type == AttackData.PropType.LOADED_GLOVE)
+	print("test_cowardly_heel_weapon_special_activates: PASS")
 
 
 func test_big_monster_charge_signature_activates() -> void:

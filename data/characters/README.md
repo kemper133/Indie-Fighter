@@ -41,6 +41,21 @@ down-back, back; DP is forward, down, down-forward. Charge commands require a
 | Technical Purist | QCF + LP | Shoot Takedown | Fast low, single-animation hitbox attack with unusually long hitstun |
 | Cult Leader | QCB + MP | Mesmerizing Reach | Slow, lingering attack with the roster's longest reach |
 
+## Secondary special commands
+
+| Archetype | Command | Special | Placeholder gameplay expression |
+|---|---|---|---|
+| Big Monster | QCF + MP | Chain-Line Smash | Heavy long-range chain strike |
+| Cowardly Heel | QCF + MP | Loaded Glove | Fast concealed-weapon punch |
+| Luchador | DP + MK | Sol Dropkick | Bright, rising overhead kick |
+| Pure Babyface | QCF + MP | Justice Rush | Dependable forward pressure strike |
+| Foreign Menace | QCB + MP | Iron Standard | Fictional staff swing with broad reach |
+| Wealthy Aristocrat | QCF + MK | Dividend Sweep | Quick low complement to Golden Cane |
+| Supernatural Entity | QCB + MP | Grave Lantern | Slow occult-lantern pressure strike |
+| Anti-Hero | QCF + HP | Steel Chair | Slow, damaging overhead weapon strike |
+| Technical Purist | DP + MP | Counter Elbow | Fast precision counter-strike; no grapple state |
+| Cult Leader | QCF + HP | Ceremonial Staff | Longest-reaching weapon strike |
+
 The names are archetype labels, not final character names. Preserve that
 distinction in menus, code comments, and future art briefs until the user defines
 the actual roster identities.
@@ -49,15 +64,16 @@ All ten profiles are available from the local character-select screen. Big
 Monster and Luchador are the initial P1/P2 cursor positions, not forced match
 choices.
 
-These are single signature attacks expressed through the current hitbox/state
-system. The game is explicitly strike-first: do not add a persistent grapple,
+These specials are expressed through the current hitbox/state system. Seven of
+the twenty specials have visible placeholder weapon/prop tells in combat. The
+game is explicitly strike-first: do not add a persistent grapple,
 clinch, hold, struggle, or submission subsystem. A grab-looking takedown is
 permitted only as one self-contained attack animation that resolves through the
 same deterministic startup/active/recovery and hitbox rules as a strike.
 
 Character-associated weapons are valid special-move concepts under that same
-rule. Golden Cane already represents one; future examples may include the
-Cowardly Heel's concealed foreign object or other fictional archetype props.
+rule. Golden Cane, Loaded Glove, Chain-Line Smash, Iron Standard, Grave Lantern,
+Steel Chair, and Ceremonial Staff now establish that vocabulary.
 Weapons must remain deterministic attacks, not inventory or physics systems.
 Armor, attacker movement, projectiles, followers, managers, interference,
 bribery, crowd reactions, and disqualification remain deferred.

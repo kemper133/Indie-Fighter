@@ -51,30 +51,52 @@ static func create(character_id: int) -> CharacterData:
 		_:
 			assert(false, "Unknown character roster id: %d" % character_id)
 			return data
-	return _add_signature_move(data)
+	return _add_character_specials(data)
 
 
-static func _add_signature_move(data: CharacterData) -> CharacterData:
+static func _add_character_specials(data: CharacterData) -> CharacterData:
 	match data.character_id:
 		Id.BIG_MONSTER:
-			return data.add_signature_move("Avalanche Lariat", MotionInput.Special.CHARGE_BACK_FORWARD, InputConfig.Btn.HP, AttackData.new(12, 6, 22, FxAABB.new(Fx.from_int(12), Fx.from_int(-66), Fx.from_int(72), Fx.from_int(-12)), 240, 28, 15, 12, Fx.from_int(16)))
+			data.add_signature_move("Avalanche Lariat", MotionInput.Special.CHARGE_BACK_FORWARD, InputConfig.Btn.HP, AttackData.new(12, 6, 22, FxAABB.new(Fx.from_int(12), Fx.from_int(-66), Fx.from_int(72), Fx.from_int(-12)), 240, 28, 15, 12, Fx.from_int(16)))
 		Id.COWARDLY_HEEL:
-			return data.add_signature_move("Getaway Cheap Shot", MotionInput.Special.QCB, InputConfig.Btn.LK, AttackData.new(3, 2, 7, FxAABB.new(Fx.from_int(8), Fx.from_int(-22), Fx.from_int(38), Fx.from_int(-2)), 65, 9, 5, 2, Fx.from_int(12), AttackData.GuardType.LOW))
+			data.add_signature_move("Getaway Cheap Shot", MotionInput.Special.QCB, InputConfig.Btn.LK, AttackData.new(3, 2, 7, FxAABB.new(Fx.from_int(8), Fx.from_int(-22), Fx.from_int(38), Fx.from_int(-2)), 65, 9, 5, 2, Fx.from_int(12), AttackData.GuardType.LOW))
 		Id.LUCHADOR:
-			return data.add_signature_move("Cometa Rana", MotionInput.Special.QCF, InputConfig.Btn.HK, AttackData.new(5, 7, 12, FxAABB.new(Fx.from_int(8), Fx.from_int(-62), Fx.from_int(62), Fx.from_int(-12)), 125, 18, 10, 6, Fx.from_int(10), AttackData.GuardType.OVERHEAD))
+			data.add_signature_move("Cometa Rana", MotionInput.Special.QCF, InputConfig.Btn.HK, AttackData.new(5, 7, 12, FxAABB.new(Fx.from_int(8), Fx.from_int(-62), Fx.from_int(62), Fx.from_int(-12)), 125, 18, 10, 6, Fx.from_int(10), AttackData.GuardType.OVERHEAD))
 		Id.PURE_BABYFACE:
-			return data.add_signature_move("Crowd-Riser Uppercut", MotionInput.Special.DP, InputConfig.Btn.HP, AttackData.new(5, 5, 17, FxAABB.new(Fx.from_int(6), Fx.from_int(-78), Fx.from_int(38), Fx.from_int(-20)), 155, 22, 11, 8, Fx.from_int(11), AttackData.GuardType.OVERHEAD))
+			data.add_signature_move("Crowd-Riser Uppercut", MotionInput.Special.DP, InputConfig.Btn.HP, AttackData.new(5, 5, 17, FxAABB.new(Fx.from_int(6), Fx.from_int(-78), Fx.from_int(38), Fx.from_int(-20)), 155, 22, 11, 8, Fx.from_int(11), AttackData.GuardType.OVERHEAD))
 		Id.FOREIGN_MENACE:
-			return data.add_signature_move("Hostile Takeover", MotionInput.Special.CHARGE_DOWN_UP, InputConfig.Btn.HP, AttackData.new(8, 6, 18, FxAABB.new(Fx.from_int(8), Fx.from_int(-82), Fx.from_int(44), Fx.from_int(-16)), 190, 24, 13, 10, Fx.from_int(13)))
+			data.add_signature_move("Hostile Takeover", MotionInput.Special.CHARGE_DOWN_UP, InputConfig.Btn.HP, AttackData.new(8, 6, 18, FxAABB.new(Fx.from_int(8), Fx.from_int(-82), Fx.from_int(44), Fx.from_int(-16)), 190, 24, 13, 10, Fx.from_int(13)))
 		Id.WEALTHY_ARISTOCRAT:
-			return data.add_signature_move("Golden Cane", MotionInput.Special.QCB, InputConfig.Btn.HP, AttackData.new(7, 4, 15, FxAABB.new(Fx.from_int(16), Fx.from_int(-60), Fx.from_int(82), Fx.from_int(-18)), 135, 17, 10, 7, Fx.from_int(9), AttackData.GuardType.OVERHEAD))
+			data.add_signature_move("Golden Cane", MotionInput.Special.QCB, InputConfig.Btn.HP, AttackData.new(7, 4, 15, FxAABB.new(Fx.from_int(16), Fx.from_int(-60), Fx.from_int(82), Fx.from_int(-18)), 135, 17, 10, 7, Fx.from_int(9), AttackData.GuardType.OVERHEAD), AttackData.PropType.CANE)
 		Id.SUPERNATURAL_ENTITY:
-			return data.add_signature_move("Grave Mist", MotionInput.Special.QCF, InputConfig.Btn.HP, AttackData.new(13, 10, 23, FxAABB.new(Fx.from_int(10), Fx.from_int(-68), Fx.from_int(92), Fx.from_int(-8)), 175, 26, 16, 11, Fx.from_int(8)))
+			data.add_signature_move("Grave Mist", MotionInput.Special.QCF, InputConfig.Btn.HP, AttackData.new(13, 10, 23, FxAABB.new(Fx.from_int(10), Fx.from_int(-68), Fx.from_int(92), Fx.from_int(-8)), 175, 26, 16, 11, Fx.from_int(8)))
 		Id.ANTI_HERO:
-			return data.add_signature_move("Rebel Driver", MotionInput.Special.DP, InputConfig.Btn.HK, AttackData.new(6, 5, 15, FxAABB.new(Fx.from_int(8), Fx.from_int(-70), Fx.from_int(52), Fx.from_int(-10)), 180, 23, 11, 9, Fx.from_int(14), AttackData.GuardType.OVERHEAD))
+			data.add_signature_move("Rebel Driver", MotionInput.Special.DP, InputConfig.Btn.HK, AttackData.new(6, 5, 15, FxAABB.new(Fx.from_int(8), Fx.from_int(-70), Fx.from_int(52), Fx.from_int(-10)), 180, 23, 11, 9, Fx.from_int(14), AttackData.GuardType.OVERHEAD))
 		Id.TECHNICAL_PURIST:
-			return data.add_signature_move("Shoot Takedown", MotionInput.Special.QCF, InputConfig.Btn.LP, AttackData.new(4, 4, 13, FxAABB.new(Fx.from_int(6), Fx.from_int(-24), Fx.from_int(54), Fx.from_int(-2)), 105, 28, 14, 5, Fx.from_int(6), AttackData.GuardType.LOW))
+			data.add_signature_move("Shoot Takedown", MotionInput.Special.QCF, InputConfig.Btn.LP, AttackData.new(4, 4, 13, FxAABB.new(Fx.from_int(6), Fx.from_int(-24), Fx.from_int(54), Fx.from_int(-2)), 105, 28, 14, 5, Fx.from_int(6), AttackData.GuardType.LOW))
 		Id.CULT_LEADER:
-			return data.add_signature_move("Mesmerizing Reach", MotionInput.Special.QCB, InputConfig.Btn.MP, AttackData.new(10, 8, 20, FxAABB.new(Fx.from_int(14), Fx.from_int(-64), Fx.from_int(104), Fx.from_int(-10)), 145, 24, 15, 9, Fx.from_int(7)))
+			data.add_signature_move("Mesmerizing Reach", MotionInput.Special.QCB, InputConfig.Btn.MP, AttackData.new(10, 8, 20, FxAABB.new(Fx.from_int(14), Fx.from_int(-64), Fx.from_int(104), Fx.from_int(-10)), 145, 24, 15, 9, Fx.from_int(7)))
+
+	match data.character_id:
+		Id.BIG_MONSTER:
+			return data.add_secondary_move("Chain-Line Smash", MotionInput.Special.QCF, InputConfig.Btn.MP, AttackData.new(9, 5, 18, FxAABB.new(Fx.from_int(12), Fx.from_int(-58), Fx.from_int(86), Fx.from_int(-12)), 175, 23, 12, 9, Fx.from_int(13)), AttackData.PropType.CHAIN)
+		Id.COWARDLY_HEEL:
+			return data.add_secondary_move("Loaded Glove", MotionInput.Special.QCF, InputConfig.Btn.MP, AttackData.new(4, 3, 11, FxAABB.new(Fx.from_int(10), Fx.from_int(-48), Fx.from_int(48), Fx.from_int(-18)), 115, 18, 9, 6, Fx.from_int(11)), AttackData.PropType.LOADED_GLOVE)
+		Id.LUCHADOR:
+			return data.add_secondary_move("Sol Dropkick", MotionInput.Special.DP, InputConfig.Btn.MK, AttackData.new(6, 6, 13, FxAABB.new(Fx.from_int(10), Fx.from_int(-54), Fx.from_int(68), Fx.from_int(-8)), 120, 19, 9, 6, Fx.from_int(12), AttackData.GuardType.OVERHEAD))
+		Id.PURE_BABYFACE:
+			return data.add_secondary_move("Justice Rush", MotionInput.Special.QCF, InputConfig.Btn.MP, AttackData.new(5, 5, 13, FxAABB.new(Fx.from_int(8), Fx.from_int(-52), Fx.from_int(58), Fx.from_int(-14)), 125, 20, 10, 7, Fx.from_int(10)))
+		Id.FOREIGN_MENACE:
+			return data.add_secondary_move("Iron Standard", MotionInput.Special.QCB, InputConfig.Btn.MP, AttackData.new(8, 5, 16, FxAABB.new(Fx.from_int(14), Fx.from_int(-62), Fx.from_int(78), Fx.from_int(-12)), 145, 21, 11, 8, Fx.from_int(11)), AttackData.PropType.STAFF)
+		Id.WEALTHY_ARISTOCRAT:
+			return data.add_secondary_move("Dividend Sweep", MotionInput.Special.QCF, InputConfig.Btn.MK, AttackData.new(6, 4, 14, FxAABB.new(Fx.from_int(10), Fx.from_int(-24), Fx.from_int(62), Fx.from_int(-2)), 110, 18, 9, 6, Fx.from_int(10), AttackData.GuardType.LOW))
+		Id.SUPERNATURAL_ENTITY:
+			return data.add_secondary_move("Grave Lantern", MotionInput.Special.QCB, InputConfig.Btn.MP, AttackData.new(11, 9, 20, FxAABB.new(Fx.from_int(12), Fx.from_int(-70), Fx.from_int(80), Fx.from_int(-12)), 155, 25, 14, 9, Fx.from_int(8)), AttackData.PropType.LANTERN)
+		Id.ANTI_HERO:
+			return data.add_secondary_move("Steel Chair", MotionInput.Special.QCF, InputConfig.Btn.HP, AttackData.new(10, 5, 20, FxAABB.new(Fx.from_int(14), Fx.from_int(-68), Fx.from_int(76), Fx.from_int(-12)), 205, 25, 13, 11, Fx.from_int(15), AttackData.GuardType.OVERHEAD), AttackData.PropType.CHAIR)
+		Id.TECHNICAL_PURIST:
+			return data.add_secondary_move("Counter Elbow", MotionInput.Special.DP, InputConfig.Btn.MP, AttackData.new(4, 4, 12, FxAABB.new(Fx.from_int(8), Fx.from_int(-58), Fx.from_int(42), Fx.from_int(-18)), 120, 22, 10, 6, Fx.from_int(7)))
+		Id.CULT_LEADER:
+			return data.add_secondary_move("Ceremonial Staff", MotionInput.Special.QCF, InputConfig.Btn.HP, AttackData.new(12, 7, 21, FxAABB.new(Fx.from_int(16), Fx.from_int(-72), Fx.from_int(112), Fx.from_int(-10)), 185, 27, 15, 10, Fx.from_int(9)), AttackData.PropType.STAFF)
 		_:
 			return data

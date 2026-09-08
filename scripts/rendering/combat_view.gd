@@ -126,6 +126,7 @@ func _draw_player(player: PlayerState, index: int, character_data: CharacterData
 		color = HITSTUN_FLASH
 
 	_draw_character_sprite(player, character_data, origin, color)
+	_draw_attack_prop(player, character_data, origin)
 	draw_rect(body_rect, HURTBOX_OUTLINE, false, 1.0)
 
 	# Facing indicator: a small triangle pointing the way this player faces.
@@ -142,6 +143,40 @@ func _draw_player(player: PlayerState, index: int, character_data: CharacterData
 				Vector2(Fx.to_float(box.max_x - box.min_x), Fx.to_float(box.max_y - box.min_y))
 			)
 			draw_rect(rect, HITBOX_COLOR, true)
+
+
+func _draw_attack_prop(player: PlayerState, character_data: CharacterData, origin: Vector2) -> void:
+	if player.state_id != CharacterStateId.Id.ATTACK:
+		return
+	var attack := character_data.get_move(player.active_attack_key)
+	if attack == null or attack.prop_type == AttackData.PropType.NONE:
+		return
+	var facing_scale := Vector2(1.0 if player.facing_right else -1.0, 1.0)
+	draw_set_transform(origin, 0.0, facing_scale)
+	match attack.prop_type:
+		AttackData.PropType.CANE:
+			draw_line(Vector2(8, -53), Vector2(49, -28), Color("e7b83b"), 3.0)
+			draw_arc(Vector2(48, -32), 6.0, -1.4, 1.2, 8, Color("fff0a6"), 2.0)
+		AttackData.PropType.LOADED_GLOVE:
+			draw_rect(Rect2(19, -52, 14, 11), Color("38323d"), true)
+			draw_rect(Rect2(21, -50, 10, 7), Color("b8bec9"), false, 2.0)
+		AttackData.PropType.CHAIN:
+			draw_polyline(PackedVector2Array([
+				Vector2(7, -50), Vector2(20, -43), Vector2(34, -53),
+				Vector2(49, -40), Vector2(65, -48),
+			]), Color("c3cad6"), 3.0)
+		AttackData.PropType.LANTERN:
+			draw_line(Vector2(12, -50), Vector2(27, -42), Color("756b72"), 2.0)
+			draw_rect(Rect2(23, -43, 16, 19), Color("493244"), true)
+			draw_rect(Rect2(27, -39, 8, 10), Color("e7b83b"), true)
+		AttackData.PropType.CHAIR:
+			draw_rect(Rect2(18, -65, 32, 25), Color("8993a5"), false, 3.0)
+			draw_line(Vector2(22, -40), Vector2(17, -18), Color("8993a5"), 3.0)
+			draw_line(Vector2(46, -40), Vector2(53, -18), Color("8993a5"), 3.0)
+		AttackData.PropType.STAFF:
+			draw_line(Vector2(7, -62), Vector2(72, -24), Color("7b4a2c"), 4.0)
+			draw_circle(Vector2(70, -25), 4.0, Color("e7b83b"))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_character_sprite(

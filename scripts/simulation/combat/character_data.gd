@@ -1,11 +1,11 @@
 class_name CharacterData
 extends RefCounted
-## A character's move list: six normal-button attacks plus a signature move.
+## A character's move list: six normal-button attacks plus special moves.
 ##
 ## Per CLAUDE.md's frame data conventions, every entry here is still just
 ## integer startup/active/recovery counts and frame-data-derived hit/block
 ## stun and pushback. Roster profiles clone placeholder()'s normal set, tune
-## it, and add one motion-command signature attack; final authored kits can
+## it, and add motion-command attacks; final authored kits can
 ## replace this programmer-data structure later.
 
 var moves: Dictionary = {}  # normal button or signature move key -> AttackData
@@ -22,8 +22,11 @@ var jump_impulse_fx: int = -393216
 var signature_move_key: int = -1
 var signature_motion: int = MotionInput.Special.NONE
 var signature_button: int = 0
+var secondary_move_key: int = -1
+var special_bindings: Array[Dictionary] = []
 
 const SIGNATURE_KEY_BASE: int = 100
+const SECONDARY_KEY_BASE: int = 200
 
 # Collision geometry is immutable character data, not frame state. Boxes are
 # authored facing right in Q16.16 coordinates relative to the fighter origin.
@@ -68,11 +71,11 @@ func select_move_key(
 	facing_right: bool = true
 ) -> int:
 	var pressed_buttons := input.buttons & ~previous_buttons
-	if signature_move_key != -1 \
-		and (pressed_buttons & signature_button) != 0 \
-		and input_buffer != null \
-		and MotionInput.check(input_buffer, current_frame, facing_right) == signature_motion:
-		return signature_move_key
+	if input_buffer != null:
+		var motion := MotionInput.check(input_buffer, current_frame, facing_right)
+		for binding in special_bindings:
+			if (pressed_buttons & binding["button"]) != 0 and motion == binding["motion"]:
+				return binding["move_key"]
 	return pressed_move_button(input, previous_buttons)
 
 
@@ -80,14 +83,40 @@ func add_signature_move(
 	p_move_name: String,
 	motion: int,
 	button: int,
-	attack: AttackData
+	attack: AttackData,
+	prop_type: int = AttackData.PropType.NONE
 ) -> CharacterData:
 	signature_move_key = SIGNATURE_KEY_BASE + character_id
 	signature_motion = motion
 	signature_button = button
-	attack.move_name = p_move_name
-	moves[signature_move_key] = attack
+	_register_special(signature_move_key, p_move_name, motion, button, attack, prop_type)
 	return self
+
+
+func add_secondary_move(
+	p_move_name: String,
+	motion: int,
+	button: int,
+	attack: AttackData,
+	prop_type: int = AttackData.PropType.NONE
+) -> CharacterData:
+	secondary_move_key = SECONDARY_KEY_BASE + character_id
+	_register_special(secondary_move_key, p_move_name, motion, button, attack, prop_type)
+	return self
+
+
+func _register_special(
+	move_key: int,
+	p_move_name: String,
+	motion: int,
+	button: int,
+	attack: AttackData,
+	prop_type: int
+) -> void:
+	attack.move_name = p_move_name
+	attack.prop_type = prop_type
+	moves[move_key] = attack
+	special_bindings.append({"move_key": move_key, "motion": motion, "button": button})
 
 
 func hurtbox_for(player: PlayerState) -> FxAABB:
