@@ -13,6 +13,7 @@ var hitstun_frames: int
 var blockstun_frames: int
 var hitstop_frames: int
 var pushback_fx: int  # Q16.16 horizontal pushback applied to the defender
+var guard_type: int   # AttackData.GuardType: MID, LOW, or OVERHEAD
 
 
 func _init(
@@ -22,7 +23,8 @@ func _init(
 	p_hitstun_frames: int,
 	p_blockstun_frames: int,
 	p_hitstop_frames: int,
-	p_pushback_fx: int
+	p_pushback_fx: int,
+	p_guard_type: int = 0
 ) -> void:
 	owner_index = p_owner_index
 	local_box = p_local_box
@@ -31,6 +33,7 @@ func _init(
 	blockstun_frames = p_blockstun_frames
 	hitstop_frames = p_hitstop_frames
 	pushback_fx = p_pushback_fx
+	guard_type = p_guard_type
 
 
 func world_box(pos_x: int, pos_y: int, facing_right: bool) -> FxAABB:

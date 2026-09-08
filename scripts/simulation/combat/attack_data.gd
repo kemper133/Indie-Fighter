@@ -11,6 +11,12 @@ extends RefCounted
 ## superseded it with a real six-button move list — see CharacterData in
 ## character_data.gd, which is where new moves belong now, not here.
 
+enum GuardType {
+	MID,       # may be blocked standing or crouching
+	LOW,       # must be blocked crouching
+	OVERHEAD,  # must be blocked standing
+}
+
 var startup_frames: int
 var active_frames: int
 var recovery_frames: int
@@ -20,6 +26,7 @@ var hitstun_frames: int
 var blockstun_frames: int
 var hitstop_frames: int
 var pushback_fx: int
+var guard_type: int
 
 
 func _init(
@@ -31,7 +38,8 @@ func _init(
 	p_hitstun_frames: int,
 	p_blockstun_frames: int,
 	p_hitstop_frames: int,
-	p_pushback_fx: int
+	p_pushback_fx: int,
+	p_guard_type: int = GuardType.MID
 ) -> void:
 	startup_frames = p_startup_frames
 	active_frames = p_active_frames
@@ -42,6 +50,7 @@ func _init(
 	blockstun_frames = p_blockstun_frames
 	hitstop_frames = p_hitstop_frames
 	pushback_fx = p_pushback_fx
+	guard_type = p_guard_type
 
 
 func total_frames() -> int:
@@ -55,7 +64,7 @@ func is_active_on(state_frame: int) -> bool:
 func to_hitbox(owner_index: int) -> Hitbox:
 	return Hitbox.new(
 		owner_index, local_box, damage,
-		hitstun_frames, blockstun_frames, hitstop_frames, pushback_fx
+		hitstun_frames, blockstun_frames, hitstop_frames, pushback_fx, guard_type
 	)
 
 

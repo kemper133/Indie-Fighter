@@ -85,7 +85,8 @@ static func placeholder() -> CharacterData:
 	data.airborne_pushbox = FxAABB.new(
 		Fx.from_int(-11), Fx.from_int(-54), Fx.from_int(11), Fx.from_int(-8)
 	)
-	# Punches: chest-height box, reach grows with weight.
+	# Punches: chest-height box, reach grows with weight. HP is the current
+	# placeholder overhead so the local prototype has a real high/low mixup.
 	data.moves[InputConfig.Btn.LP] = AttackData.new(
 		4, 3, 8,
 		FxAABB.new(Fx.from_int(10), Fx.from_int(-42), Fx.from_int(30), Fx.from_int(-18)),
@@ -98,23 +99,23 @@ static func placeholder() -> CharacterData:
 	)
 	data.moves[InputConfig.Btn.HP] = AttackData.new(
 		9, 5, 16,
-		FxAABB.new(Fx.from_int(10), Fx.from_int(-46), Fx.from_int(44), Fx.from_int(-14)),
-		130, 18, 10, 8, Fx.from_int(9)
+		FxAABB.new(Fx.from_int(10), Fx.from_int(-58), Fx.from_int(44), Fx.from_int(-18)),
+		130, 18, 10, 8, Fx.from_int(9), AttackData.GuardType.OVERHEAD
 	)
-	# Kicks: slightly lower box (shin/knee height), reach grows with weight.
+	# Kicks: lower-body attacks that must be blocked crouching.
 	data.moves[InputConfig.Btn.LK] = AttackData.new(
 		5, 3, 9,
 		FxAABB.new(Fx.from_int(10), Fx.from_int(-26), Fx.from_int(34), Fx.from_int(-4)),
-		65, 10, 6, 3, Fx.from_int(4)
+		65, 10, 6, 3, Fx.from_int(4), AttackData.GuardType.LOW
 	)
 	data.moves[InputConfig.Btn.MK] = AttackData.new(
 		7, 4, 12,
 		FxAABB.new(Fx.from_int(10), Fx.from_int(-28), Fx.from_int(40), Fx.from_int(-4)),
-		95, 15, 8, 6, Fx.from_int(7)
+		95, 15, 8, 6, Fx.from_int(7), AttackData.GuardType.LOW
 	)
 	data.moves[InputConfig.Btn.HK] = AttackData.new(
 		10, 6, 18,
 		FxAABB.new(Fx.from_int(10), Fx.from_int(-30), Fx.from_int(48), Fx.from_int(-4)),
-		140, 20, 11, 9, Fx.from_int(10)
+		140, 20, 11, 9, Fx.from_int(10), AttackData.GuardType.LOW
 	)
 	return data

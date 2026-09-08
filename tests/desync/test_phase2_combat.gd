@@ -19,6 +19,9 @@ func run_all() -> void:
 	test_motion_window_excludes_old_input()
 	test_full_hit_pipeline_unblocked()
 	test_full_hit_pipeline_blocked()
+	test_low_requires_crouching_guard()
+	test_overhead_requires_standing_guard()
+	test_attacking_player_cannot_guard()
 	test_snapshot_restore_replay_is_deterministic()
 	print("ALL PHASE 2 GDSCRIPT TESTS PASSED")
 
@@ -136,6 +139,7 @@ func test_full_hit_pipeline_blocked() -> void:
 	p1.facing_right = true
 	p2.facing_right = false  # p2 faces left, so holding "left" (dx=-1) is back... wait,
 	# facing_right=false means forward is -1 (left); holding back means dx == +1 (right).
+	p2.state_id = CharacterStateId.Id.BLOCK_STANDING
 
 	var event := {
 		"hitbox": AttackData.test_jab().to_hitbox(0),
@@ -149,6 +153,66 @@ func test_full_hit_pipeline_blocked() -> void:
 	assert(p2.state_id == CharacterStateId.Id.BLOCKSTUN)
 	assert(p2.health == 1000)
 	print("test_full_hit_pipeline_blocked: PASS")
+
+
+func test_low_requires_crouching_guard() -> void:
+	var low := CharacterData.placeholder().get_move(InputConfig.Btn.LK).to_hitbox(0)
+	var stand_back := InputFrame.new(6, 0)
+	var crouch_back := InputFrame.new(3, 0)
+	var event := {"hitbox": low, "attacker_index": 0, "defender_index": 1}
+
+	GameState.reset(1)
+	GameState.players[1].facing_right = false
+	GameState.players[1].state_id = CharacterStateId.Id.BLOCK_STANDING
+	var standing_inputs: Array[InputFrame] = [InputFrame.new(), stand_back]
+	SimulationStep._apply_hit(GameState.players, standing_inputs, event)
+	assert(GameState.players[1].health < 1000)
+
+	GameState.reset(1)
+	GameState.players[1].facing_right = false
+	GameState.players[1].state_id = CharacterStateId.Id.BLOCK_CROUCHING
+	var crouching_inputs: Array[InputFrame] = [InputFrame.new(), crouch_back]
+	SimulationStep._apply_hit(GameState.players, crouching_inputs, event)
+	assert(GameState.players[1].health == 1000)
+	print("test_low_requires_crouching_guard: PASS")
+
+
+func test_overhead_requires_standing_guard() -> void:
+	var overhead := CharacterData.placeholder().get_move(InputConfig.Btn.HP).to_hitbox(0)
+	var stand_back := InputFrame.new(6, 0)
+	var crouch_back := InputFrame.new(3, 0)
+	var event := {"hitbox": overhead, "attacker_index": 0, "defender_index": 1}
+
+	GameState.reset(1)
+	GameState.players[1].facing_right = false
+	GameState.players[1].state_id = CharacterStateId.Id.BLOCK_CROUCHING
+	var crouching_inputs: Array[InputFrame] = [InputFrame.new(), crouch_back]
+	SimulationStep._apply_hit(GameState.players, crouching_inputs, event)
+	assert(GameState.players[1].health < 1000)
+
+	GameState.reset(1)
+	GameState.players[1].facing_right = false
+	GameState.players[1].state_id = CharacterStateId.Id.BLOCK_STANDING
+	var standing_inputs: Array[InputFrame] = [InputFrame.new(), stand_back]
+	SimulationStep._apply_hit(GameState.players, standing_inputs, event)
+	assert(GameState.players[1].health == 1000)
+	print("test_overhead_requires_standing_guard: PASS")
+
+
+func test_attacking_player_cannot_guard() -> void:
+	GameState.reset(1)
+	var defender := GameState.players[1]
+	defender.facing_right = false
+	defender.state_id = CharacterStateId.Id.ATTACK
+	var event := {
+		"hitbox": AttackData.test_jab().to_hitbox(0),
+		"attacker_index": 0,
+		"defender_index": 1,
+	}
+	var inputs: Array[InputFrame] = [InputFrame.new(), InputFrame.new(6, InputConfig.Btn.LP)]
+	SimulationStep._apply_hit(GameState.players, inputs, event)
+	assert(defender.state_id == CharacterStateId.Id.HITSTUN and defender.health < 1000)
+	print("test_attacking_player_cannot_guard: PASS")
 
 
 func test_snapshot_restore_replay_is_deterministic() -> void:

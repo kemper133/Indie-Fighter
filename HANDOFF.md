@@ -71,16 +71,21 @@ push grounded fighters while their vertical boxes actually overlap. Airborne
 hitstun also continues gravity and returns to the jump state on recovery, so an
 air hit cannot strand a fighter above the ground.
 
+The guard-height pass adds explicit MID/LOW/OVERHEAD metadata without changing
+the serialized frame-state layout. The placeholder HP is an overhead, kicks
+are lows, and LP/MP remain mids. Blocking now requires a guard-capable state as
+well as holding back, so ATTACK/JUMP/HITSTUN cannot accidentally guard. The
+current suite contains 22 passing assertions.
+
 ## Known gaps and next work
 
-The immediate next implementation task is attack height metadata and correct
-standing/crouching guard rules. Follow that with:
+The immediate next implementation task is input press-edge tracking and charge
+motion recognition. Follow that with:
 
-1. attack height metadata and correct standing/crouching guard rules;
-2. input edge detection and charge-motion recognition;
-3. two genuinely distinct character definitions;
-4. sprite animation, stage presentation, health bars, round flow, and audio;
-5. rollback/networking only when local-play priorities permit.
+1. input edge detection and charge-motion recognition;
+2. two genuinely distinct character definitions;
+3. sprite animation, stage presentation, health bars, round flow, and audio;
+4. rollback/networking only when local-play priorities permit.
 
 Other known limitations:
 

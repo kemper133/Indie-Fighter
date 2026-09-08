@@ -109,15 +109,11 @@ static func _collect_pushboxes(players: Array[PlayerState]) -> Array[Pushbox]:
 ## the opposite of their own facing: negative X if they face right,
 ## positive X if they face left.
 ##
-## "Blocked" is read straight from the defender's current input (holding
-## back), NOT from CharacterStateId.BLOCK_STANDING/BLOCK_CROUCHING —
-## deliberately. Those states exist for the state machine/future rendering,
-## but a player already reacting to an earlier hit sits in BLOCKSTUN, not
-## BLOCK_STANDING, while still holding back and still expecting to block a
-## follow-up hit ("chip damage still blocks" — a real fighting-game rule).
-## Checking the state_id instead of the input would wrongly turn every
-## chain-blocked hit into a full unblocked hit. HITSTUN is excluded
-## explicitly: you cannot block while already being hit.
+## Guarding requires both a back direction and a guard-capable state. BLOCKSTUN
+## remains guard-capable so a player who keeps holding back can chain-block a
+## follow-up; ATTACK, JUMP, and HITSTUN cannot block just because back is held.
+## AttackData.GuardType then decides whether the current standing/crouching
+## posture is valid for this hit.
 static func _apply_hit(players: Array[PlayerState], inputs: Array[InputFrame], event: Dictionary) -> void:
 	var hitbox: Hitbox = event["hitbox"]
 	var attacker: PlayerState = players[event["attacker_index"]]
@@ -128,7 +124,19 @@ static func _apply_hit(players: Array[PlayerState], inputs: Array[InputFrame], e
 
 	var holding_back := defender_input.dx() != 0 \
 		and defender_input.dx() == (-1 if defender.facing_right else 1)
-	var blocked := holding_back and defender.state_id != CharacterStateId.Id.HITSTUN
+	var guard_capable := defender.state_id in [
+		CharacterStateId.Id.BLOCK_STANDING,
+		CharacterStateId.Id.BLOCK_CROUCHING,
+		CharacterStateId.Id.BLOCKSTUN,
+	]
+	var crouching_guard := defender_input.dy() > 0
+	var correct_guard_height := true
+	match hitbox.guard_type:
+		AttackData.GuardType.LOW:
+			correct_guard_height = crouching_guard
+		AttackData.GuardType.OVERHEAD:
+			correct_guard_height = not crouching_guard
+	var blocked := holding_back and guard_capable and correct_guard_height
 
 	var push := -hitbox.pushback_fx if defender.facing_right else hitbox.pushback_fx
 
