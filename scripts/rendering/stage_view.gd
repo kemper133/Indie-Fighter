@@ -1,11 +1,9 @@
 class_name StageView
 extends Node2D
-## Three-layer Warehouse Ring presentation. This is cosmetic-only: the animated
-## midground reads GameState.frame but never feeds anything back to simulation.
+## Three-layer stage presentation. This is cosmetic-only: stage_id and frame
+## are read from GameState but textures never feed anything back to simulation.
 
-const SKY: Texture2D = preload("res://assets/stages/warehouse_ring/sky.png")
-const MIDGROUND: Texture2D = preload("res://assets/stages/warehouse_ring/midground.png")
-const FLOOR: Texture2D = preload("res://assets/stages/warehouse_ring/floor.png")
+const StageLibrary = preload("res://scripts/rendering/stage_library.gd")
 
 const MIDGROUND_FRAME_COUNT: int = 4
 const MIDGROUND_FRAME_HOLD: int = 15
@@ -18,13 +16,13 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	# Layer 1: static, visibly banded sky/warehouse shell.
-	draw_texture_rect(SKY, Rect2(0, 0, 384, 128), false)
+	var stage := StageLibrary.data_for(GameState.stage_id)
+	draw_texture_rect(stage["sky"], Rect2(0, 0, 384, 128), false)
 
 	# Layer 2: four-frame crowd/rope animation.
 	var frame := posmod(GameState.frame / MIDGROUND_FRAME_HOLD, MIDGROUND_FRAME_COUNT)
 	var source := Rect2(frame * 384, 0, 384, 72)
-	draw_texture_rect_region(MIDGROUND, Rect2(0, MIDGROUND_Y, 384, 72), source)
+	draw_texture_rect_region(stage["midground"], Rect2(0, MIDGROUND_Y, 384, 72), source)
 
-	# Layer 3: foreground ring canvas and apron.
-	draw_texture_rect(FLOOR, Rect2(0, FLOOR_Y, 384, 64), false)
+	# Layer 3: the location-specific fighting surface.
+	draw_texture_rect(stage["floor"], Rect2(0, FLOOR_Y, 384, 64), false)

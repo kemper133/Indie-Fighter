@@ -5,6 +5,7 @@ extends Node2D
 
 const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
 const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite_library.gd")
+const StageLibrary = preload("res://scripts/rendering/stage_library.gd")
 const COMBAT_SCENE := "res://scenes/Main.tscn"
 
 var selected_ids: Array[int] = []
@@ -25,7 +26,8 @@ func _process(_delta: float) -> void:
 		_handle_player(player_index)
 	if confirmed[0] and confirmed[1]:
 		starting = true
-		GameState.start_match(selected_ids)
+		var match_seed := int(Time.get_ticks_usec())
+		GameState.start_match(selected_ids, match_seed, StageLibrary.stage_for_seed(match_seed))
 		get_tree().change_scene_to_file(COMBAT_SCENE)
 	queue_redraw()
 

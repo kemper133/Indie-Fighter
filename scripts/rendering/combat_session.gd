@@ -3,6 +3,7 @@ extends Node2D
 ## choices after a match; deterministic round results remain owned by GameState.
 
 const CHARACTER_SELECT_SCENE := "res://scenes/menus/CharacterSelect.tscn"
+const StageLibrary = preload("res://scripts/rendering/stage_library.gd")
 
 
 func _process(_delta: float) -> void:
@@ -13,7 +14,8 @@ func _process(_delta: float) -> void:
 			GameState.players[0].character_id,
 			GameState.players[1].character_id,
 		]
-		GameState.start_match(character_ids)
+		var match_seed := int(Time.get_ticks_usec())
+		GameState.start_match(character_ids, match_seed, StageLibrary.stage_for_seed(match_seed))
 	elif Input.is_action_just_pressed("p1_lk") or Input.is_action_just_pressed("p2_lk"):
 		GameState.simulation_enabled = false
 		get_tree().change_scene_to_file(CHARACTER_SELECT_SCENE)

@@ -45,7 +45,7 @@ static func create(character_id: int) -> CharacterData:
 		Id.ANTI_HERO:
 			data = data.configure_profile(character_id, "Anti-Hero", "Aggressive pressure fighter unconcerned with authority.", 1050, Fx.from_int(4), -393216, 13107, 110, 0, Fx.from_int(1))
 		Id.TECHNICAL_PURIST:
-			data = data.configure_profile(character_id, "Technical Purist", "Precise grappling/submission specialist pending throw systems.", 1000, Fx.from_int(3), -393216, 13107, 100, -1, 0)
+			data = data.configure_profile(character_id, "Technical Purist", "Precision striker whose takedowns resolve as single hitbox attacks.", 1000, Fx.from_int(3), -393216, 13107, 100, -1, 0)
 		Id.CULT_LEADER:
 			data = data.configure_profile(character_id, "Cult Leader", "Long-reach manipulator; follower mechanics belong to later match systems.", 1000, Fx.from_int(3), -360448, 13107, 95, 1, Fx.from_int(4))
 		_:

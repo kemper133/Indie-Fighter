@@ -8,6 +8,7 @@ const CharacterRoster = preload("res://scripts/simulation/combat/character_roste
 const CharacterSelectView = preload("res://scripts/rendering/character_select_view.gd")
 const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite_library.gd")
 const StageView = preload("res://scripts/rendering/stage_view.gd")
+const StageLibrary = preload("res://scripts/rendering/stage_library.gd")
 
 func run_all() -> void:
 	test_jump_returns_to_ground_and_ends_idle()
@@ -35,6 +36,8 @@ func run_all() -> void:
 	test_round_flow_survives_snapshot_restore()
 	test_sprite_library_covers_roster()
 	test_stage_layers_match_render_contract()
+	test_stage_selection_is_seeded_and_serialized()
+	test_only_one_stage_is_wrestling_themed()
 	print("ALL PHASE 3 GDSCRIPT TESTS PASSED")
 
 
@@ -404,7 +407,32 @@ func test_sprite_library_covers_roster() -> void:
 
 
 func test_stage_layers_match_render_contract() -> void:
-	assert(StageView.SKY.get_size() == Vector2(384, 128))
-	assert(StageView.MIDGROUND.get_size() == Vector2(384 * StageView.MIDGROUND_FRAME_COUNT, 72))
-	assert(StageView.FLOOR.get_size() == Vector2(384, 64))
+	assert(StageLibrary.ALL_IDS.size() == 4)
+	for stage_id in StageLibrary.ALL_IDS:
+		var stage := StageLibrary.data_for(stage_id)
+		assert(stage["sky"].get_size() == Vector2(384, 128))
+		assert(stage["midground"].get_size() == Vector2(384 * StageView.MIDGROUND_FRAME_COUNT, 72))
+		assert(stage["floor"].get_size() == Vector2(384, 64))
 	print("test_stage_layers_match_render_contract: PASS")
+
+
+func test_stage_selection_is_seeded_and_serialized() -> void:
+	var selected := StageLibrary.stage_for_seed(77)
+	assert(selected == StageLibrary.stage_for_seed(77))
+	GameState.reset(77, CharacterRoster.DEFAULT_MATCHUP, selected)
+	var saved := GameState.snapshot()
+	var expected_hash := GameState.state_hash()
+	GameState.stage_id = StageLibrary.stage_for_seed(78)
+	assert(GameState.state_hash() != expected_hash)
+	GameState.restore(saved)
+	assert(GameState.stage_id == selected)
+	assert(GameState.state_hash() == expected_hash)
+	print("test_stage_selection_is_seeded_and_serialized: PASS")
+
+
+func test_only_one_stage_is_wrestling_themed() -> void:
+	var wrestling_count := 0
+	for stage_id in StageLibrary.ALL_IDS:
+		wrestling_count += int(StageLibrary.data_for(stage_id)["wrestling"])
+	assert(wrestling_count == 1)
+	print("test_only_one_stage_is_wrestling_themed: PASS")

@@ -27,6 +27,13 @@ matter whether development is being performed by Claude, Codex, or a person.
 - The current priority is a reliable local vertical slice. Networking should
   still influence architecture (for example, deterministic input injection),
   but it is not the next player-facing milestone.
+- Combat is strike-first. Do not build a grapple, clinch, hold, struggle, or
+  submission subsystem. Grab-looking throws/takedowns may exist only as atomic
+  attack animations resolved by the normal deterministic hitbox pipeline.
+- Character-associated weapon specials are in scope when implemented through
+  those same attack rules; do not add physics-driven weapons or inventories.
+- Stages should feel like varied arcade-fighter locations. Warehouse Ring is
+  the only wrestling-themed stage in the current roster.
 
 ## Codex foundation repair
 
@@ -145,21 +152,33 @@ double-emitting old cues. Headless runs skip dummy audio initialization. This is
 presentation-only, leaves `STATE_SCHEMA_VERSION` at `3`, and brings the suite to
 41 passing assertions.
 
+The multi-location pass adds Neon Backstreet, bright Mediterranean Azure Ruins,
+and colourful daytime Sunlit Harbor alongside Warehouse Ring. Local character
+confirm and rematch choose a stage from a one-time session seed; the resulting
+ID is then deterministic match data. `StageLibrary` owns presentation assets and
+marks Warehouse Ring as the sole wrestling venue. Because `stage_id` is now in
+snapshots and `state_hash()`, this changes the serialized compatibility surface:
+`STATE_SCHEMA_VERSION` is `4`, and schema-3 snapshots are intentionally
+incompatible. The user's strike-first/no-grappling direction and allowance for
+character weapon specials are recorded above and in `data/characters/README.md`.
+The suite contains 43 passing assertions.
+
 ## Known gaps and next work
 
 The immediate next implementation task is deeper character-specific animation
 and mechanics. Continue with:
 
 1. authored state-specific/attack sprites using the current atlas pipeline;
-2. deterministic throws and Technical Purist grappling foundations;
-3. deeper specials and archetype mechanics (armor, interference, followers);
+2. deeper strike, atomic takedown, and character-weapon special kits;
+3. archetype mechanics such as armor, interference, and followers;
 4. rollback/networking only when local-play priorities permit.
 
 Other known limitations:
 
 - all roster entries have one signature attack but still derive their six
   normals from one parametrically tuned base rather than unique authored kits;
-- no authored attack/state animation sheets, throw system, music, or networking;
+- no authored attack/state animation sheets, music, or networking; no grapple
+  system is planned by design;
 - the tests are locally runnable but not connected to CI.
 
 Any change to `PlayerState`, `GameState.snapshot()`, or `state_hash()` changes

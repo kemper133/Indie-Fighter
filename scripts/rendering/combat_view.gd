@@ -11,6 +11,7 @@ extends Node2D
 ## exactly the case CLAUDE.md rule #3 carves out for using Fx.to_float().
 
 const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite_library.gd")
+const StageLibrary = preload("res://scripts/rendering/stage_library.gd")
 
 const GROUND_SCREEN_Y: float = 192.0  # where "pos_y == 0" sits on the ring
                                        # 384x224 internal viewport — purely
@@ -89,6 +90,8 @@ func _draw_match_hud() -> void:
 			announcement = "PLAYER %d WINS THE MATCH" % (GameState.match_winner + 1)
 	if not announcement.is_empty():
 		draw_string(font, Vector2(0, 82), announcement, HORIZONTAL_ALIGNMENT_CENTER, 384, 18, Color("f3e6a2"))
+	if GameState.round_phase == GameState.RoundPhase.INTRO:
+		draw_string(font, Vector2(0, 98), StageLibrary.name_for(GameState.stage_id), HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
 	if GameState.round_phase == GameState.RoundPhase.MATCH_OVER:
 		draw_string(font, Vector2(0, 103), "LP REMATCH   LK CHARACTER SELECT", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
 

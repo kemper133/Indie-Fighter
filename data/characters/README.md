@@ -19,7 +19,7 @@ into game assets or treated as compliant with the 15-color-per-character rule.
 | Wealthy Aristocrat | Upper-class villain who uses wealth to demean and insulate themselves | Lower health with moderate reach | Bodyguards and bribery systems |
 | Supernatural Entity | Mystical/horror presence using intimidation and apparent unnatural powers | High health, slow movement, low gravity | Psychological and supernatural presentation mechanics |
 | Anti-Hero | Authority-rejecting rule-breaker fighting for personal interests | Fast, damaging pressure profile | Crowd-reaction and narrative alignment systems |
-| Technical Purist | Amateur-style grappling and submission specialist | Precise, quick-starting baseline | Throws, holds, submissions, and grappling superiority |
+| Technical Purist | Precision combat specialist with realistic footwork and single-action takedowns | Precise, quick-starting strike baseline | Counter-strikes and atomic takedown animations using normal attack resolution |
 | Cult Leader | Manipulator backed by devoted followers and cryptic psychological tactics | Longest reach with measured speed | Followers, interference, and pre-match psychological systems |
 
 ## Signature commands
@@ -38,7 +38,7 @@ down-back, back; DP is forward, down, down-forward. Charge commands require a
 | Wealthy Aristocrat | QCB + HP | Golden Cane | Long-reaching overhead weapon-style strike |
 | Supernatural Entity | QCF + HP | Grave Mist | Slow, lingering, exceptionally long-range pressure |
 | Anti-Hero | DP + HK | Rebel Driver | Aggressive high-damage overhead reversal |
-| Technical Purist | QCF + LP | Shoot Takedown | Fast low entry with unusually long hitstun |
+| Technical Purist | QCF + LP | Shoot Takedown | Fast low, single-animation hitbox attack with unusually long hitstun |
 | Cult Leader | QCB + MP | Mesmerizing Reach | Slow, lingering attack with the roster's longest reach |
 
 The names are archetype labels, not final character names. Preserve that
@@ -50,5 +50,14 @@ Monster and Luchador are the initial P1/P2 cursor positions, not forced match
 choices.
 
 These are single signature attacks expressed through the current hitbox/state
-system. They do not yet implement armor, attacker movement, throws, projectiles,
-followers, managers, interference, bribery, crowd reactions, or disqualification.
+system. The game is explicitly strike-first: do not add a persistent grapple,
+clinch, hold, struggle, or submission subsystem. A grab-looking takedown is
+permitted only as one self-contained attack animation that resolves through the
+same deterministic startup/active/recovery and hitbox rules as a strike.
+
+Character-associated weapons are valid special-move concepts under that same
+rule. Golden Cane already represents one; future examples may include the
+Cowardly Heel's concealed foreign object or other fictional archetype props.
+Weapons must remain deterministic attacks, not inventory or physics systems.
+Armor, attacker movement, projectiles, followers, managers, interference,
+bribery, crowd reactions, and disqualification remain deferred.

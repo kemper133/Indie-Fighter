@@ -38,6 +38,7 @@ var round_number: int = 1
 var round_wins: Array[int] = [0, 0]
 var round_winner: int = -1
 var match_winner: int = -1
+var stage_id: int = 0
 
 # Added Phase 2. Global (not per-player) hitstop: on a landed hit both
 # players freeze together for this many remaining frames — simplest correct
@@ -53,9 +54,9 @@ var hitstop: int = 0
 # aren't lost when resimulating from an earlier snapshot.
 var input_buffers: Array[InputBuffer] = []
 
-# Schema 3 adds deterministic round/match flow. Snapshots from schema 1 lack
-# input-edge state; schema 2 lacks the timers, wins, and phase values below.
-const STATE_SCHEMA_VERSION: int = 3
+# Schema 4 adds the selected stage ID. Although stages are presentation-only,
+# recording the choice makes replays and rollback peers present the same match.
+const STATE_SCHEMA_VERSION: int = 4
 
 
 func _ready() -> void:
@@ -64,7 +65,11 @@ func _ready() -> void:
 
 ## Resets to match start. seed_value should come from matchmaking/replay
 ## data once that exists (Phase 4); 1 is a placeholder for solo dev/testing.
-func reset(seed_value: int, character_ids: Array = CharacterRoster.DEFAULT_MATCHUP) -> void:
+func reset(
+	seed_value: int,
+	character_ids: Array = CharacterRoster.DEFAULT_MATCHUP,
+	p_stage_id: int = 0
+) -> void:
 	assert(character_ids.size() == 2, "GameState.reset requires two character ids")
 	frame = 0
 	hitstop = 0
@@ -75,6 +80,7 @@ func reset(seed_value: int, character_ids: Array = CharacterRoster.DEFAULT_MATCH
 	round_wins = [0, 0]
 	round_winner = -1
 	match_winner = -1
+	stage_id = p_stage_id
 	_reset_round_fighters(character_ids)
 	rng = DeterministicRng.new(seed_value)
 
@@ -95,8 +101,8 @@ func _reset_round_fighters(character_ids: Array) -> void:
 	input_buffers = [InputBuffer.new(), InputBuffer.new()]
 
 
-func start_match(character_ids: Array, seed_value: int = 1) -> void:
-	reset(seed_value, character_ids)
+func start_match(character_ids: Array, seed_value: int = 1, p_stage_id: int = 0) -> void:
+	reset(seed_value, character_ids, p_stage_id)
 	round_phase = RoundPhase.INTRO
 	phase_timer = INTRO_FRAMES
 	simulation_enabled = true
@@ -171,6 +177,7 @@ func snapshot() -> Dictionary:
 		"round_wins": round_wins.duplicate(),
 		"round_winner": round_winner,
 		"match_winner": match_winner,
+		"stage_id": stage_id,
 		"players": [players[0].to_dict(), players[1].to_dict()],
 		"rng_state": rng.state,
 	}
@@ -190,6 +197,7 @@ func restore(state: Dictionary) -> void:
 	round_wins = [state["round_wins"][0], state["round_wins"][1]]
 	round_winner = state["round_winner"]
 	match_winner = state["match_winner"]
+	stage_id = state["stage_id"]
 	players[0].from_dict(state["players"][0])
 	players[1].from_dict(state["players"][1])
 	rng.state = state["rng_state"]
@@ -229,6 +237,7 @@ func state_hash() -> int:
 	h = h * 31 + round_wins[1]
 	h = h * 31 + round_winner
 	h = h * 31 + match_winner
+	h = h * 31 + stage_id
 	h = h * 31 + rng.state
 	h = h * 31 + frame
 	return h
