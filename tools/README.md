@@ -13,3 +13,13 @@ they can run in CI or a pre-commit hook without installing the engine.
   failing if Pillow isn't installed, since that's an environment gap, not a
   palette violation. Passes trivially right now — there's no sprite art in
   the repo yet — but will start actually checking the moment one lands.
+
+Headless GDScript tests live under `tests/desync/`. Run the complete suite
+from the repository root with:
+
+```sh
+godot --headless --path . --scene res://tests/desync/test_runner.tscn
+```
+
+The scene-based runner is intentional: it initializes the same project
+autoloads used by the game before exercising integration tests.

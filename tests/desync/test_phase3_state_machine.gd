@@ -1,18 +1,15 @@
-extends SceneTree
+extends RefCounted
 ## Headless assertion tests for Phase 3's jump/gravity integration and
 ## CharacterData move-priority selection. Same status as
-## test_phase2_combat.gd: not wired into CI yet (Phase 4 territory), written
-## as the executable spec a Python port already verified line-for-line.
-## Run manually with:
-##   godot --headless -s res://tests/desync/test_phase3_state_machine.gd
+## Run through the shared scene-based harness:
+##   godot --headless --path . --scene res://tests/desync/test_runner.tscn
 
-func _init() -> void:
+func run_all() -> void:
 	test_jump_returns_to_ground_and_ends_idle()
 	test_jump_deterministic_across_runs()
 	test_priority_picks_heaviest_button()
 	test_block_states_entered_and_exited_by_input()
 	print("ALL PHASE 3 GDSCRIPT TESTS PASSED")
-	quit()
 
 
 func _simulate_jump(dx: int, max_frames: int = 300) -> Dictionary:

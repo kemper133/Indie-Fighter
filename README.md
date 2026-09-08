@@ -2,7 +2,7 @@
 
 A 2D competitive fighting game for PC with deterministic GGPO-style rollback netcode, built in Godot 4 with a Capcom CPS-1 arcade hardware aesthetic (384×224 internal resolution, 4:3 stretch, 15-color sprite palettes).
 
-See `CLAUDE.md` for the full architecture rules this project is built against — read it before touching any simulation code. See the project plan doc (kept in the Claude project, not this repo) for the phased roadmap.
+See `CLAUDE.md` for the full architecture rules this project is built against — read it before touching any simulation code. See `HANDOFF.md` for the current implementation status, verification commands, known gaps, and the Claude Cowork → Codex development handoff.
 
 ## Getting set up locally
 

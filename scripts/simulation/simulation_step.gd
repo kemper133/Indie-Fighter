@@ -52,6 +52,19 @@ static func run() -> void:
 		buffers[i].set_frame(frame, captured)
 		inputs.append(captured)
 
+	advance(inputs)
+
+
+## Advances one deterministic frame from already-resolved inputs. Keeping
+## hardware capture out of this function is essential for rollback: a resim
+## must replay the historical InputFrames supplied by the rollback manager,
+## never sample current keyboard/controller state and overwrite history.
+## The caller owns GameState.frame so both the live clock and a future
+## rollback loop can select the exact frame being simulated.
+static func advance(inputs: Array[InputFrame]) -> void:
+	var players := GameState.players
+	assert(inputs.size() == players.size(), "SimulationStep.advance requires one input per player")
+
 	if GameState.hitstop > 0:
 		GameState.hitstop -= 1
 		return

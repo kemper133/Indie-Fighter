@@ -1,19 +1,15 @@
-extends SceneTree
+extends RefCounted
 ## Headless assertion tests for Phase 2's collision/motion-input/hit-
 ## resolution logic.
 ##
-## Not yet wired into any CI runner — Phase 4 ("Networking") is where this
-## project gets an actual desync test harness running headless Godot builds
-## against each other. Until then this file exists as the executable
-## specification of the behavior a Python port (used during development
-## because no Godot binary was reachable from the environment that wrote
-## this code) already verified line-for-line. Run manually with:
-##   godot --headless -s res://tests/desync/test_phase2_combat.gd
+## Run through the scene-based test harness so project autoloads such as
+## GameState exist exactly as they do in the game:
+##   godot --headless --path . --scene res://tests/desync/test_runner.tscn
 ##
 ## Every test is a plain assert() — a failure aborts with a stack trace
 ## pointing at the exact assertion, no test framework needed for this scale.
 
-func _init() -> void:
+func run_all() -> void:
 	test_aabb_basic_overlap()
 	test_world_box_mirroring()
 	test_hitbox_reaches_adjacent_opponent()
@@ -23,8 +19,8 @@ func _init() -> void:
 	test_motion_window_excludes_old_input()
 	test_full_hit_pipeline_unblocked()
 	test_full_hit_pipeline_blocked()
+	test_snapshot_restore_replay_is_deterministic()
 	print("ALL PHASE 2 GDSCRIPT TESTS PASSED")
-	quit()
 
 
 func test_aabb_basic_overlap() -> void:
@@ -153,3 +149,35 @@ func test_full_hit_pipeline_blocked() -> void:
 	assert(p2.state_id == CharacterStateId.Id.BLOCKSTUN)
 	assert(p2.health == 1000)
 	print("test_full_hit_pipeline_blocked: PASS")
+
+
+func test_snapshot_restore_replay_is_deterministic() -> void:
+	GameState.reset(8675309)
+	for frame in range(1, 11):
+		GameState.frame = frame
+		var inputs: Array[InputFrame] = [InputFrame.new(6, 0), InputFrame.new(4, 0)]
+		SimulationStep.advance(inputs)
+
+	var saved := GameState.snapshot()
+	var future_inputs: Array = []
+	for offset in range(1, 31):
+		var p1_buttons := InputConfig.Btn.HP if offset == 12 else 0
+		var pair: Array[InputFrame] = [
+			InputFrame.new(6, p1_buttons),
+			InputFrame.new(4, 0),
+		]
+		future_inputs.append(pair)
+
+	for pair: Array[InputFrame] in future_inputs:
+		GameState.frame += 1
+		SimulationStep.advance(pair)
+	var first_hash := GameState.state_hash()
+
+	GameState.restore(saved)
+	for pair: Array[InputFrame] in future_inputs:
+		GameState.frame += 1
+		SimulationStep.advance(pair)
+	var replay_hash := GameState.state_hash()
+
+	assert(first_hash == replay_hash)
+	print("test_snapshot_restore_replay_is_deterministic: PASS")

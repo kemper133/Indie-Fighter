@@ -43,8 +43,11 @@ func _draw_player(player: PlayerState, index: int, character_data: CharacterData
 
 	var body_local := _hurtbox_local_rect(player)
 	var body_rect := Rect2(
-		origin + Vector2(body_local.min_x, body_local.min_y),
-		Vector2(body_local.max_x - body_local.min_x, body_local.max_y - body_local.min_y)
+		origin + Vector2(Fx.to_float(body_local.min_x), Fx.to_float(body_local.min_y)),
+		Vector2(
+			Fx.to_float(body_local.max_x - body_local.min_x),
+			Fx.to_float(body_local.max_y - body_local.min_y)
+		)
 	)
 
 	var color: Color = BODY_COLOR[index]
