@@ -42,9 +42,10 @@ func get_move(button: int) -> AttackData:
 ## none are pressed. -1 (not 0) is the "nothing" sentinel because 0 is a
 ## real value in InputConfig.Btn's bitmask (LP == 1 << 0 == 1, so only LP
 ## itself is falsy-looking, and even that isn't 0 — kept explicit anyway).
-func pressed_move_button(input: InputFrame) -> int:
+func pressed_move_button(input: InputFrame, previous_buttons: int = 0) -> int:
+	var pressed_buttons := input.buttons & ~previous_buttons
 	for button in PRIORITY:
-		if input.has_button(button) and moves.has(button):
+		if (pressed_buttons & button) != 0 and moves.has(button):
 			return button
 	return -1
 

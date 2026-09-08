@@ -15,9 +15,13 @@ enum Special {
 	QCB,  # quarter-circle back: down, down-back, back
 	DP,   # dragon punch: forward, down, down-forward
 	RDP,  # reverse dragon punch: back, down, down-back
+	CHARGE_BACK_FORWARD,
+	CHARGE_DOWN_UP,
 }
 
 const DEFAULT_WINDOW: int = 15
+const DEFAULT_CHARGE_FRAMES: int = 45
+const DEFAULT_CHARGE_RELEASE_WINDOW: int = 10
 
 # Patterns are authored screen-relative assuming the player faces right
 # (6 = forward); _to_relative() mirrors buffered input against actual facing
@@ -59,6 +63,19 @@ static func check(
 	facing_right: bool,
 	window: int = DEFAULT_WINDOW
 ) -> int:
+	if _has_charge(
+		buffer, current_frame, facing_right,
+		[1, 4, 7], [3, 6, 9],
+		DEFAULT_CHARGE_FRAMES, DEFAULT_CHARGE_RELEASE_WINDOW
+	):
+		return Special.CHARGE_BACK_FORWARD
+	if _has_charge(
+		buffer, current_frame, facing_right,
+		[1, 2, 3], [7, 8, 9],
+		DEFAULT_CHARGE_FRAMES, DEFAULT_CHARGE_RELEASE_WINDOW
+	):
+		return Special.CHARGE_DOWN_UP
+
 	var seq: Array = []
 	var last := -1
 	var start := current_frame - window + 1
@@ -78,6 +95,47 @@ static func check(
 		if _contains_subsequence(seq, _PATTERNS[special]):
 			return special
 	return Special.NONE
+
+
+## Charge recognition requires a continuous hold before a completion direction
+## on the current frame. A short neutral/transition gap is allowed after the
+## hold, but interruptions during the charged portion reset it. The scan never
+## exceeds InputBuffer capacity and uses only frame-indexed integer input.
+static func _has_charge(
+	buffer: InputBuffer,
+	current_frame: int,
+	facing_right: bool,
+	hold_dirs: Array,
+	completion_dirs: Array,
+	charge_frames: int,
+	release_window: int
+) -> bool:
+	var current := buffer.get_frame(current_frame)
+	if current == null:
+		return false
+	var current_relative := _to_relative(current.dir, facing_right)
+	if current_relative not in completion_dirs:
+		return false
+
+	var held_frames := 0
+	var transition_frames := 0
+	var found_hold := false
+	var earliest := maxi(0, current_frame - InputBuffer.CAPACITY + 1)
+	for frame in range(current_frame - 1, earliest - 1, -1):
+		var input := buffer.get_frame(frame)
+		if input == null:
+			break
+		var relative := _to_relative(input.dir, facing_right)
+		if relative in hold_dirs:
+			found_hold = true
+			held_frames += 1
+			if held_frames >= charge_frames:
+				return true
+		elif not found_hold and transition_frames < release_window:
+			transition_frames += 1
+		else:
+			break
+	return false
 
 
 static func _contains_subsequence(seq: Array, pattern: Array) -> bool:

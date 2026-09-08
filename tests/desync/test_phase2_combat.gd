@@ -17,6 +17,9 @@ func run_all() -> void:
 	test_motion_qcf_mirrored_when_facing_left()
 	test_motion_dp_not_misreported_as_qcf()
 	test_motion_window_excludes_old_input()
+	test_charge_back_forward_and_mirroring()
+	test_charge_down_up()
+	test_charge_rejects_short_hold()
 	test_full_hit_pipeline_unblocked()
 	test_full_hit_pipeline_blocked()
 	test_low_requires_crouching_guard()
@@ -103,6 +106,44 @@ func test_motion_window_excludes_old_input() -> void:
 	buf.set_frame(2, InputFrame.new(6, 0))
 	assert(MotionInput.check(buf, 20, true, 15) == MotionInput.Special.NONE)
 	print("test_motion_window_excludes_old_input: PASS")
+
+
+func test_charge_back_forward_and_mirroring() -> void:
+	var right_facing := InputBuffer.new()
+	var left_facing := InputBuffer.new()
+	for frame in MotionInput.DEFAULT_CHARGE_FRAMES:
+		right_facing.set_frame(frame, InputFrame.new(4, 0))
+		left_facing.set_frame(frame, InputFrame.new(6, 0))
+	var completion := MotionInput.DEFAULT_CHARGE_FRAMES
+	right_facing.set_frame(completion, InputFrame.new(6, 0))
+	left_facing.set_frame(completion, InputFrame.new(4, 0))
+	assert(
+		MotionInput.check(right_facing, completion, true) == MotionInput.Special.CHARGE_BACK_FORWARD
+	)
+	assert(
+		MotionInput.check(left_facing, completion, false) == MotionInput.Special.CHARGE_BACK_FORWARD
+	)
+	print("test_charge_back_forward_and_mirroring: PASS")
+
+
+func test_charge_down_up() -> void:
+	var buf := InputBuffer.new()
+	for frame in MotionInput.DEFAULT_CHARGE_FRAMES:
+		buf.set_frame(frame, InputFrame.new(2, 0))
+	var completion := MotionInput.DEFAULT_CHARGE_FRAMES
+	buf.set_frame(completion, InputFrame.new(8, 0))
+	assert(MotionInput.check(buf, completion, true) == MotionInput.Special.CHARGE_DOWN_UP)
+	print("test_charge_down_up: PASS")
+
+
+func test_charge_rejects_short_hold() -> void:
+	var buf := InputBuffer.new()
+	for frame in MotionInput.DEFAULT_CHARGE_FRAMES - 1:
+		buf.set_frame(frame, InputFrame.new(4, 0))
+	var completion := MotionInput.DEFAULT_CHARGE_FRAMES - 1
+	buf.set_frame(completion, InputFrame.new(6, 0))
+	assert(MotionInput.check(buf, completion, true) != MotionInput.Special.CHARGE_BACK_FORWARD)
+	print("test_charge_rejects_short_hold: PASS")
 
 
 func test_full_hit_pipeline_unblocked() -> void:

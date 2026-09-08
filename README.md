@@ -41,7 +41,7 @@ Keyboard bindings are hardcoded in `scripts/simulation/input/input_config.gd` �
 
 **Gamepads and fightsticks also work**, side by side with the keyboard — no setup needed. `scripts/simulation/input/input_bindings.gd` (an autoload) registers Xbox/XInput-style bindings alongside the keyboard scheme above: D-pad or left stick for movement, and LP=X, MP=Y, HP=RB, LK=A, MK=B, HK=LB for buttons. Joypad device 0 is player 1, device 1 is player 2. Most fightsticks work out of the box because they emulate an XInput controller for exactly this kind of PC compatibility; a stick with a non-standard raw button layout isn't guaranteed until a remapping screen exists (not built yet).
 
-All six buttons throw a real attack now (`CharacterData.placeholder()`) — punches are chest-height and get slower/stronger/longer-reaching from LP to HP, kicks are lower and follow the same weight curve.
+All six buttons throw a real attack on a new button press (`CharacterData.placeholder()`) — holding a button no longer repeats the move after recovery. Punches are chest-height and get slower/stronger/longer-reaching from LP to HP, while kicks are lower and follow the same weight curve.
 
 ## Status
 
@@ -50,6 +50,8 @@ Phases 0–2 (tooling, deterministic foundation, input/collision/hit resolution)
 Codex continuation update (2026-09-08): the headless tests now run through a real project scene, deterministic advancement accepts injected `InputFrame` values for future rollback replay, and programmer-art body rendering converts fixed-point coordinates correctly. State-specific standing/crouching/airborne hurtboxes and deterministic player pushboxes are also implemented, including stage-edge displacement transfer and airborne pass-over behavior.
 
 The placeholder moveset now has explicit guard-height metadata: LP/MP are mids, HP is an overhead, and all three kicks are lows. A valid block requires an actual standing/crouching guard or continued blockstun state, closing the earlier loophole where holding back during an attack or jump could block.
+
+Input primitives now include deterministic button press-edge tracking plus back→forward and down→up charge recognition (45-frame hold, 10-frame release/transition allowance), including facing-direction mirroring.
 
 Still open: no real per-character identity (one shared moveset, no roster), no sprite art, and no rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
 

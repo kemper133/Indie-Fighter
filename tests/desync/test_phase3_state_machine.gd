@@ -8,6 +8,7 @@ func run_all() -> void:
 	test_jump_returns_to_ground_and_ends_idle()
 	test_jump_deterministic_across_runs()
 	test_priority_picks_heaviest_button()
+	test_held_attack_requires_release_before_retrigger()
 	test_block_states_entered_and_exited_by_input()
 	test_state_specific_collision_boxes()
 	test_pushboxes_separate_grounded_players()
@@ -56,6 +57,27 @@ func test_priority_picks_heaviest_button() -> void:
 	var none := InputFrame.new(5, 0)
 	assert(data.pressed_move_button(none) == -1)
 	print("test_priority_picks_heaviest_button: PASS")
+
+
+func test_held_attack_requires_release_before_retrigger() -> void:
+	var data := CharacterData.placeholder()
+	var p := PlayerState.new()
+	var held_lp := InputFrame.new(5, InputConfig.Btn.LP)
+	var neutral := InputFrame.new()
+	CharacterStateMachine.step(p, held_lp, data)
+	assert(p.state_id == CharacterStateId.Id.ATTACK)
+
+	var lp := data.get_move(InputConfig.Btn.LP)
+	for _frame in lp.total_frames():
+		CharacterStateMachine.step(p, held_lp, data)
+	assert(p.state_id == CharacterStateId.Id.IDLE)
+	CharacterStateMachine.step(p, held_lp, data)
+	assert(p.state_id == CharacterStateId.Id.IDLE)
+
+	CharacterStateMachine.step(p, neutral, data)
+	CharacterStateMachine.step(p, held_lp, data)
+	assert(p.state_id == CharacterStateId.Id.ATTACK)
+	print("test_held_attack_requires_release_before_retrigger: PASS")
 
 
 func test_block_states_entered_and_exited_by_input() -> void:

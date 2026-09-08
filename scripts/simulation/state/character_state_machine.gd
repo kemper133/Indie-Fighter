@@ -29,6 +29,7 @@ const _LOCKED_FACING_STATES := [
 ## Advances one player by one frame. character_data supplies the move bound
 ## to whichever attack button (if any) is pressed.
 static func step(player: PlayerState, input: InputFrame, character_data: CharacterData) -> void:
+	var previous_buttons := player.previous_buttons
 	match player.state_id:
 		CharacterStateId.Id.HITSTUN:
 			_step_hitstun(player)
@@ -39,7 +40,8 @@ static func step(player: PlayerState, input: InputFrame, character_data: Charact
 		CharacterStateId.Id.JUMP:
 			_step_airborne(player, input)
 		_:
-			_step_grounded_free(player, input, character_data)
+			_step_grounded_free(player, input, character_data, previous_buttons)
+	player.previous_buttons = input.buttons
 
 
 static func _step_hitstun(player: PlayerState) -> void:
@@ -109,8 +111,13 @@ static func _advance_vertical(player: PlayerState) -> bool:
 
 ## Every state a grounded, uninterrupted player can freely leave this frame:
 ## IDLE, WALK_FORWARD, WALK_BACKWARD, CROUCH, BLOCK_STANDING, BLOCK_CROUCHING.
-static func _step_grounded_free(player: PlayerState, input: InputFrame, character_data: CharacterData) -> void:
-	var attack_button := character_data.pressed_move_button(input)
+static func _step_grounded_free(
+	player: PlayerState,
+	input: InputFrame,
+	character_data: CharacterData,
+	previous_buttons: int = 0
+) -> void:
+	var attack_button := character_data.pressed_move_button(input, previous_buttons)
 	if attack_button != -1:
 		player.active_attack_key = attack_button
 		player.attack_active_hit_landed = false

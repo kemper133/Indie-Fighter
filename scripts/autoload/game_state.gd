@@ -25,6 +25,10 @@ var hitstop: int = 0
 # aren't lost when resimulating from an earlier snapshot.
 var input_buffers: Array[InputBuffer] = []
 
+# First explicitly versioned snapshot schema. Snapshots created before this
+# version lack PlayerState.previous_buttons and are intentionally incompatible.
+const STATE_SCHEMA_VERSION: int = 1
+
 
 func _ready() -> void:
 	reset(1)
@@ -50,6 +54,7 @@ func reset(seed_value: int) -> void:
 
 func snapshot() -> Dictionary:
 	return {
+		"schema_version": STATE_SCHEMA_VERSION,
 		"frame": frame,
 		"hitstop": hitstop,
 		"players": [players[0].to_dict(), players[1].to_dict()],
@@ -58,6 +63,10 @@ func snapshot() -> Dictionary:
 
 
 func restore(state: Dictionary) -> void:
+	assert(
+		state.get("schema_version", -1) == STATE_SCHEMA_VERSION,
+		"GameState.restore: incompatible snapshot schema"
+	)
 	frame = state["frame"]
 	hitstop = state["hitstop"]
 	players[0].from_dict(state["players"][0])
@@ -73,7 +82,7 @@ func restore(state: Dictionary) -> void:
 ## only on 64-bit integer wraparound, which GDScript's fixed-width int
 ## guarantees regardless of host platform (unlike float rounding).
 func state_hash() -> int:
-	var h: int = 17
+	var h: int = 17 * 31 + STATE_SCHEMA_VERSION
 	for p in players:
 		h = h * 31 + p.pos_x
 		h = h * 31 + p.pos_y
@@ -88,6 +97,7 @@ func state_hash() -> int:
 		h = h * 31 + p.blockstun
 		h = h * 31 + int(p.attack_active_hit_landed)
 		h = h * 31 + p.active_attack_key
+		h = h * 31 + p.previous_buttons
 	h = h * 31 + hitstop
 	h = h * 31 + rng.state
 	h = h * 31 + frame

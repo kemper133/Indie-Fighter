@@ -77,22 +77,28 @@ are lows, and LP/MP remain mids. Blocking now requires a guard-capable state as
 well as holding back, so ATTACK/JUMP/HITSTUN cannot accidentally guard. The
 current suite contains 22 passing assertions.
 
+The input-completion pass adds serialized `PlayerState.previous_buttons` for
+deterministic press-edge detection, preventing held buttons from automatically
+restarting attacks after recovery. This **changes the serialized frame-state
+layout** and therefore invalidates snapshots from commits before this change.
+`GameState.STATE_SCHEMA_VERSION` is now `1`; snapshots include this value and
+restore asserts compatibility rather than silently accepting an older shape.
+`MotionInput` now recognizes mirrored back→forward and down→up charge motions
+after a 45-frame continuous hold, with up to 10 transition/release frames. The
+current suite contains 26 passing assertions.
+
 ## Known gaps and next work
 
-The immediate next implementation task is input press-edge tracking and charge
-motion recognition. Follow that with:
+The immediate next implementation task is two genuinely distinct character
+definitions. Follow that with:
 
-1. input edge detection and charge-motion recognition;
-2. two genuinely distinct character definitions;
-3. sprite animation, stage presentation, health bars, round flow, and audio;
-4. rollback/networking only when local-play priorities permit.
+1. two genuinely distinct character definitions;
+2. sprite animation, stage presentation, health bars, round flow, and audio;
+3. rollback/networking only when local-play priorities permit.
 
 Other known limitations:
 
 - one shared placeholder six-button moveset;
-- attacks are level-triggered while held rather than triggered on a press edge;
-- `MotionInput` recognizes QCF/QCB/DP/RDP but not the roadmap's promised charge
-  motions;
 - no actual sprite art, animation assets, stage, UI, match flow, or networking;
 - the tests are locally runnable but not connected to CI.
 
