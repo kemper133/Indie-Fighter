@@ -17,6 +17,7 @@ var selected_mode: int = GameState.MatchMode.VERSUS
 func _ready() -> void:
 	GameState.simulation_enabled = false
 	selected_ids.assign(CharacterRoster.DEFAULT_MATCHUP)
+	selected_mode = SessionSettings.pending_match_mode
 	queue_redraw()
 
 
@@ -55,9 +56,9 @@ func _handle_player(player_index: int) -> void:
 
 
 func _move_selection(player_index: int, direction: int) -> void:
-	var current := CharacterRoster.ALL_IDS.find(selected_ids[player_index])
-	var next := posmod(current + direction, CharacterRoster.ALL_IDS.size())
-	selected_ids[player_index] = CharacterRoster.ALL_IDS[next]
+	var current := CharacterRoster.PLAYTEST_IDS.find(selected_ids[player_index])
+	var next := posmod(current + direction, CharacterRoster.PLAYTEST_IDS.size())
+	selected_ids[player_index] = CharacterRoster.PLAYTEST_IDS[next]
 
 
 func _toggle_mode() -> void:
@@ -75,12 +76,10 @@ func _draw() -> void:
 	var mode_name := "TRAINING" if selected_mode == GameState.MatchMode.TRAINING else "VERSUS"
 	draw_string(font, Vector2(0, 35), "MODE: %s   P1 HP TOGGLE" % mode_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("c3cad6"))
 
-	for roster_index in CharacterRoster.ALL_IDS.size():
-		var character_id: int = CharacterRoster.ALL_IDS[roster_index]
+	for roster_index in CharacterRoster.PLAYTEST_IDS.size():
+		var character_id: int = CharacterRoster.PLAYTEST_IDS[roster_index]
 		var data := CharacterRoster.create(character_id)
-		var column := roster_index % 2
-		var row := roster_index / 2
-		var rect := Rect2(14 + column * 190, 45 + row * 27, 166, 21)
+		var rect := Rect2(18 + roster_index * 182, 55, 166, 92)
 		var selected_p1 := selected_ids[0] == character_id
 		var selected_p2 := selected_ids[1] == character_id
 		var fill := Color("242b38")
@@ -96,10 +95,10 @@ func _draw() -> void:
 		if portrait_texture != null:
 			draw_texture_rect_region(
 				portrait_texture,
-				Rect2(rect.position + Vector2(3, -1), Vector2(16, 24)),
+				Rect2(rect.position + Vector2(51, 3), Vector2(64, 72)),
 				CharacterSpriteLibrary.frame_region(0)
 			)
-		draw_string(font, rect.position + Vector2(23, 15), data.display_name, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 27, 10, Color.WHITE)
+		draw_string(font, rect.position + Vector2(0, 87), data.display_name, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 11, Color.WHITE)
 
 	var p1 := CharacterRoster.create(selected_ids[0]).display_name
 	var p2 := CharacterRoster.create(selected_ids[1]).display_name

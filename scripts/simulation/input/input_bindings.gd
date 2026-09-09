@@ -45,6 +45,19 @@ const LEFT_STICK_DEADZONE: float = 0.5
 func _ready() -> void:
 	for player_index in [0, 1]:
 		_build_player_actions(player_index)
+	_build_session_actions()
+
+
+func _build_session_actions() -> void:
+	_ensure_action("playtest_pause")
+	var escape_event := InputEventKey.new()
+	escape_event.physical_keycode = KEY_ESCAPE
+	InputMap.action_add_event("playtest_pause", escape_event)
+	# Device -1 accepts Start from either locally connected controller.
+	var start_event := InputEventJoypadButton.new()
+	start_event.device = -1
+	start_event.button_index = JOY_BUTTON_START
+	InputMap.action_add_event("playtest_pause", start_event)
 
 
 func _build_player_actions(player_index: int) -> void:

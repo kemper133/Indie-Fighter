@@ -23,6 +23,10 @@ const ALL_IDS := [
 	Id.ANTI_HERO, Id.TECHNICAL_PURIST, Id.CULT_LEADER,
 ]
 const DEFAULT_MATCHUP := [Id.BIG_MONSTER, Id.LUCHADOR]
+# Only the two completed vertical-slice fighters are exposed in the offline
+# playtest. The remaining prototype records stay non-selectable until this
+# matchup is signed off, per the user's requested development order.
+const PLAYTEST_IDS := [Id.BIG_MONSTER, Id.LUCHADOR]
 
 
 static func create(character_id: int) -> CharacterData:

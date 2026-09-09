@@ -34,7 +34,7 @@ tests/desync/     Headless tests comparing local/remote state hashes
 
 Keyboard bindings are hardcoded in `scripts/simulation/input/input_config.gd` — no remapping UI yet (that's a later phase). Hold toward the opponent to walk forward, away to walk back or block (standing or crouching depending on whether you're also holding down); hold up to jump.
 
-The game opens on a two-player character-select screen. Each player uses their existing left/right controls to browse, LP to confirm, and LK to cancel. Before P1 confirms, P1 HP toggles between Versus and Training. Combat starts once both players confirm.
+The game opens on an offline playtest title screen. P1 chooses Local Versus, Training, Options, or Quit with up/down and LP. Character select deliberately exposes only Big Monster and Luchador until their vertical slice is fully playtested; each player uses left/right to choose, LP to confirm, and LK to cancel. Before P1 confirms, P1 HP can still toggle between Versus and Training. Combat starts once both players confirm.
 
 | | Left | Right | Up | Down | LP | MP | HP | LK | MK | HK |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -42,6 +42,10 @@ The game opens on a two-player character-select screen. Each player uses their e
 | P2 | A | D | W | S | U | I | O | J | K | L |
 
 **Gamepads and fightsticks also work**, side by side with the keyboard — no setup needed. `scripts/simulation/input/input_bindings.gd` (an autoload) registers Xbox/XInput-style bindings alongside the keyboard scheme above: D-pad or left stick for movement, and LP=X, MP=Y, HP=RB, LK=A, MK=B, HK=LB for buttons. Joypad device 0 is player 1, device 1 is player 2. Most fightsticks work out of the box because they emulate an XInput controller for exactly this kind of PC compatibility; a stick with a non-standard raw button layout isn't guaranteed until a remapping screen exists (not built yet).
+
+Escape or either controller's Start button opens the in-match pause menu. It
+can resume, restart the match, return to character select, or return to the
+title screen. Options persist master volume and fullscreen selection locally.
 
 Training mode freezes the round clock, prevents KO, and shows both players'
 current direction/buttons, state frame, position/health, and active move phase
@@ -74,5 +78,9 @@ All ten roster entries have generated, palette-compliant four-frame placeholder 
 Four Street Fighter-style locations now rotate by a match seed: the Warehouse Ring, rainy Neon Backstreet, bright Mediterranean Azure Ruins, and colourful daytime Sunlit Harbor. Warehouse Ring is deliberately the only wrestling venue. Each uses a static sky, four-frame animated midground, and fighting-floor layer; the chosen stage ID is snapshotted so peers and replays show the same place. Short synthesized arcade cues cover round intros, fight start, landed hits, KO/time-up, and match victory. Cue playback is gated by the highest simulation frame already heard so rollback resimulation cannot duplicate old sounds.
 
 Combat direction is strike-first. There will be no grapple/clinch/hold/submission system; grab-looking takedowns are allowed only as atomic attacks using ordinary deterministic hitbox resolution. Character-associated weapon specials follow the same rule. Still open: equivalent animation atlases for the other eight characters, deeper archetype mechanics, authored music/sound, and rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
+
+The current development finish line is the two-fighter offline build in
+`PLAYTEST.md`. Additional characters are intentionally frozen until those gates
+are complete and the Monster/Luchador matchup has been handed to the user.
 
 See `CLAUDE.md` for the engine decision record — Godot 4.x was chosen over Godot 3 + Castagne specifically to avoid tying this project to an engine line that's now in maintenance mode, which means the deterministic/rollback layer (Phases 1–4) is being built in-house rather than inherited from a framework.

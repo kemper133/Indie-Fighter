@@ -10,6 +10,8 @@ const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite
 const StageView = preload("res://scripts/rendering/stage_view.gd")
 const StageLibrary = preload("res://scripts/rendering/stage_library.gd")
 const CombatView = preload("res://scripts/rendering/combat_view.gd")
+const TitleMenuView = preload("res://scripts/rendering/title_menu.gd")
+const PauseOverlayView = preload("res://scripts/rendering/pause_overlay.gd")
 
 func run_all() -> void:
 	test_jump_returns_to_ground_and_ends_idle()
@@ -29,8 +31,11 @@ func run_all() -> void:
 	test_luchador_can_strike_without_suspending_jump()
 	test_big_monster_cannot_use_luchador_air_offense()
 	test_start_match_applies_selected_characters()
+	test_offline_playtest_exposes_only_two_fighters()
 	test_character_select_wraps_roster()
 	test_character_select_toggles_training_mode()
+	test_title_menu_wraps()
+	test_pause_overlay_stops_and_resumes_simulation()
 	test_every_archetype_has_unique_signature_move()
 	test_every_archetype_has_two_distinct_specials()
 	test_cowardly_heel_weapon_special_activates()
@@ -333,15 +338,24 @@ func test_start_match_applies_selected_characters() -> void:
 func test_character_select_wraps_roster() -> void:
 	var select_view := CharacterSelectView.new()
 	select_view.selected_ids.assign([
-		CharacterRoster.ALL_IDS[0],
-		CharacterRoster.ALL_IDS[CharacterRoster.ALL_IDS.size() - 1],
+		CharacterRoster.PLAYTEST_IDS[0],
+		CharacterRoster.PLAYTEST_IDS[CharacterRoster.PLAYTEST_IDS.size() - 1],
 	])
 	select_view._move_selection(0, -1)
 	select_view._move_selection(1, 1)
-	assert(select_view.selected_ids[0] == CharacterRoster.ALL_IDS[-1])
-	assert(select_view.selected_ids[1] == CharacterRoster.ALL_IDS[0])
+	assert(select_view.selected_ids[0] == CharacterRoster.PLAYTEST_IDS[-1])
+	assert(select_view.selected_ids[1] == CharacterRoster.PLAYTEST_IDS[0])
 	select_view.free()
 	print("test_character_select_wraps_roster: PASS")
+
+
+func test_offline_playtest_exposes_only_two_fighters() -> void:
+	assert(CharacterRoster.PLAYTEST_IDS == [
+		CharacterRoster.Id.BIG_MONSTER,
+		CharacterRoster.Id.LUCHADOR,
+	])
+	assert(CharacterRoster.DEFAULT_MATCHUP == CharacterRoster.PLAYTEST_IDS)
+	print("test_offline_playtest_exposes_only_two_fighters: PASS")
 
 
 func test_character_select_toggles_training_mode() -> void:
@@ -353,6 +367,27 @@ func test_character_select_toggles_training_mode() -> void:
 	assert(select_view.selected_mode == GameState.MatchMode.VERSUS)
 	select_view.free()
 	print("test_character_select_toggles_training_mode: PASS")
+
+
+func test_title_menu_wraps() -> void:
+	var title := TitleMenuView.new()
+	title.move_selection(-1)
+	assert(title.selected_index == TitleMenuView.ITEMS.size() - 1)
+	title.move_selection(1)
+	assert(title.selected_index == 0)
+	title.free()
+	print("test_title_menu_wraps: PASS")
+
+
+func test_pause_overlay_stops_and_resumes_simulation() -> void:
+	var pause := PauseOverlayView.new()
+	GameState.simulation_enabled = true
+	pause.open_pause()
+	assert(pause.is_open and not GameState.simulation_enabled)
+	pause.close_pause()
+	assert(not pause.is_open and GameState.simulation_enabled)
+	pause.free()
+	print("test_pause_overlay_stops_and_resumes_simulation: PASS")
 
 
 func test_every_archetype_has_unique_signature_move() -> void:

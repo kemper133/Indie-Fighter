@@ -1,0 +1,40 @@
+# Two-Fighter Offline Playtest Gate
+
+This is the acceptance checklist for the first complete local playtest build.
+It deliberately covers only Big Monster and Luchador. The other eight concept
+records must remain unavailable from character select until every required gate
+below is complete and the user has had an opportunity to play this matchup.
+
+## Complete
+
+- [x] Deterministic 60 Hz fixed-point combat foundation and replay tests
+- [x] Big Monster and Luchador full eight-row prototype animation atlases
+- [x] Four seeded arcade stages, with only one wrestling venue
+- [x] Two-player keyboard, XInput controller, and common fightstick controls
+- [x] First-to-two round flow, timer, health bars, win markers, and rematch
+- [x] Training mode with reset, live frame/input data, and collision boxes
+- [x] First default-matchup tuning pass and Luchador air attacks
+- [x] Offline title screen with direct Versus and Training routes
+- [x] Persistent master-volume/fullscreen options and control reference
+- [x] In-match pause with resume, restart, select, and title navigation
+- [x] Character select limited to Big Monster and Luchador
+
+## Required before handing the build to the user
+
+- [ ] Replace the shared six-normal tuning with distinct Monster/Luchador kits
+- [ ] Add Big Monster's deterministic one-hit startup armor/poise identity
+- [ ] Add hit sparks, camera impact feedback, and readable low-health feedback
+- [ ] Verify a scripted complete match from intro through match-over/rematch
+- [ ] Add Windows export settings and produce a launchable offline build
+- [ ] Run all tests, scene smokes, architecture lint, palette lint, and build smoke
+- [ ] Write tester-facing controls, known limitations, and feedback prompts
+
+## Explicitly out of scope for this gate
+
+- Additional playable characters or animation work for the other eight concepts
+- Grapple, clinch, hold, struggle, or submission systems
+- Online play, matchmaking, rollback transport, accounts, or lobbies
+- Final commercial art, music, voice acting, branding, or store packaging
+
+Every completed checkpoint must update `HANDOFF.md` and be committed with a
+message stating whether the serialized deterministic state schema changed.

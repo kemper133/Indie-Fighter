@@ -209,15 +209,29 @@ produce different combat results than the pre-tuning build. The suite contains
 53 passing assertions. This work was completed by Codex and is ready for Claude
 to continue from this commit and handoff rather than its expired chat context.
 
+The offline-session-shell pass changes project startup to `Title.tscn` and adds
+direct Local Versus, Training, Options, and Quit routes. Presentation-only
+`SessionSettings` persists integer master volume and fullscreen preferences;
+the options view also carries the complete two-player keyboard/controller
+reference. Escape or either controller's Start button opens a combat overlay
+with resume, restart, character-select, and title routes while stopping
+`SimClock` through the existing session-only `simulation_enabled` switch.
+Character select now iterates `CharacterRoster.PLAYTEST_IDS`, which intentionally
+contains only Big Monster and Luchador even though the eight earlier concept
+records remain in programmer data. `PLAYTEST.md` is the binding completion gate:
+do not resume work on those other characters before it is satisfied and this
+two-fighter build is handed to the user. This pass adds no deterministic fields,
+so `STATE_SCHEMA_VERSION` remains `5`, and the suite contains 56 passing checks.
+
 ## Known gaps and next work
 
-The immediate next implementation task is deeper character-specific animation
-and mechanics. Continue with:
+The immediate objective is the complete two-fighter offline build defined in
+`PLAYTEST.md`. Continue with:
 
-1. expand the proven animation pipeline to the other eight fighters, beginning with a visually contrasting pair;
-2. add the next archetype-specific strike mechanic, using the Monster/Luchador matchup and tests as the pattern;
-3. add a polished title/options/pause flow, including input remapping;
-4. return to rollback when local-play priorities permit.
+1. replace shared normals with distinct Monster/Luchador strike kits and add Monster one-hit startup armor;
+2. add impact and low-health presentation feedback, then verify a complete scripted match lifecycle;
+3. export and smoke-test a Windows offline build with tester-facing instructions;
+4. only after user playtesting, decide whether to expand the roster or return to rollback.
 
 Other known limitations:
 

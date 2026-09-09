@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Indie Fighter"
-run/main_scene="res://scenes/menus/CharacterSelect.tscn"
+run/main_scene="res://scenes/menus/Title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 
 InputBindings="*res://scripts/simulation/input/input_bindings.gd"
 GameState="*res://scripts/autoload/game_state.gd"
+SessionSettings="*res://scripts/autoload/session_settings.gd"
 SimClock="*res://scripts/autoload/sim_clock.gd"
 
 [display]
