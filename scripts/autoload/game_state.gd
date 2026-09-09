@@ -60,9 +60,9 @@ var hitstop: int = 0
 # aren't lost when resimulating from an earlier snapshot.
 var input_buffers: Array[InputBuffer] = []
 
-# Schema 5 adds match mode. Training changes timer and KO behavior, so the mode
-# is simulation state rather than presentation-only session metadata.
-const STATE_SCHEMA_VERSION: int = 5
+# Schema 6 adds PlayerState.armor_hits_remaining. Consumed startup armor must
+# survive snapshot/restore or a rollback could incorrectly restore protection.
+const STATE_SCHEMA_VERSION: int = 6
 
 
 func _ready() -> void:
@@ -266,6 +266,7 @@ func state_hash() -> int:
 		h = h * 31 + p.blockstun
 		h = h * 31 + int(p.attack_active_hit_landed)
 		h = h * 31 + p.active_attack_key
+		h = h * 31 + p.armor_hits_remaining
 		h = h * 31 + p.previous_buttons
 	h = h * 31 + hitstop
 	h = h * 31 + round_phase

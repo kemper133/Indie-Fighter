@@ -39,6 +39,7 @@ var pushback_fx: int
 var guard_type: int
 var move_name: String
 var prop_type: int = PropType.NONE
+var startup_armor_hits: int = 0
 
 
 func _init(
@@ -80,6 +81,14 @@ func to_hitbox(owner_index: int) -> Hitbox:
 		owner_index, local_box, damage,
 		hitstun_frames, blockstun_frames, hitstop_frames, pushback_fx, guard_type
 	)
+
+
+## Gives an attack a finite number of hits of armor during startup only.
+## Remaining armor lives on PlayerState; this immutable value merely seeds it
+## when the attack begins.
+func with_startup_armor(hit_count: int = 1) -> AttackData:
+	startup_armor_hits = maxi(0, hit_count)
+	return self
 
 
 ## 4f startup, 3f active, 8f recovery — a fast poke, roughly SFII-jab weight.

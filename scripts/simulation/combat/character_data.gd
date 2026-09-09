@@ -25,9 +25,11 @@ var signature_button: int = 0
 var secondary_move_key: int = -1
 var special_bindings: Array[Dictionary] = []
 var air_attacks_enabled: bool = false
+var air_normal_keys: Dictionary = {}  # normal button -> dedicated airborne move key
 
 const SIGNATURE_KEY_BASE: int = 100
 const SECONDARY_KEY_BASE: int = 200
+const AIR_NORMAL_KEY_BASE: int = 300
 
 # Collision geometry is immutable character data, not frame state. Boxes are
 # authored facing right in Q16.16 coordinates relative to the fighter origin.
@@ -93,11 +95,23 @@ func select_air_move_key(
 ) -> int:
 	if not air_attacks_enabled:
 		return -1
-	return select_move_key(input, previous_buttons, input_buffer, current_frame, facing_right)
+	var selected := select_move_key(
+		input, previous_buttons, input_buffer, current_frame, facing_right
+	)
+	if selected == signature_move_key or selected == secondary_move_key:
+		return selected
+	return int(air_normal_keys.get(selected, -1))
 
 
 func enable_air_attacks() -> CharacterData:
 	air_attacks_enabled = true
+	return self
+
+
+func add_air_normal(button: int, attack: AttackData) -> CharacterData:
+	var move_key := AIR_NORMAL_KEY_BASE + button
+	air_normal_keys[button] = move_key
+	moves[move_key] = attack
 	return self
 
 

@@ -65,14 +65,30 @@ Monster and Luchador are the initial P1/P2 cursor positions, not forced match
 choices.
 
 The first training-mode balance pass reduced the original stacked raw-stat gap:
-Big Monster now has 1250 health and 120%-scaled normals versus Luchador's 1000
-health and 95%-scaled normals. Monster still has a clear durability, damage,
-reach, and body-size advantage, but Luchador walks twice as fast, starts normals
-three frames sooner, jumps higher, and may initiate any normal or either special
-while airborne. Air attacks retain fixed-point jump momentum and gravity and use
-the standard attack/hitbox pipeline; they are not a separate physics or grapple
-system. The current values are a reproducible prototype baseline, not a claim
-of final competitive balance.
+Big Monster now has 1250 health versus Luchador's 1000. Monster still has a
+clear durability, damage, reach, and body-size advantage, but Luchador walks
+twice as fast, starts normals sooner, jumps higher, and may initiate attacks
+while airborne. The subsequent playtest-kit pass replaced both fighters'
+percentage-scaled shared normals with the independently authored tables below.
+The current values are a reproducible prototype baseline, not a claim of final
+competitive balance.
+
+## Playtest normal attacks
+
+| Button | Big Monster | Luchador ground | Luchador air |
+|---|---|---|---|
+| LP | Hammer Jab | Flash Palm | Flying Palm |
+| MP | Boulder Hook | Masked Elbow | Diving Elbow |
+| HP | Colossus Hammer (one-hit startup armor) | Skyward Chop | Meteor Chop |
+| LK | Ankle Crusher | Toe Tap | Quick Knee |
+| MK | Iron Boot | Spinning Kick | Crossbody Kick |
+| HK | Earthshaker Kick (one-hit startup armor) | Enzuigiri | Skywheel Kick |
+
+Avalanche Lariat also has one hit of startup armor. Armor still takes damage
+but consumes one hit without interrupting the attack; after it is consumed, or
+after startup ends, ordinary hitstun applies. Air attacks retain fixed-point
+jump momentum and gravity and use the standard attack/hitbox pipeline. Neither
+feature is a separate physics or grapple system.
 
 These specials are expressed through the current hitbox/state system. Seven of
 the twenty specials have visible placeholder weapon/prop tells in combat. The

@@ -28,8 +28,11 @@ func run_all() -> void:
 	test_default_matchup_uses_distinct_archetypes()
 	test_big_monster_and_luchador_have_distinct_stats()
 	test_default_matchup_balance_contract()
+	test_playtest_fighters_have_distinct_normal_kits()
 	test_luchador_can_strike_without_suspending_jump()
 	test_big_monster_cannot_use_luchador_air_offense()
+	test_big_monster_startup_armor_absorbs_one_hit()
+	test_startup_armor_survives_snapshot_restore()
 	test_start_match_applies_selected_characters()
 	test_offline_playtest_exposes_only_two_fighters()
 	test_character_select_wraps_roster()
@@ -235,7 +238,8 @@ func test_roster_contains_ten_valid_profiles() -> void:
 		var data := CharacterRoster.create(character_id)
 		assert(data.character_id == character_id)
 		assert(not data.display_name.is_empty())
-		assert(data.moves.size() == 8)
+		var expected_move_count := 14 if character_id == CharacterRoster.Id.LUCHADOR else 8
+		assert(data.moves.size() == expected_move_count)
 		assert(data.max_health > 0)
 		names[data.display_name] = true
 	assert(names.size() == 10)
@@ -272,7 +276,7 @@ func test_default_matchup_balance_contract() -> void:
 	assert(monster.max_health * 100 / luchador.max_health == 125)
 	assert(
 		monster.get_move(InputConfig.Btn.MP).damage * 100
-		/ luchador.get_move(InputConfig.Btn.MP).damage <= 130
+		/ luchador.get_move(InputConfig.Btn.MP).damage <= 145
 	)
 	assert(monster.walk_speed_fx * 2 == luchador.walk_speed_fx)
 	assert(
@@ -281,6 +285,21 @@ func test_default_matchup_balance_contract() -> void:
 	)
 	assert(not monster.air_attacks_enabled and luchador.air_attacks_enabled)
 	print("test_default_matchup_balance_contract: PASS")
+
+
+func test_playtest_fighters_have_distinct_normal_kits() -> void:
+	var monster := CharacterRoster.create(CharacterRoster.Id.BIG_MONSTER)
+	var luchador := CharacterRoster.create(CharacterRoster.Id.LUCHADOR)
+	var monster_names: Dictionary = {}
+	var luchador_names: Dictionary = {}
+	for button in CharacterData.PRIORITY:
+		monster_names[monster.get_move(button).move_name] = true
+		luchador_names[luchador.get_move(button).move_name] = true
+	assert(monster_names.size() == 6 and luchador_names.size() == 6)
+	for move_name in monster_names:
+		assert(not luchador_names.has(move_name))
+	assert(luchador.air_normal_keys.size() == 6)
+	print("test_playtest_fighters_have_distinct_normal_kits: PASS")
 
 
 func test_luchador_can_strike_without_suspending_jump() -> void:
@@ -296,7 +315,8 @@ func test_luchador_can_strike_without_suspending_jump() -> void:
 	var before_y := player.pos_y
 	CharacterStateMachine.step(player, InputFrame.new(6, InputConfig.Btn.LP), data)
 	assert(player.state_id == CharacterStateId.Id.ATTACK)
-	assert(player.active_attack_key == InputConfig.Btn.LP)
+	assert(player.active_attack_key == CharacterData.AIR_NORMAL_KEY_BASE + InputConfig.Btn.LP)
+	assert(data.get_move(player.active_attack_key).move_name == "Flying Palm")
 	assert(player.pos_x > before_x and player.pos_y != before_y)
 	var safety := 0
 	while player.state_id == CharacterStateId.Id.ATTACK and safety < 120:
@@ -318,6 +338,43 @@ func test_big_monster_cannot_use_luchador_air_offense() -> void:
 	assert(player.state_id == CharacterStateId.Id.JUMP)
 	assert(player.active_attack_key == -1)
 	print("test_big_monster_cannot_use_luchador_air_offense: PASS")
+
+
+func test_big_monster_startup_armor_absorbs_one_hit() -> void:
+	GameState.reset(18, CharacterRoster.DEFAULT_MATCHUP)
+	var monster: PlayerState = GameState.players[0]
+	var monster_data := CharacterRoster.create(CharacterRoster.Id.BIG_MONSTER)
+	monster.state_id = CharacterStateId.Id.ATTACK
+	monster.active_attack_key = InputConfig.Btn.HP
+	monster.state_frame = 1
+	monster.armor_hits_remaining = monster_data.get_move(InputConfig.Btn.HP).startup_armor_hits
+	var event := {
+		"hitbox": AttackData.test_jab().to_hitbox(1),
+		"attacker_index": 1,
+		"defender_index": 0,
+	}
+	var inputs: Array[InputFrame] = [InputFrame.new(), InputFrame.new()]
+	var health_before := monster.health
+	SimulationStep._apply_hit(GameState.players, inputs, event)
+	assert(monster.health < health_before)
+	assert(monster.state_id == CharacterStateId.Id.ATTACK)
+	assert(monster.armor_hits_remaining == 0)
+	SimulationStep._apply_hit(GameState.players, inputs, event)
+	assert(monster.state_id == CharacterStateId.Id.HITSTUN)
+	print("test_big_monster_startup_armor_absorbs_one_hit: PASS")
+
+
+func test_startup_armor_survives_snapshot_restore() -> void:
+	GameState.reset(19, CharacterRoster.DEFAULT_MATCHUP)
+	GameState.players[0].armor_hits_remaining = 1
+	var saved := GameState.snapshot()
+	var expected_hash := GameState.state_hash()
+	GameState.players[0].armor_hits_remaining = 0
+	assert(GameState.state_hash() != expected_hash)
+	GameState.restore(saved)
+	assert(GameState.players[0].armor_hits_remaining == 1)
+	assert(GameState.state_hash() == expected_hash)
+	print("test_startup_armor_survives_snapshot_restore: PASS")
 
 
 func test_start_match_applies_selected_characters() -> void:
@@ -506,7 +563,7 @@ func test_ko_awards_round_and_resets_fighters() -> void:
 
 func test_timeout_compares_health_proportion() -> void:
 	GameState.reset(12)
-	GameState.players[0].health = 700  # 50% of Big Monster's 1400 health.
+	GameState.players[0].health = 700  # 56% of Big Monster's 1250 health.
 	GameState.players[1].health = 600  # More than 50% of Luchador's 950 health.
 	GameState.round_timer = 1
 	var neutral: Array[InputFrame] = [InputFrame.new(), InputFrame.new()]

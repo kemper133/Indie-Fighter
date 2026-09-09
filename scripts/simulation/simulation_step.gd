@@ -183,8 +183,11 @@ static func _apply_hit(players: Array[PlayerState], inputs: Array[InputFrame], e
 	else:
 		var minimum_health := 1 if GameState.is_training() else 0
 		defender.health = maxi(minimum_health, defender.health - hitbox.damage)
-		defender.hitstun = hitbox.hitstun_frames
-		defender.state_id = CharacterStateId.Id.HITSTUN
+		var armored := _consume_startup_armor(defender)
+		if not armored:
+			defender.hitstun = hitbox.hitstun_frames
+			defender.state_id = CharacterStateId.Id.HITSTUN
+			defender.armor_hits_remaining = 0
 
 	defender.state_frame = 0
 	defender.pos_x = Fx.clamp_fx(
@@ -194,3 +197,13 @@ static func _apply_hit(players: Array[PlayerState], inputs: Array[InputFrame], e
 	)
 
 	GameState.hitstop = hitbox.hitstop_frames
+
+
+static func _consume_startup_armor(defender: PlayerState) -> bool:
+	if defender.state_id != CharacterStateId.Id.ATTACK or defender.armor_hits_remaining <= 0:
+		return false
+	var attack := _data_for_player(defender).get_move(defender.active_attack_key)
+	if attack == null or defender.state_frame >= attack.startup_frames:
+		return false
+	defender.armor_hits_remaining -= 1
+	return true

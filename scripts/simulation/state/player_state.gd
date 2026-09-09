@@ -36,6 +36,11 @@ var attack_active_hit_landed: bool = false  # true once the current ATTACK's
 # in CharacterData rather than assuming a single hardcoded move.
 var active_attack_key: int = -1
 
+# Number of startup hits the current attack may absorb without entering
+# hitstun. Seeded from immutable AttackData on attack entry and serialized so
+# rollback cannot restore the armor after it has already been consumed.
+var armor_hits_remaining: int = 0
+
 # Button mask consumed on the previous non-hitstop simulation step. Keeping
 # this in serialized state makes press-edge detection deterministic under
 # snapshot restore and rollback replay.
@@ -59,6 +64,7 @@ func to_dict() -> Dictionary:
 		"hitstun": hitstun, "blockstun": blockstun,
 		"attack_active_hit_landed": attack_active_hit_landed,
 		"active_attack_key": active_attack_key,
+		"armor_hits_remaining": armor_hits_remaining,
 		"previous_buttons": previous_buttons,
 	}
 
@@ -78,4 +84,5 @@ func from_dict(d: Dictionary) -> void:
 	blockstun = d["blockstun"]
 	attack_active_hit_landed = d["attack_active_hit_landed"]
 	active_attack_key = d["active_attack_key"]
+	armor_hits_remaining = d["armor_hits_remaining"]
 	previous_buttons = d["previous_buttons"]

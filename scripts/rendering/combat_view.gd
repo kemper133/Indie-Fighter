@@ -209,8 +209,11 @@ func _frame_data_label(player: PlayerState, data: CharacterData) -> String:
 		phase = "ACTIVE"
 	elif player.state_frame >= attack.startup_frames + attack.active_frames:
 		phase = "RECOVERY"
-	return "%s %s %d/%d/%d" % [
+	var armor_text := " ARMOR %d" % player.armor_hits_remaining \
+		if player.armor_hits_remaining > 0 else ""
+	return "%s%s %s %d/%d/%d" % [
 		phase,
+		armor_text,
 		attack.move_name,
 		attack.startup_frames,
 		attack.active_frames,
@@ -297,7 +300,8 @@ func _animation_id(player: PlayerState) -> int:
 		CharacterStateId.Id.ATTACK:
 			return (
 				CharacterSpriteLibrary.ANIM_SPECIAL
-				if player.active_attack_key >= CharacterData.SIGNATURE_KEY_BASE
+				if player.active_attack_key >= CharacterData.SIGNATURE_KEY_BASE \
+					and player.active_attack_key < CharacterData.AIR_NORMAL_KEY_BASE
 				else CharacterSpriteLibrary.ANIM_ATTACK
 			)
 	return CharacterSpriteLibrary.ANIM_IDLE

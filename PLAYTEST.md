@@ -21,8 +21,8 @@ below is complete and the user has had an opportunity to play this matchup.
 
 ## Required before handing the build to the user
 
-- [ ] Replace the shared six-normal tuning with distinct Monster/Luchador kits
-- [ ] Add Big Monster's deterministic one-hit startup armor/poise identity
+- [x] Replace the shared six-normal tuning with distinct Monster/Luchador kits
+- [x] Add Big Monster's deterministic one-hit startup armor/poise identity
 - [ ] Add hit sparks, camera impact feedback, and readable low-health feedback
 - [ ] Verify a scripted complete match from intro through match-over/rematch
 - [ ] Add Windows export settings and produce a launchable offline build

@@ -99,6 +99,7 @@ static func _step_attack(player: PlayerState, character_data: CharacterData) -> 
 		)
 		player.active_attack_key = -1
 		player.attack_active_hit_landed = false
+		player.armor_hits_remaining = 0
 	if not airborne:
 		_apply_position(player)
 
@@ -122,6 +123,7 @@ static func _step_airborne(
 	if move_key != -1:
 		player.active_attack_key = move_key
 		player.attack_active_hit_landed = false
+		player.armor_hits_remaining = character_data.get_move(move_key).startup_armor_hits
 		_enter(player, CharacterStateId.Id.ATTACK)
 		# Preserve the existing jump's horizontal momentum and advance gravity on
 		# the input frame so an air strike never suspends the fighter in place.
@@ -168,6 +170,7 @@ static func _step_grounded_free(
 	if move_key != -1:
 		player.active_attack_key = move_key
 		player.attack_active_hit_landed = false
+		player.armor_hits_remaining = character_data.get_move(move_key).startup_armor_hits
 		_enter(player, CharacterStateId.Id.ATTACK)
 		player.vel_x = 0
 		_apply_position(player)

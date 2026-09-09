@@ -223,19 +223,32 @@ do not resume work on those other characters before it is satisfied and this
 two-fighter build is handed to the user. This pass adds no deterministic fields,
 so `STATE_SCHEMA_VERSION` remains `5`, and the suite contains 56 passing checks.
 
+The two-fighter kit pass replaces the parameter-scaled shared six normals for
+Big Monster and Luchador with twelve independently named/tuned ground strikes.
+Luchador also receives six dedicated air-normal records, so an airborne button
+does not reuse its grounded hitbox or frame data. Big Monster's Colossus Hammer,
+Earthshaker Kick, and Avalanche Lariat seed one hit of startup armor. Armor
+still takes damage but consumes the hit without changing ATTACK to HITSTUN;
+after consumption or startup, normal interruption resumes. The remaining count
+is stored as `PlayerState.armor_hits_remaining`, included in snapshots and
+`state_hash()`. This intentionally changes the serialized layout and advances
+`STATE_SCHEMA_VERSION` from `5` to `6`; older snapshots are incompatible.
+Training frame data displays remaining armor. The suite contains 59 passing
+checks, including unique-kit, air-normal, armor-consumption, and snapshot/hash
+coverage. Codex completed and documented this pass for a later Claude resume.
+
 ## Known gaps and next work
 
 The immediate objective is the complete two-fighter offline build defined in
 `PLAYTEST.md`. Continue with:
 
-1. replace shared normals with distinct Monster/Luchador strike kits and add Monster one-hit startup armor;
-2. add impact and low-health presentation feedback, then verify a complete scripted match lifecycle;
-3. export and smoke-test a Windows offline build with tester-facing instructions;
-4. only after user playtesting, decide whether to expand the roster or return to rollback.
+1. add impact and low-health presentation feedback, then verify a complete scripted match lifecycle;
+2. export and smoke-test a Windows offline build with tester-facing instructions;
+3. only after user playtesting, decide whether to expand the roster or return to rollback.
 
 Other known limitations:
 
-- all roster entries have two specials but still derive their six normals from
+- the eight non-playtest concept records still derive their six normals from
   one parametrically tuned base rather than unique authored kits;
 - eight roster members still lack state/attack atlases; no authored music or
   networking; no grapple system is planned by design;

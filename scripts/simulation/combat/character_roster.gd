@@ -56,13 +56,101 @@ static func create(character_id: int) -> CharacterData:
 		_:
 			assert(false, "Unknown character roster id: %d" % character_id)
 			return data
+	_author_playtest_normals(data)
 	return _add_character_specials(data)
+
+
+static func _author_playtest_normals(data: CharacterData) -> void:
+	match data.character_id:
+		Id.BIG_MONSTER:
+			_add_big_monster_normals(data)
+		Id.LUCHADOR:
+			_add_luchador_normals(data)
+
+
+static func _add_big_monster_normals(data: CharacterData) -> void:
+	data.moves[InputConfig.Btn.LP] = AttackData.new(
+		6, 3, 9, FxAABB.new(Fx.from_int(14), Fx.from_int(-48), Fx.from_int(38), Fx.from_int(-18)),
+		70, 12, 7, 4, Fx.from_int(5), AttackData.GuardType.MID, "Hammer Jab"
+	)
+	data.moves[InputConfig.Btn.MP] = AttackData.new(
+		9, 4, 13, FxAABB.new(Fx.from_int(12), Fx.from_int(-45), Fx.from_int(48), Fx.from_int(-14)),
+		110, 17, 10, 7, Fx.from_int(8), AttackData.GuardType.MID, "Boulder Hook"
+	)
+	data.moves[InputConfig.Btn.HP] = AttackData.new(
+		14, 5, 21, FxAABB.new(Fx.from_int(10), Fx.from_int(-70), Fx.from_int(58), Fx.from_int(-18)),
+		170, 24, 13, 11, Fx.from_int(13), AttackData.GuardType.OVERHEAD, "Colossus Hammer"
+	).with_startup_armor()
+	data.moves[InputConfig.Btn.LK] = AttackData.new(
+		8, 4, 12, FxAABB.new(Fx.from_int(12), Fx.from_int(-24), Fx.from_int(42), Fx.from_int(-2)),
+		80, 13, 8, 5, Fx.from_int(6), AttackData.GuardType.LOW, "Ankle Crusher"
+	)
+	data.moves[InputConfig.Btn.MK] = AttackData.new(
+		11, 5, 16, FxAABB.new(Fx.from_int(12), Fx.from_int(-32), Fx.from_int(52), Fx.from_int(-4)),
+		120, 19, 11, 8, Fx.from_int(10), AttackData.GuardType.LOW, "Iron Boot"
+	)
+	data.moves[InputConfig.Btn.HK] = AttackData.new(
+		16, 6, 24, FxAABB.new(Fx.from_int(10), Fx.from_int(-38), Fx.from_int(62), Fx.from_int(-3)),
+		180, 26, 14, 12, Fx.from_int(15), AttackData.GuardType.LOW, "Earthshaker Kick"
+	).with_startup_armor()
+
+
+static func _add_luchador_normals(data: CharacterData) -> void:
+	data.moves[InputConfig.Btn.LP] = AttackData.new(
+		3, 2, 6, FxAABB.new(Fx.from_int(8), Fx.from_int(-40), Fx.from_int(29), Fx.from_int(-16)),
+		50, 9, 5, 3, Fx.from_int(3), AttackData.GuardType.MID, "Flash Palm"
+	)
+	data.moves[InputConfig.Btn.MP] = AttackData.new(
+		5, 3, 8, FxAABB.new(Fx.from_int(8), Fx.from_int(-48), Fx.from_int(36), Fx.from_int(-15)),
+		80, 13, 7, 4, Fx.from_int(5), AttackData.GuardType.MID, "Masked Elbow"
+	)
+	data.moves[InputConfig.Btn.HP] = AttackData.new(
+		8, 4, 12, FxAABB.new(Fx.from_int(7), Fx.from_int(-64), Fx.from_int(45), Fx.from_int(-17)),
+		120, 17, 9, 6, Fx.from_int(8), AttackData.GuardType.OVERHEAD, "Skyward Chop"
+	)
+	data.moves[InputConfig.Btn.LK] = AttackData.new(
+		4, 3, 7, FxAABB.new(Fx.from_int(8), Fx.from_int(-22), Fx.from_int(32), Fx.from_int(-2)),
+		55, 9, 5, 3, Fx.from_int(3), AttackData.GuardType.LOW, "Toe Tap"
+	)
+	data.moves[InputConfig.Btn.MK] = AttackData.new(
+		6, 4, 10, FxAABB.new(Fx.from_int(7), Fx.from_int(-30), Fx.from_int(43), Fx.from_int(-3)),
+		90, 14, 8, 5, Fx.from_int(6), AttackData.GuardType.LOW, "Spinning Kick"
+	)
+	data.moves[InputConfig.Btn.HK] = AttackData.new(
+		9, 5, 14, FxAABB.new(Fx.from_int(7), Fx.from_int(-57), Fx.from_int(52), Fx.from_int(-12)),
+		135, 18, 10, 7, Fx.from_int(9), AttackData.GuardType.OVERHEAD, "Enzuigiri"
+	)
+
+	data.add_air_normal(InputConfig.Btn.LP, AttackData.new(
+		4, 4, 7, FxAABB.new(Fx.from_int(6), Fx.from_int(-38), Fx.from_int(31), Fx.from_int(-13)),
+		50, 10, 5, 3, Fx.from_int(4), AttackData.GuardType.MID, "Flying Palm"
+	))
+	data.add_air_normal(InputConfig.Btn.MP, AttackData.new(
+		6, 5, 9, FxAABB.new(Fx.from_int(5), Fx.from_int(-42), Fx.from_int(39), Fx.from_int(-8)),
+		80, 14, 7, 5, Fx.from_int(6), AttackData.GuardType.OVERHEAD, "Diving Elbow"
+	))
+	data.add_air_normal(InputConfig.Btn.HP, AttackData.new(
+		9, 5, 14, FxAABB.new(Fx.from_int(4), Fx.from_int(-54), Fx.from_int(48), Fx.from_int(-5)),
+		120, 18, 9, 7, Fx.from_int(9), AttackData.GuardType.OVERHEAD, "Meteor Chop"
+	))
+	data.add_air_normal(InputConfig.Btn.LK, AttackData.new(
+		4, 3, 7, FxAABB.new(Fx.from_int(7), Fx.from_int(-27), Fx.from_int(33), Fx.from_int(-3)),
+		55, 10, 5, 3, Fx.from_int(4), AttackData.GuardType.MID, "Quick Knee"
+	))
+	data.add_air_normal(InputConfig.Btn.MK, AttackData.new(
+		6, 5, 10, FxAABB.new(Fx.from_int(5), Fx.from_int(-34), Fx.from_int(45), Fx.from_int(-2)),
+		90, 15, 8, 5, Fx.from_int(7), AttackData.GuardType.OVERHEAD, "Crossbody Kick"
+	))
+	data.add_air_normal(InputConfig.Btn.HK, AttackData.new(
+		9, 6, 15, FxAABB.new(Fx.from_int(4), Fx.from_int(-49), Fx.from_int(55), Fx.from_int(-2)),
+		135, 19, 10, 7, Fx.from_int(10), AttackData.GuardType.OVERHEAD, "Skywheel Kick"
+	))
 
 
 static func _add_character_specials(data: CharacterData) -> CharacterData:
 	match data.character_id:
 		Id.BIG_MONSTER:
-			data.add_signature_move("Avalanche Lariat", MotionInput.Special.CHARGE_BACK_FORWARD, InputConfig.Btn.HP, AttackData.new(12, 6, 22, FxAABB.new(Fx.from_int(12), Fx.from_int(-66), Fx.from_int(72), Fx.from_int(-12)), 210, 28, 15, 12, Fx.from_int(16)))
+			data.add_signature_move("Avalanche Lariat", MotionInput.Special.CHARGE_BACK_FORWARD, InputConfig.Btn.HP, AttackData.new(12, 6, 22, FxAABB.new(Fx.from_int(12), Fx.from_int(-66), Fx.from_int(72), Fx.from_int(-12)), 210, 28, 15, 12, Fx.from_int(16)).with_startup_armor())
 		Id.COWARDLY_HEEL:
 			data.add_signature_move("Getaway Cheap Shot", MotionInput.Special.QCB, InputConfig.Btn.LK, AttackData.new(3, 2, 7, FxAABB.new(Fx.from_int(8), Fx.from_int(-22), Fx.from_int(38), Fx.from_int(-2)), 65, 9, 5, 2, Fx.from_int(12), AttackData.GuardType.LOW))
 		Id.LUCHADOR:
