@@ -1,6 +1,6 @@
 # Indie Fighter — Two-Fighter Offline Playtest
 
-Build version: **0.3.0**
+Build version: **0.3.1**
 
 Playable fighters: **Big Monster and Luchador only**
 
@@ -14,10 +14,10 @@ Run:
 
 Windows may show a SmartScreen warning because this prototype is not code
 signed. Choose **More info → Run anyway** only if this copy came directly from
-the project workspace. The current verified executable is 110,687,424 bytes and
+the project workspace. The current verified executable is 110,845,800 bytes and
 has SHA-256:
 
-`A9EBB356DD08FE36E0C0163B6577576D4E0AE29B91990050F9D4DAA57FA3CC95`
+`AE3EC84CF690B27AC6E394E922CF8B41715473FD7FD2B695F8FD16DF85983418`
 
 The title screen offers Local Versus, Training, Options, and Quit. Start with
 Training to learn each fighter, then play a first-to-two Local Versus match.
@@ -31,6 +31,9 @@ Training to learn each fighter, then play a first-to-two Local Versus match.
 | Gamepad/fightstick | D-pad/left stick | X | Y | RB | A | B | LB |
 
 Controller 1 is P1 and controller 2 is P2. Escape or controller Start pauses.
+On an Xbox controller, **X/Y punch and A/B kick**; RB/LB are the two heavy
+attacks. Each face button selects a distinct move even when moves share a
+general punch or kick animation family.
 In ordinary menus, arrow keys or WASD navigate, Enter/Space accepts, and Escape
 goes back. Character select is intentionally two-player: P1 uses arrows, Z to
 confirm, and V to cancel; P2 uses A/D, U to confirm, and J to cancel. Both
@@ -95,8 +98,9 @@ expected to happen.
 - Local two-player and training only; there is no CPU opponent or online play.
 - Character and stage art, sound effects, names, and move balance are prototype
   material and are not final commercial content.
-- Both fighters use four animation cels per state row, so individual normals
-  share a general strike animation even though their frame data is distinct.
+- Both fighters use four animation cels per state row. Individual punches share
+  a punch family and individual kicks share a kick family, while every button
+  still has distinct frame data, range, damage, and move name.
 - Controls are fixed. Most XInput-compatible fightsticks work, but unusual raw
   button layouts cannot yet be remapped.
 - There is no grapple, clinch, hold, submission, or weapon-inventory system by

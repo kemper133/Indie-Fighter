@@ -6,7 +6,7 @@ See `CLAUDE.md` for the full architecture rules this project is built against �
 
 The current Windows two-fighter build and its testing instructions are in
 `OFFLINE_PLAYTEST.md`. Run `build/IndieFighter-Offline-Playtest.exe` from this
-workspace to begin the verified version 0.3.0 playtest.
+workspace to begin the verified version 0.3.1 playtest.
 
 ## Getting set up locally
 
@@ -45,7 +45,7 @@ The game opens on an offline playtest title screen. Use the arrow keys or WASD t
 | P1 | ← | → | ↑ | ↓ | Z | X | C | V | B | N |
 | P2 | A | D | W | S | U | I | O | J | K | L |
 
-**Gamepads and fightsticks also work**, side by side with the keyboard — no setup needed. `scripts/simulation/input/input_bindings.gd` (an autoload) registers Xbox/XInput-style bindings alongside the keyboard scheme above: D-pad or left stick for movement, and LP=X, MP=Y, HP=RB, LK=A, MK=B, HK=LB for buttons. Joypad device 0 is player 1, device 1 is player 2. Most fightsticks work out of the box because they emulate an XInput controller for exactly this kind of PC compatibility; a stick with a non-standard raw button layout isn't guaranteed until a remapping screen exists (not built yet).
+**Gamepads and fightsticks also work**, side by side with the keyboard — no setup needed. `scripts/simulation/input/input_bindings.gd` (an autoload) registers Xbox/XInput-style bindings alongside the keyboard scheme above: D-pad or left stick for movement; X and Y punch, A and B kick, RB is Heavy Punch, and LB is Heavy Kick. Joypad device 0 is player 1, device 1 is player 2. Most fightsticks work out of the box because they emulate an XInput controller for exactly this kind of PC compatibility; a stick with a non-standard raw button layout isn't guaranteed until a remapping screen exists (not built yet).
 
 Escape or either controller's Start button opens the in-match pause menu. It
 can resume, restart the match, return to character select, or return to the
@@ -83,7 +83,7 @@ addition to LP rematch and LK character select.
 
 Training mode is selectable from character select and supplies the basic tools needed to tune the animated matchup: infinite clock, non-lethal health, deterministic quick reset, live inputs and state frames, attack-phase frame data, and toggleable collision boxes.
 
-All ten roster entries have generated, palette-compliant four-frame placeholder idle strips. Big Monster and Luchador now form the first complete visual test matchup, with dedicated walk, jump, crouch, block, hit, normal-attack, and special-attack rows. Their 32-cel atlases use one shared 15-colour palette per fighter. Combat selects animation rows and frames from deterministic character state while the character-select screen uses the idle portrait. These remain replaceable prototype assets rather than final authored animation.
+All ten roster entries have generated, palette-compliant four-frame placeholder idle strips. Big Monster and Luchador now form the first complete visual test matchup, with dedicated walk, jump, crouch, block, hit, punch, kick, and special-attack rows. Their 36-cel playtest atlases use one shared 15-colour palette per fighter. Combat routes X/Y/RB to the punch row and A/B/LB to the kick row, including Luchador's air normals; special commands use the special row. This presentation-only split fixes the first controller playtest's misleading same-kick result and replaces the Luchador cels that lost a lower leg. The character-select screen continues to use the idle portrait. These remain replaceable prototype assets rather than final authored animation.
 
 Four Street Fighter-style locations now rotate by a match seed: the Warehouse Ring, rainy Neon Backstreet, bright Mediterranean Azure Ruins, and colourful daytime Sunlit Harbor. Warehouse Ring is deliberately the only wrestling venue. Each uses a static sky, four-frame animated midground, and fighting-floor layer; the chosen stage ID is snapshotted so peers and replays show the same place. Short synthesized arcade cues cover round intros, fight start, landed hits, KO/time-up, and match victory. Cue playback is gated by the highest simulation frame already heard so rollback resimulation cannot duplicate old sounds.
 

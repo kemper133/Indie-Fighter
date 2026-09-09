@@ -3,7 +3,7 @@ extends Node
 ## Nothing here may affect deterministic combat or enter GameState snapshots.
 
 const SETTINGS_PATH := "user://offline_playtest.cfg"
-const PLAYTEST_VERSION := "0.3.0"
+const PLAYTEST_VERSION := "0.3.1"
 
 var master_volume: int = 8  # integer 0..10; converted to dB only for audio output
 var fullscreen: bool = false

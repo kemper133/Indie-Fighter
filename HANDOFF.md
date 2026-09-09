@@ -281,6 +281,25 @@ process cleanup to wait for confirmed termination of only the exact process it
 started; this prevents both executable locks and accidental closure of a user's
 separate game. The full release gate passes after that correction.
 
+The first Xbox-controller playtest found that A, B, X, and Y appeared to play
+the same kick and that the Luchador's lower leg disappeared during the strike.
+Codex verified that the hardware map and deterministic move records were already
+distinct (X/Y are punches; A/B are kicks): the presentation renderer was sending
+all normal buttons to one shared animation row. The repair expands the two
+runtime atlases from eight to nine rows—idle, walk, jump, crouch, block, hit,
+punch, kick, special—and routes ground and air normals by their actual button
+family. The Luchador punch, kick, and acrobatic special strips and Big Monster
+kick strip were generated specifically for the relevant profiles; the damaged
+Luchador leg cels are no longer used. Two new headless checks lock the Xbox face
+button map to four distinct move records and lock punch/kick/air-normal animation
+routing. All 64 gameplay/session checks, architecture lint, palette
+lint, export, and launch smoke pass. This is presentation and test coverage only:
+`STATE_SCHEMA_VERSION` remains `6`, snapshots are compatible, and no grapple
+system or gameplay-state field was added. Claude can resume from this Codex
+handoff and the associated commit without reconstructing the diagnosis.
+The verified version 0.3.1 artifact is 110,845,800 bytes with SHA-256
+`AE3EC84CF690B27AC6E394E922CF8B41715473FD7FD2B695F8FD16DF85983418`.
+
 ## Known gaps and next work
 
 The complete two-fighter offline build defined in `PLAYTEST.md` is ready. The

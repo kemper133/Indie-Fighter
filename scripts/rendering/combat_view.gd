@@ -334,12 +334,17 @@ func _animation_id(player: PlayerState) -> int:
 		CharacterStateId.Id.HITSTUN:
 			return CharacterSpriteLibrary.ANIM_HIT
 		CharacterStateId.Id.ATTACK:
-			return (
-				CharacterSpriteLibrary.ANIM_SPECIAL
-				if player.active_attack_key >= CharacterData.SIGNATURE_KEY_BASE \
-					and player.active_attack_key < CharacterData.AIR_NORMAL_KEY_BASE
-				else CharacterSpriteLibrary.ANIM_ATTACK
-			)
+			if (
+				player.active_attack_key >= CharacterData.SIGNATURE_KEY_BASE
+				and player.active_attack_key < CharacterData.AIR_NORMAL_KEY_BASE
+			):
+				return CharacterSpriteLibrary.ANIM_SPECIAL
+			var normal_button := player.active_attack_key
+			if normal_button >= CharacterData.AIR_NORMAL_KEY_BASE:
+				normal_button -= CharacterData.AIR_NORMAL_KEY_BASE
+			if normal_button in [InputConfig.Btn.LK, InputConfig.Btn.MK, InputConfig.Btn.HK]:
+				return CharacterSpriteLibrary.ANIM_KICK
+			return CharacterSpriteLibrary.ANIM_PUNCH
 	return CharacterSpriteLibrary.ANIM_IDLE
 
 

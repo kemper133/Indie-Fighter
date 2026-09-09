@@ -8,7 +8,7 @@ below is complete and the user has had an opportunity to play this matchup.
 ## Complete
 
 - [x] Deterministic 60 Hz fixed-point combat foundation and replay tests
-- [x] Big Monster and Luchador full eight-row prototype animation atlases
+- [x] Big Monster and Luchador full nine-row playtest animation atlases
 - [x] Four seeded arcade stages, with only one wrestling venue
 - [x] Two-player keyboard, XInput controller, and common fightstick controls
 - [x] First-to-two round flow, timer, health bars, win markers, and rematch
@@ -19,6 +19,7 @@ below is complete and the user has had an opportunity to play this matchup.
 - [x] In-match pause with resume, restart, select, and title navigation
 - [x] Character select limited to Big Monster and Luchador
 - [x] Conventional arrow/WASD, Enter/Space, and Escape menu navigation with real-key prompts
+- [x] Xbox face-button routing verified; separate punch/kick rows and repaired Luchador leg cels
 
 ## Required before handing the build to the user
 
@@ -30,9 +31,9 @@ below is complete and the user has had an opportunity to play this matchup.
 - [x] Run all tests, scene smokes, architecture lint, palette lint, and build smoke
 - [x] Write tester-facing controls, known limitations, and feedback prompts
 
-**Gate status: COMPLETE.** Version 0.3.0 is ready for the user's first offline
-playtest. Do not interpret this as approval to begin another character: collect
-and act on the user's Monster/Luchador feedback first.
+**Gate status: COMPLETE.** Version 0.3.1 includes the first controller-playtest
+fixes. Do not interpret this as approval to begin another character: continue
+collecting and acting on the user's Monster/Luchador feedback first.
 
 ## Explicitly out of scope for this gate
 

@@ -1,9 +1,10 @@
 # Placeholder character sprite strips
 
 The original roster PNGs are four-frame, 256×96 idle strips laid out as four
-64×96 cells. Big Monster and Luchador additionally have 256×768 prototype
-atlases with eight rows in this order: idle, walk, jump, crouch, block, hit,
-normal attack, and special attack.
+64×96 cells. Big Monster and Luchador additionally have 256×864 playtest
+atlases with nine rows in this order: idle, walk, jump, crouch, block, hit,
+punch, kick, and special attack. Their earlier 256×768 prototype atlases remain
+as non-runtime source history.
 Source concepts were created with Codex's built-in image generation on
 2026-09-08, then processed by `tools/prepare_sprite_strip.gd` to:
 
@@ -35,3 +36,13 @@ Every prompt required the same costume, colours, proportions, facing direction,
 transparent background, complete anatomy, consistent baseline, and no text,
 scenery, opponent, or grapple pose. The Luchador signature source received one
 targeted regeneration to remove detached-limb artifacts before atlas import.
+
+The 2026-09-09 controller-playtest repair was completed by Codex after the user
+reported that Xbox A/B/X/Y all appeared to perform the same kick and that the
+Luchador lost part of a leg during it. The input bindings were already distinct;
+the renderer had routed every normal to one shared row. Codex generated separate
+punch and kick sources, regenerated the Luchador's damaged kick and special
+cels with complete connected legs and boots, and built new nine-row atlases with
+`tools/expand_attack_animation_atlas.gd`. The runtime now routes punch buttons
+to row 6, kick buttons to row 7, and specials to row 8. The complete atlas is
+again quantized to one 15-colour palette per fighter.

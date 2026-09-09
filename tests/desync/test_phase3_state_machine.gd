@@ -40,6 +40,7 @@ func run_all() -> void:
 	test_character_select_toggles_training_mode()
 	test_title_menu_wraps()
 	test_menus_have_conventional_keyboard_bindings()
+	test_xbox_face_buttons_map_to_distinct_normals()
 	test_pause_overlay_stops_and_resumes_simulation()
 	test_every_archetype_has_unique_signature_move()
 	test_every_archetype_has_two_distinct_specials()
@@ -58,6 +59,7 @@ func run_all() -> void:
 	test_low_health_feedback_threshold()
 	test_sprite_library_covers_roster()
 	test_vertical_slice_uses_state_animation_rows()
+	test_normal_buttons_use_punch_and_kick_rows()
 	test_stage_layers_match_render_contract()
 	test_stage_selection_is_seeded_and_serialized()
 	test_only_one_stage_is_wrestling_themed()
@@ -458,6 +460,34 @@ func _action_has_physical_key(action: String, key: Key) -> bool:
 	return false
 
 
+func test_xbox_face_buttons_map_to_distinct_normals() -> void:
+	var expected := {
+		"p1_lp": JOY_BUTTON_X,
+		"p1_mp": JOY_BUTTON_Y,
+		"p1_lk": JOY_BUTTON_A,
+		"p1_mk": JOY_BUTTON_B,
+	}
+	for action in expected:
+		assert(_action_has_joy_button(action, expected[action], 0))
+	var luchador := CharacterRoster.create(CharacterRoster.Id.LUCHADOR)
+	var move_names: Dictionary = {}
+	for button in [InputConfig.Btn.LP, InputConfig.Btn.MP, InputConfig.Btn.LK, InputConfig.Btn.MK]:
+		move_names[luchador.get_move(button).move_name] = true
+	assert(move_names.size() == 4)
+	print("test_xbox_face_buttons_map_to_distinct_normals: PASS")
+
+
+func _action_has_joy_button(action: String, button: JoyButton, device: int) -> bool:
+	for event in InputMap.action_get_events(action):
+		if (
+			event is InputEventJoypadButton
+			and event.button_index == button
+			and event.device == device
+		):
+			return true
+	return false
+
+
 func test_pause_overlay_stops_and_resumes_simulation() -> void:
 	var pause := PauseOverlayView.new()
 	GameState.simulation_enabled = true
@@ -747,9 +777,27 @@ func test_vertical_slice_uses_state_animation_rows() -> void:
 	var special_region := CharacterSpriteLibrary.animation_region(
 		CharacterRoster.Id.LUCHADOR, CharacterSpriteLibrary.ANIM_SPECIAL, 2
 	)
-	assert(special_region.position == Vector2(128, 7 * CharacterSpriteLibrary.FRAME_HEIGHT))
+	assert(special_region.position == Vector2(128, 8 * CharacterSpriteLibrary.FRAME_HEIGHT))
 	view.free()
 	print("test_vertical_slice_uses_state_animation_rows: PASS")
+
+
+func test_normal_buttons_use_punch_and_kick_rows() -> void:
+	var view := CombatView.new()
+	var player := PlayerState.new()
+	player.state_id = CharacterStateId.Id.ATTACK
+	for button in [InputConfig.Btn.LP, InputConfig.Btn.MP, InputConfig.Btn.HP]:
+		player.active_attack_key = button
+		assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_PUNCH)
+	for button in [InputConfig.Btn.LK, InputConfig.Btn.MK, InputConfig.Btn.HK]:
+		player.active_attack_key = button
+		assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_KICK)
+	player.active_attack_key = CharacterData.AIR_NORMAL_KEY_BASE + InputConfig.Btn.LP
+	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_PUNCH)
+	player.active_attack_key = CharacterData.AIR_NORMAL_KEY_BASE + InputConfig.Btn.MK
+	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_KICK)
+	view.free()
+	print("test_normal_buttons_use_punch_and_kick_rows: PASS")
 
 
 func test_stage_layers_match_render_contract() -> void:
