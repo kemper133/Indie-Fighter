@@ -1,6 +1,6 @@
 # Indie Fighter — Two-Fighter Offline Playtest
 
-Build version: **0.3.2**
+Build version: **0.4.0**
 
 Playable fighters: **Big Monster and Luchador only**
 
@@ -14,10 +14,10 @@ Run:
 
 Windows may show a SmartScreen warning because this prototype is not code
 signed. Choose **More info → Run anyway** only if this copy came directly from
-the project workspace. The current verified executable is 110,887,840 bytes and
+the project workspace. The current verified executable is 110,933,912 bytes and
 has SHA-256:
 
-`3CEAA8F3FA644B1DA6E4277336CBA58A817117BBC097F0ADDC727EABD1D2C258`
+`1D97F3E4F76D881DC9848B399B2B0E27F7D5D94F6AEA8A10240C2D949B683BFA`
 
 The title screen offers Local Versus, Training, Options, and Quit. Start with
 Training to learn each fighter, then play a first-to-two Local Versus match.
@@ -98,9 +98,9 @@ expected to happen.
 - Local two-player and training only; there is no CPU opponent or online play.
 - Character and stage art, sound effects, names, and move balance are prototype
   material and are not final commercial content.
-- Both fighters use four animation cels per state row. Individual punches share
-  a punch family and individual kicks share a kick family, while every button
-  still has distinct frame data, range, damage, and move name.
+- Both fighters use four animation cels per state row. All six normal buttons
+  now have distinct animation rows as well as distinct frame data, range,
+  damage, and move names.
 - Controls are fixed. Most XInput-compatible fightsticks work, but unusual raw
   button layouts cannot yet be remapped.
 - There is no grapple, clinch, hold, submission, or weapon-inventory system by

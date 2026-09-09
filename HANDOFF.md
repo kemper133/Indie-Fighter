@@ -331,6 +331,14 @@ This is presentation-only: `STATE_SCHEMA_VERSION` remains `6`, no hitbox or
 balance values changed, and no grapple system was introduced. Codex used the
 built-in image workflow with each current atlas as the identity/style reference;
 generation constraints and move list are recorded in `assets/characters/README.md`.
+The release was verified from a clean clone so concurrent uncommitted stage and
+character concept work could remain untouched. That exposed and fixed a prior
+release-script dependency on an already-populated `.godot` cache: the checker
+now initializes imports/classes before parsing tests. All 65 checks, all 16
+tracked character-sheet palette checks, architecture lint, Windows export, and
+launch smoke pass from that clean state. The verified ignored version 0.4.0
+artifact is 110,933,912 bytes with SHA-256
+`1D97F3E4F76D881DC9848B399B2B0E27F7D5D94F6AEA8A10240C2D949B683BFA`.
 
 ## Known gaps and next work
 
