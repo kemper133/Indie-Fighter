@@ -237,14 +237,23 @@ Training frame data displays remaining armor. The suite contains 59 passing
 checks, including unique-kit, air-normal, armor-consumption, and snapshot/hash
 coverage. Codex completed and documented this pass for a later Claude resume.
 
+The playtest-feedback pass derives impact presentation entirely from existing
+state: hitstop drives a short whole-scene shake and flash, HITSTUN/BLOCKSTUN
+locates yellow/blue contact sparks, and health at or below 25% drives a flashing
+red bar plus DANGER label. No effect writes to simulation. Match-over now offers
+HP to return directly to title. `CombatSession.rematch(seed)` is testable as a
+session operation, and the new end-to-end scenario advances through round-one
+intro/fight/KO, round-two reset/intro/fight/KO, match victory, and a clean
+rematch. `STATE_SCHEMA_VERSION` remains `6`; no serialized fields changed. The
+suite contains 61 passing checks.
+
 ## Known gaps and next work
 
 The immediate objective is the complete two-fighter offline build defined in
 `PLAYTEST.md`. Continue with:
 
-1. add impact and low-health presentation feedback, then verify a complete scripted match lifecycle;
-2. export and smoke-test a Windows offline build with tester-facing instructions;
-3. only after user playtesting, decide whether to expand the roster or return to rollback.
+1. export and smoke-test a Windows offline build with tester-facing instructions;
+2. only after user playtesting, decide whether to expand the roster or return to rollback.
 
 Other known limitations:
 

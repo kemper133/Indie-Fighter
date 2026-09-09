@@ -71,6 +71,12 @@ The placeholder data contains ten wrestling archetype concepts, but only Big Mon
 
 Local matches now run as first-to-two-wins bouts with deterministic 99-second rounds, intro/fight/KO/time-up announcements, health bars, and round-win markers. After a match, either player's LP starts a rematch with the same characters and either player's LK returns to character select.
 
+Hits now produce a brief state-driven spark and whole-scene impact shake during
+hitstop; blocks use a distinct blue spark. Health bars flash red below 25% and
+show a DANGER label. These effects only read deterministic state and never feed
+back into combat. At match-over, HP returns directly to the title screen in
+addition to LP rematch and LK character select.
+
 Training mode is selectable from character select and supplies the basic tools needed to tune the animated matchup: infinite clock, non-lethal health, deterministic quick reset, live inputs and state frames, attack-phase frame data, and toggleable collision boxes.
 
 All ten roster entries have generated, palette-compliant four-frame placeholder idle strips. Big Monster and Luchador now form the first complete visual test matchup, with dedicated walk, jump, crouch, block, hit, normal-attack, and special-attack rows. Their 32-cel atlases use one shared 15-colour palette per fighter. Combat selects animation rows and frames from deterministic character state while the character-select screen uses the idle portrait. These remain replaceable prototype assets rather than final authored animation.

@@ -23,8 +23,8 @@ below is complete and the user has had an opportunity to play this matchup.
 
 - [x] Replace the shared six-normal tuning with distinct Monster/Luchador kits
 - [x] Add Big Monster's deterministic one-hit startup armor/poise identity
-- [ ] Add hit sparks, camera impact feedback, and readable low-health feedback
-- [ ] Verify a scripted complete match from intro through match-over/rematch
+- [x] Add hit sparks, camera impact feedback, and readable low-health feedback
+- [x] Verify a scripted complete match from intro through match-over/rematch
 - [ ] Add Windows export settings and produce a launchable offline build
 - [ ] Run all tests, scene smokes, architecture lint, palette lint, and build smoke
 - [ ] Write tester-facing controls, known limitations, and feedback prompts

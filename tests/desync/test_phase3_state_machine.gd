@@ -10,6 +10,7 @@ const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite
 const StageView = preload("res://scripts/rendering/stage_view.gd")
 const StageLibrary = preload("res://scripts/rendering/stage_library.gd")
 const CombatView = preload("res://scripts/rendering/combat_view.gd")
+const CombatSession = preload("res://scripts/rendering/combat_session.gd")
 const TitleMenuView = preload("res://scripts/rendering/title_menu.gd")
 const PauseOverlayView = preload("res://scripts/rendering/pause_overlay.gd")
 
@@ -48,10 +49,12 @@ func run_all() -> void:
 	test_ko_awards_round_and_resets_fighters()
 	test_timeout_compares_health_proportion()
 	test_second_round_win_ends_match()
+	test_complete_offline_match_lifecycle_and_rematch()
 	test_round_flow_survives_snapshot_restore()
 	test_training_mode_serializes_and_pauses_clock()
 	test_training_damage_cannot_ko()
 	test_training_reset_combo_is_edge_triggered()
+	test_low_health_feedback_threshold()
 	test_sprite_library_covers_roster()
 	test_vertical_slice_uses_state_animation_rows()
 	test_stage_layers_match_render_contract()
@@ -583,6 +586,33 @@ func test_second_round_win_ends_match() -> void:
 	print("test_second_round_win_ends_match: PASS")
 
 
+func test_complete_offline_match_lifecycle_and_rematch() -> void:
+	GameState.start_match(CharacterRoster.DEFAULT_MATCHUP, 200, 2)
+	var neutral: Array[InputFrame] = [InputFrame.new(), InputFrame.new()]
+	for _frame in GameState.INTRO_FRAMES:
+		SimulationStep.advance(neutral)
+	assert(GameState.round_phase == GameState.RoundPhase.FIGHT)
+	GameState.players[1].health = 0
+	GameState.evaluate_round_end()
+	assert(GameState.round_phase == GameState.RoundPhase.ROUND_OVER)
+	for _frame in GameState.ROUND_OVER_FRAMES:
+		SimulationStep.advance(neutral)
+	for _frame in GameState.INTRO_FRAMES:
+		SimulationStep.advance(neutral)
+	assert(GameState.round_number == 2 and GameState.round_phase == GameState.RoundPhase.FIGHT)
+	GameState.players[1].health = 0
+	GameState.evaluate_round_end()
+	assert(GameState.round_phase == GameState.RoundPhase.MATCH_OVER)
+	assert(GameState.match_winner == 0 and GameState.round_wins == [2, 0])
+	var session := CombatSession.new()
+	session.rematch(201)
+	assert(GameState.round_phase == GameState.RoundPhase.INTRO)
+	assert(GameState.round_number == 1 and GameState.round_wins == [0, 0])
+	assert(GameState.players[0].health == 1250 and GameState.players[1].health == 1000)
+	session.free()
+	print("test_complete_offline_match_lifecycle_and_rematch: PASS")
+
+
 func test_round_flow_survives_snapshot_restore() -> void:
 	GameState.reset(14)
 	GameState.round_phase = GameState.RoundPhase.ROUND_OVER
@@ -655,6 +685,18 @@ func test_training_reset_combo_is_edge_triggered() -> void:
 	SimulationStep.advance(inputs)
 	assert(GameState.players[1].health == 200)
 	print("test_training_reset_combo_is_edge_triggered: PASS")
+
+
+func test_low_health_feedback_threshold() -> void:
+	var view := CombatView.new()
+	var data := CharacterRoster.create(CharacterRoster.Id.BIG_MONSTER)
+	var player := PlayerState.new()
+	player.health = data.max_health / 4 + 1
+	assert(not view._health_is_low(player, data))
+	player.health = data.max_health / 4
+	assert(view._health_is_low(player, data))
+	view.free()
+	print("test_low_health_feedback_threshold: PASS")
 
 
 func test_sprite_library_covers_roster() -> void:

@@ -60,6 +60,7 @@ func _draw() -> void:
 		var data := SimulationStep.character_data(i)
 		_draw_player(player, i, data)
 		_draw_player_hud(player, i, data)
+	_draw_impact_feedback()
 	_draw_match_hud()
 	if GameState.is_training():
 		_draw_training_overlay()
@@ -84,7 +85,20 @@ func _draw_health_bar(player: PlayerState, index: int, data: CharacterData) -> v
 	draw_rect(inner, Color("391b20"), true)
 	var fill_width: float = floorf(146.0 * float(player.health) / float(data.max_health))
 	var fill_x: float = inner.position.x if index == 0 else inner.end.x - fill_width
-	draw_rect(Rect2(fill_x, inner.position.y, fill_width, inner.size.y), Color("e7b83b"), true)
+	var low_health := _health_is_low(player, data)
+	var fill_color := Color("ef4545") if low_health else Color("e7b83b")
+	if low_health and (GameState.frame / 10) % 2 == 0:
+		fill_color = Color("fff0a6")
+	draw_rect(Rect2(fill_x, inner.position.y, fill_width, inner.size.y), fill_color, true)
+	if low_health and player.health > 0:
+		var font := ThemeDB.fallback_font
+		var x := 12.0 if index == 0 else 202.0
+		var alignment := HORIZONTAL_ALIGNMENT_LEFT if index == 0 else HORIZONTAL_ALIGNMENT_RIGHT
+		draw_string(font, Vector2(x, 44), "DANGER", alignment, 170, 8, Color("ff665b"))
+
+
+func _health_is_low(player: PlayerState, data: CharacterData) -> bool:
+	return player.health * 4 <= data.max_health
 
 
 func _draw_match_hud() -> void:
@@ -114,7 +128,29 @@ func _draw_match_hud() -> void:
 	if GameState.round_phase == GameState.RoundPhase.INTRO:
 		draw_string(font, Vector2(0, 98), StageLibrary.name_for(GameState.stage_id), HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
 	if GameState.round_phase == GameState.RoundPhase.MATCH_OVER:
-		draw_string(font, Vector2(0, 103), "LP REMATCH   LK CHARACTER SELECT", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
+		draw_string(font, Vector2(0, 103), "LP REMATCH   LK SELECT   HP TITLE", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
+
+
+func _draw_impact_feedback() -> void:
+	if GameState.hitstop <= 0:
+		return
+	var pulse := 5.0 + float(GameState.hitstop % 4)
+	for player in GameState.players:
+		if player.state_id not in [CharacterStateId.Id.HITSTUN, CharacterStateId.Id.BLOCKSTUN]:
+			continue
+		var center := Vector2(
+			Fx.to_float(player.pos_x),
+			GROUND_SCREEN_Y + Fx.to_float(player.pos_y) - 38.0
+		)
+		var color := Color("82d9ff") \
+			if player.state_id == CharacterStateId.Id.BLOCKSTUN else Color("ffe066")
+		draw_circle(center, pulse * 0.45, Color(color, 0.75))
+		draw_line(center + Vector2(-pulse * 2.0, 0), center + Vector2(pulse * 2.0, 0), color, 2)
+		draw_line(center + Vector2(0, -pulse * 1.5), center + Vector2(0, pulse * 1.5), color, 2)
+		draw_line(center + Vector2(-pulse, -pulse), center + Vector2(pulse, pulse), color, 1)
+		draw_line(center + Vector2(pulse, -pulse), center + Vector2(-pulse, pulse), color, 1)
+	if GameState.hitstop >= 8:
+		draw_rect(Rect2(0, 0, 384, 224), Color(1, 1, 1, 0.08), true)
 
 
 func _round_result_text() -> String:
