@@ -27,8 +27,27 @@ const GROUND_LINE_COLOR := Color(0.4, 0.4, 0.4, 0.6)
 const IDLE_FRAME_HOLD: int = 12
 const WALK_FRAME_HOLD: int = 6
 
+const STATE_NAMES := {
+	CharacterStateId.Id.IDLE: "IDLE",
+	CharacterStateId.Id.WALK_FORWARD: "WALK FWD",
+	CharacterStateId.Id.WALK_BACKWARD: "WALK BACK",
+	CharacterStateId.Id.CROUCH: "CROUCH",
+	CharacterStateId.Id.JUMP: "JUMP",
+	CharacterStateId.Id.ATTACK: "ATTACK",
+	CharacterStateId.Id.HITSTUN: "HITSTUN",
+	CharacterStateId.Id.BLOCKSTUN: "BLOCKSTUN",
+	CharacterStateId.Id.BLOCK_STANDING: "STAND GUARD",
+	CharacterStateId.Id.BLOCK_CROUCHING: "LOW GUARD",
+}
+
+var show_training_boxes: bool = true
+
 
 func _process(_delta: float) -> void:
+	if GameState.is_training() \
+			and Input.is_action_pressed("p1_mp") \
+			and Input.is_action_just_pressed("p1_mk"):
+		show_training_boxes = not show_training_boxes
 	queue_redraw()
 
 
@@ -42,6 +61,8 @@ func _draw() -> void:
 		_draw_player(player, i, data)
 		_draw_player_hud(player, i, data)
 	_draw_match_hud()
+	if GameState.is_training():
+		_draw_training_overlay()
 
 
 func _draw_player_hud(player: PlayerState, index: int, data: CharacterData) -> void:
@@ -68,8 +89,8 @@ func _draw_health_bar(player: PlayerState, index: int, data: CharacterData) -> v
 
 func _draw_match_hud() -> void:
 	var font := ThemeDB.fallback_font
-	var seconds := ceili(float(GameState.round_timer) / 60.0)
-	draw_string(font, Vector2(172, 22), "%02d" % seconds, HORIZONTAL_ALIGNMENT_CENTER, 40, 16, Color.WHITE)
+	var timer_text := "--" if GameState.is_training() else "%02d" % ceili(float(GameState.round_timer) / 60.0)
+	draw_string(font, Vector2(172, 22), timer_text, HORIZONTAL_ALIGNMENT_CENTER, 40, 16, Color.WHITE)
 	for player_index in 2:
 		var start_x := 15.0 if player_index == 0 else 354.0
 		var direction := 1.0 if player_index == 0 else -1.0
@@ -127,14 +148,16 @@ func _draw_player(player: PlayerState, index: int, character_data: CharacterData
 
 	_draw_character_sprite(player, character_data, origin, color)
 	_draw_attack_prop(player, character_data, origin)
-	draw_rect(body_rect, HURTBOX_OUTLINE, false, 1.0)
+	if GameState.is_training() and show_training_boxes:
+		draw_rect(body_rect, HURTBOX_OUTLINE, false, 1.0)
 
 	# Facing indicator: a small triangle pointing the way this player faces.
 	var nose_x := body_rect.position.x + (body_rect.size.x + 6.0 if player.facing_right else -6.0)
 	var nose_y := origin.y - (Fx.to_float(-body_local.min_y) * 0.5)
 	draw_circle(Vector2(nose_x, nose_y), 2.0, BODY_COLOR[index])
 
-	if player.state_id == CharacterStateId.Id.ATTACK:
+	if GameState.is_training() and show_training_boxes \
+			and player.state_id == CharacterStateId.Id.ATTACK:
 		var attack := character_data.get_move(player.active_attack_key)
 		if attack != null and attack.is_active_on(player.state_frame):
 			var box := attack.to_hitbox(index).world_box(player.pos_x, player.pos_y, player.facing_right)
@@ -143,6 +166,56 @@ func _draw_player(player: PlayerState, index: int, character_data: CharacterData
 				Vector2(Fx.to_float(box.max_x - box.min_x), Fx.to_float(box.max_y - box.min_y))
 			)
 			draw_rect(rect, HITBOX_COLOR, true)
+
+
+func _draw_training_overlay() -> void:
+	var font := ThemeDB.fallback_font
+	draw_rect(Rect2(4, 105, 376, 42), Color(0.04, 0.05, 0.08, 0.78), true)
+	for player_index in 2:
+		var player: PlayerState = GameState.players[player_index]
+		var data := SimulationStep.character_data(player_index)
+		var input: InputFrame = GameState.input_buffers[player_index].get_frame(GameState.frame)
+		if input == null:
+			input = InputFrame.new()
+		var x := 8.0 if player_index == 0 else 196.0
+		var state_name: String = STATE_NAMES.get(player.state_id, "UNKNOWN")
+		draw_string(font, Vector2(x, 116), "P%d %s F%02d" % [player_index + 1, state_name, player.state_frame], HORIZONTAL_ALIGNMENT_LEFT, 180, 8, Color.WHITE)
+		draw_string(font, Vector2(x, 127), _input_label(input), HORIZONTAL_ALIGNMENT_LEFT, 180, 8, BODY_COLOR[player_index])
+		draw_string(font, Vector2(x, 138), _frame_data_label(player, data), HORIZONTAL_ALIGNMENT_LEFT, 180, 8, Color("f3e6a2"))
+	var boxes := "ON" if show_training_boxes else "OFF"
+	draw_string(font, Vector2(0, 220), "LP+LK RESET   MP+MK BOXES %s   HP+HK EXIT" % boxes, HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
+
+
+func _input_label(input: InputFrame) -> String:
+	var labels: Array[String] = []
+	for entry in [
+		[InputConfig.Btn.LP, "LP"], [InputConfig.Btn.MP, "MP"],
+		[InputConfig.Btn.HP, "HP"], [InputConfig.Btn.LK, "LK"],
+		[InputConfig.Btn.MK, "MK"], [InputConfig.Btn.HK, "HK"],
+	]:
+		if input.has_button(entry[0]):
+			labels.append(entry[1])
+	return "INPUT %d %s" % [input.dir, " ".join(labels)]
+
+
+func _frame_data_label(player: PlayerState, data: CharacterData) -> String:
+	if player.state_id != CharacterStateId.Id.ATTACK:
+		return "POS %d  HP %d" % [Fx.to_int(player.pos_x), player.health]
+	var attack := data.get_move(player.active_attack_key)
+	if attack == null:
+		return "NO MOVE DATA"
+	var phase := "STARTUP"
+	if attack.is_active_on(player.state_frame):
+		phase = "ACTIVE"
+	elif player.state_frame >= attack.startup_frames + attack.active_frames:
+		phase = "RECOVERY"
+	return "%s %s %d/%d/%d" % [
+		phase,
+		attack.move_name,
+		attack.startup_frames,
+		attack.active_frames,
+		attack.recovery_frames,
+	]
 
 
 func _draw_attack_prop(player: PlayerState, character_data: CharacterData, origin: Vector2) -> void:

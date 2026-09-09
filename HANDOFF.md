@@ -1,6 +1,6 @@
 # Indie Fighter — Development Handoff
 
-Last updated: 2026-09-08
+Last updated: 2026-09-09
 
 This file is the durable cross-agent handoff for the project. Read it together
 with `CLAUDE.md`, whose deterministic-simulation constraints remain binding no
@@ -182,15 +182,26 @@ data; no animation callback affects simulation. The other eight fighters retain
 idle-strip fallback behavior. This is presentation-only, leaves
 `STATE_SCHEMA_VERSION` at `4`, and brings the suite to 46 passing assertions.
 
+The training-tools pass adds a Versus/Training toggle to character select and a
+training overlay with input notation, pressed buttons, state/state-frame,
+position, health, move phase, and startup/active/recovery data. Training keeps
+the 99-second clock fixed and clamps damage at one health. LP+LK quick reset is
+detected from recorded `InputFrame` button edges inside `SimulationStep`, so it
+is deterministic rather than a render-frame menu callback. P1 MP+MK toggles
+presentation-only hit/hurtboxes and P1 HP+HK exits. Versus now hides debug boxes.
+Because match mode changes simulation timer and KO behavior, it is included in
+snapshots and hashes: `STATE_SCHEMA_VERSION` is `5`, intentionally invalidating
+schema-4 snapshots. The suite contains 50 passing assertions.
+
 ## Known gaps and next work
 
 The immediate next implementation task is deeper character-specific animation
 and mechanics. Continue with:
 
-1. playtest and tune the Big Monster/Luchador movement and strike matchup;
-2. add training/practice tools for inspecting frame data and inputs;
-3. expand the proven animation pipeline to the other eight fighters;
-4. add archetype mechanics, then return to rollback when priorities permit.
+1. playtest and tune the Big Monster/Luchador movement and strike matchup using training mode;
+2. expand the proven animation pipeline to the other eight fighters;
+3. add archetype mechanics and a polished title/options/pause flow;
+4. return to rollback when local-play priorities permit.
 
 Other known limitations:
 

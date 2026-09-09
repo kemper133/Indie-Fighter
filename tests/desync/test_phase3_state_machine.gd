@@ -27,6 +27,7 @@ func run_all() -> void:
 	test_big_monster_and_luchador_have_distinct_stats()
 	test_start_match_applies_selected_characters()
 	test_character_select_wraps_roster()
+	test_character_select_toggles_training_mode()
 	test_every_archetype_has_unique_signature_move()
 	test_every_archetype_has_two_distinct_specials()
 	test_cowardly_heel_weapon_special_activates()
@@ -37,6 +38,9 @@ func run_all() -> void:
 	test_timeout_compares_health_proportion()
 	test_second_round_win_ends_match()
 	test_round_flow_survives_snapshot_restore()
+	test_training_mode_serializes_and_pauses_clock()
+	test_training_damage_cannot_ko()
+	test_training_reset_combo_is_edge_triggered()
 	test_sprite_library_covers_roster()
 	test_vertical_slice_uses_state_animation_rows()
 	test_stage_layers_match_render_contract()
@@ -281,6 +285,17 @@ func test_character_select_wraps_roster() -> void:
 	print("test_character_select_wraps_roster: PASS")
 
 
+func test_character_select_toggles_training_mode() -> void:
+	var select_view := CharacterSelectView.new()
+	assert(select_view.selected_mode == GameState.MatchMode.VERSUS)
+	select_view._toggle_mode()
+	assert(select_view.selected_mode == GameState.MatchMode.TRAINING)
+	select_view._toggle_mode()
+	assert(select_view.selected_mode == GameState.MatchMode.VERSUS)
+	select_view.free()
+	print("test_character_select_toggles_training_mode: PASS")
+
+
 func test_every_archetype_has_unique_signature_move() -> void:
 	var signature_names: Dictionary = {}
 	for character_id in CharacterRoster.ALL_IDS:
@@ -435,6 +450,60 @@ func test_round_flow_survives_snapshot_restore() -> void:
 	assert(GameState.round_phase == GameState.RoundPhase.ROUND_OVER)
 	assert(GameState.phase_timer == 37 and GameState.round_wins == [1, 0])
 	print("test_round_flow_survives_snapshot_restore: PASS")
+
+
+func test_training_mode_serializes_and_pauses_clock() -> void:
+	GameState.reset(15, CharacterRoster.DEFAULT_MATCHUP, 2, GameState.MatchMode.TRAINING)
+	var timer_before := GameState.round_timer
+	var saved := GameState.snapshot()
+	var expected_hash := GameState.state_hash()
+	var neutral: Array[InputFrame] = [InputFrame.new(), InputFrame.new()]
+	for _frame in 120:
+		SimulationStep.advance(neutral)
+	assert(GameState.round_timer == timer_before)
+	assert(GameState.round_phase == GameState.RoundPhase.FIGHT)
+	GameState.match_mode = GameState.MatchMode.VERSUS
+	assert(GameState.state_hash() != expected_hash)
+	GameState.restore(saved)
+	assert(GameState.is_training() and GameState.state_hash() == expected_hash)
+	print("test_training_mode_serializes_and_pauses_clock: PASS")
+
+
+func test_training_damage_cannot_ko() -> void:
+	GameState.reset(16, CharacterRoster.DEFAULT_MATCHUP, 0, GameState.MatchMode.TRAINING)
+	GameState.players[1].health = 10
+	var event := {
+		"hitbox": AttackData.test_jab().to_hitbox(0),
+		"attacker_index": 0,
+		"defender_index": 1,
+	}
+	SimulationStep._apply_hit(
+		GameState.players,
+		[InputFrame.new(), InputFrame.new()],
+		event
+	)
+	assert(GameState.players[1].health == 1)
+	GameState.evaluate_round_end()
+	assert(GameState.round_phase == GameState.RoundPhase.FIGHT)
+	print("test_training_damage_cannot_ko: PASS")
+
+
+func test_training_reset_combo_is_edge_triggered() -> void:
+	GameState.reset(17, CharacterRoster.DEFAULT_MATCHUP, 0, GameState.MatchMode.TRAINING)
+	GameState.players[0].pos_x = Fx.from_int(40)
+	GameState.players[1].health = 200
+	var combo := InputConfig.Btn.LP | InputConfig.Btn.LK
+	var inputs: Array[InputFrame] = [InputFrame.new(5, combo), InputFrame.new()]
+	SimulationStep.advance(inputs)
+	assert(GameState.players[0].pos_x == Fx.from_int(120))
+	assert(
+		GameState.players[1].health
+		== CharacterRoster.create(GameState.players[1].character_id).max_health
+	)
+	GameState.players[1].health = 200
+	SimulationStep.advance(inputs)
+	assert(GameState.players[1].health == 200)
+	print("test_training_reset_combo_is_edge_triggered: PASS")
 
 
 func test_sprite_library_covers_roster() -> void:

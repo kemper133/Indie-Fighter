@@ -11,6 +11,7 @@ const COMBAT_SCENE := "res://scenes/Main.tscn"
 var selected_ids: Array[int] = []
 var confirmed: Array[bool] = [false, false]
 var starting: bool = false
+var selected_mode: int = GameState.MatchMode.VERSUS
 
 
 func _ready() -> void:
@@ -22,12 +23,19 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if starting:
 		return
+	if not confirmed[0] and Input.is_action_just_pressed("p1_hp"):
+		_toggle_mode()
 	for player_index in 2:
 		_handle_player(player_index)
 	if confirmed[0] and confirmed[1]:
 		starting = true
 		var match_seed := int(Time.get_ticks_usec())
-		GameState.start_match(selected_ids, match_seed, StageLibrary.stage_for_seed(match_seed))
+		GameState.start_match(
+			selected_ids,
+			match_seed,
+			StageLibrary.stage_for_seed(match_seed),
+			selected_mode
+		)
 		get_tree().change_scene_to_file(COMBAT_SCENE)
 	queue_redraw()
 
@@ -52,17 +60,27 @@ func _move_selection(player_index: int, direction: int) -> void:
 	selected_ids[player_index] = CharacterRoster.ALL_IDS[next]
 
 
+func _toggle_mode() -> void:
+	selected_mode = (
+		GameState.MatchMode.TRAINING
+		if selected_mode == GameState.MatchMode.VERSUS
+		else GameState.MatchMode.VERSUS
+	)
+
+
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 384, 224), Color("10131a"), true)
 	var font := ThemeDB.fallback_font
 	draw_string(font, Vector2(0, 22), "SELECT YOUR WRESTLERS", HORIZONTAL_ALIGNMENT_CENTER, 384, 18, Color("f3e6a2"))
+	var mode_name := "TRAINING" if selected_mode == GameState.MatchMode.TRAINING else "VERSUS"
+	draw_string(font, Vector2(0, 35), "MODE: %s   P1 HP TOGGLE" % mode_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("c3cad6"))
 
 	for roster_index in CharacterRoster.ALL_IDS.size():
 		var character_id: int = CharacterRoster.ALL_IDS[roster_index]
 		var data := CharacterRoster.create(character_id)
 		var column := roster_index % 2
 		var row := roster_index / 2
-		var rect := Rect2(14 + column * 190, 42 + row * 27, 166, 21)
+		var rect := Rect2(14 + column * 190, 45 + row * 27, 166, 21)
 		var selected_p1 := selected_ids[0] == character_id
 		var selected_p2 := selected_ids[1] == character_id
 		var fill := Color("242b38")

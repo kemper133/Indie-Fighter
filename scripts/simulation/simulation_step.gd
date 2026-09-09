@@ -15,6 +15,7 @@ class_name SimulationStep
 
 const Pushbox = preload("res://scripts/simulation/collision/pushbox.gd")
 const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
+const TRAINING_RESET_BUTTONS: int = InputConfig.Btn.LP | InputConfig.Btn.LK
 
 static var _character_data_cache: Dictionary = {}
 
@@ -57,6 +58,9 @@ static func run() -> void:
 static func advance(inputs: Array[InputFrame]) -> void:
 	var players := GameState.players
 	assert(inputs.size() == players.size(), "SimulationStep.advance requires one input per player")
+	if _training_reset_requested(players, inputs):
+		GameState.reset_training_fighters(inputs)
+		return
 
 	# Round announcements, between-round resets, and match-over are deterministic
 	# frozen phases. Hitstop also freezes the visible round clock.
@@ -98,6 +102,23 @@ static func _collect_active_hitboxes(players: Array[PlayerState]) -> Array[Hitbo
 		if attack != null and attack.is_active_on(player.state_frame):
 			boxes.append(attack.to_hitbox(i))
 	return boxes
+
+
+static func _training_reset_requested(
+	players: Array[PlayerState], inputs: Array[InputFrame]
+) -> bool:
+	if not GameState.is_training():
+		return false
+	for player_index in players.size():
+		var current_combo := (
+			inputs[player_index].buttons & TRAINING_RESET_BUTTONS
+		) == TRAINING_RESET_BUTTONS
+		var previous_combo := (
+			players[player_index].previous_buttons & TRAINING_RESET_BUTTONS
+		) == TRAINING_RESET_BUTTONS
+		if current_combo and not previous_combo:
+			return true
+	return false
 
 
 static func _collect_hurtboxes(players: Array[PlayerState]) -> Array[Hurtbox]:
@@ -160,7 +181,8 @@ static func _apply_hit(players: Array[PlayerState], inputs: Array[InputFrame], e
 		defender.blockstun = hitbox.blockstun_frames
 		defender.state_id = CharacterStateId.Id.BLOCKSTUN
 	else:
-		defender.health = maxi(0, defender.health - hitbox.damage)
+		var minimum_health := 1 if GameState.is_training() else 0
+		defender.health = maxi(minimum_health, defender.health - hitbox.damage)
 		defender.hitstun = hitbox.hitstun_frames
 		defender.state_id = CharacterStateId.Id.HITSTUN
 

@@ -24,6 +24,11 @@ enum RoundPhase {
 	MATCH_OVER,
 }
 
+enum MatchMode {
+	VERSUS,
+	TRAINING,
+}
+
 const ROUND_TIME_FRAMES: int = 99 * 60
 const INTRO_FRAMES: int = 90
 const ROUND_OVER_FRAMES: int = 120
@@ -39,6 +44,7 @@ var round_wins: Array[int] = [0, 0]
 var round_winner: int = -1
 var match_winner: int = -1
 var stage_id: int = 0
+var match_mode: int = MatchMode.VERSUS
 
 # Added Phase 2. Global (not per-player) hitstop: on a landed hit both
 # players freeze together for this many remaining frames — simplest correct
@@ -54,9 +60,9 @@ var hitstop: int = 0
 # aren't lost when resimulating from an earlier snapshot.
 var input_buffers: Array[InputBuffer] = []
 
-# Schema 4 adds the selected stage ID. Although stages are presentation-only,
-# recording the choice makes replays and rollback peers present the same match.
-const STATE_SCHEMA_VERSION: int = 4
+# Schema 5 adds match mode. Training changes timer and KO behavior, so the mode
+# is simulation state rather than presentation-only session metadata.
+const STATE_SCHEMA_VERSION: int = 5
 
 
 func _ready() -> void:
@@ -68,7 +74,8 @@ func _ready() -> void:
 func reset(
 	seed_value: int,
 	character_ids: Array = CharacterRoster.DEFAULT_MATCHUP,
-	p_stage_id: int = 0
+	p_stage_id: int = 0,
+	p_match_mode: int = MatchMode.VERSUS
 ) -> void:
 	assert(character_ids.size() == 2, "GameState.reset requires two character ids")
 	frame = 0
@@ -81,6 +88,7 @@ func reset(
 	round_winner = -1
 	match_winner = -1
 	stage_id = p_stage_id
+	match_mode = p_match_mode
 	_reset_round_fighters(character_ids)
 	rng = DeterministicRng.new(seed_value)
 
@@ -101,8 +109,13 @@ func _reset_round_fighters(character_ids: Array) -> void:
 	input_buffers = [InputBuffer.new(), InputBuffer.new()]
 
 
-func start_match(character_ids: Array, seed_value: int = 1, p_stage_id: int = 0) -> void:
-	reset(seed_value, character_ids, p_stage_id)
+func start_match(
+	character_ids: Array,
+	seed_value: int = 1,
+	p_stage_id: int = 0,
+	p_match_mode: int = MatchMode.VERSUS
+) -> void:
+	reset(seed_value, character_ids, p_stage_id, p_match_mode)
 	round_phase = RoundPhase.INTRO
 	phase_timer = INTRO_FRAMES
 	simulation_enabled = true
@@ -124,6 +137,8 @@ func tick_round_flow() -> bool:
 			return false
 		RoundPhase.MATCH_OVER:
 			return false
+	if is_training():
+		return true
 
 	round_timer = maxi(0, round_timer - 1)
 	if round_timer == 0:
@@ -135,6 +150,8 @@ func tick_round_flow() -> bool:
 ## Resolves KO or timeout. Timeout compares remaining-health proportions with
 ## integer cross multiplication because roster members have different maxima.
 func evaluate_round_end() -> void:
+	if is_training():
+		return
 	if round_phase != RoundPhase.FIGHT:
 		return
 	if round_timer > 0 and players[0].health > 0 and players[1].health > 0:
@@ -165,6 +182,26 @@ func _begin_next_round() -> void:
 	phase_timer = INTRO_FRAMES
 
 
+func is_training() -> bool:
+	return match_mode == MatchMode.TRAINING
+
+
+func reset_training_fighters(current_inputs: Array[InputFrame]) -> void:
+	assert(is_training(), "Training reset requires a training match")
+	assert(current_inputs.size() == 2, "Training reset requires two inputs")
+	var character_ids := [players[0].character_id, players[1].character_id]
+	_reset_round_fighters(character_ids)
+	for player_index in players.size():
+		players[player_index].previous_buttons = current_inputs[player_index].buttons
+		input_buffers[player_index].set_frame(frame, current_inputs[player_index])
+	hitstop = 0
+	round_phase = RoundPhase.FIGHT
+	phase_timer = 0
+	round_timer = ROUND_TIME_FRAMES
+	round_winner = -1
+	match_winner = -1
+
+
 func snapshot() -> Dictionary:
 	return {
 		"schema_version": STATE_SCHEMA_VERSION,
@@ -178,6 +215,7 @@ func snapshot() -> Dictionary:
 		"round_winner": round_winner,
 		"match_winner": match_winner,
 		"stage_id": stage_id,
+		"match_mode": match_mode,
 		"players": [players[0].to_dict(), players[1].to_dict()],
 		"rng_state": rng.state,
 	}
@@ -198,6 +236,7 @@ func restore(state: Dictionary) -> void:
 	round_winner = state["round_winner"]
 	match_winner = state["match_winner"]
 	stage_id = state["stage_id"]
+	match_mode = state["match_mode"]
 	players[0].from_dict(state["players"][0])
 	players[1].from_dict(state["players"][1])
 	rng.state = state["rng_state"]
@@ -238,6 +277,7 @@ func state_hash() -> int:
 	h = h * 31 + round_winner
 	h = h * 31 + match_winner
 	h = h * 31 + stage_id
+	h = h * 31 + match_mode
 	h = h * 31 + rng.state
 	h = h * 31 + frame
 	return h

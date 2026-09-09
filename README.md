@@ -34,7 +34,7 @@ tests/desync/     Headless tests comparing local/remote state hashes
 
 Keyboard bindings are hardcoded in `scripts/simulation/input/input_config.gd` — no remapping UI yet (that's a later phase). Hold toward the opponent to walk forward, away to walk back or block (standing or crouching depending on whether you're also holding down); hold up to jump.
 
-The game opens on a two-player character-select screen. Each player uses their existing left/right controls to browse, LP to confirm, and LK to cancel. Combat starts once both players confirm.
+The game opens on a two-player character-select screen. Each player uses their existing left/right controls to browse, LP to confirm, and LK to cancel. Before P1 confirms, P1 HP toggles between Versus and Training. Combat starts once both players confirm.
 
 | | Left | Right | Up | Down | LP | MP | HP | LK | MK | HK |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -42,6 +42,12 @@ The game opens on a two-player character-select screen. Each player uses their e
 | P2 | A | D | W | S | U | I | O | J | K | L |
 
 **Gamepads and fightsticks also work**, side by side with the keyboard — no setup needed. `scripts/simulation/input/input_bindings.gd` (an autoload) registers Xbox/XInput-style bindings alongside the keyboard scheme above: D-pad or left stick for movement, and LP=X, MP=Y, HP=RB, LK=A, MK=B, HK=LB for buttons. Joypad device 0 is player 1, device 1 is player 2. Most fightsticks work out of the box because they emulate an XInput controller for exactly this kind of PC compatibility; a stick with a non-standard raw button layout isn't guaranteed until a remapping screen exists (not built yet).
+
+Training mode freezes the round clock, prevents KO, and shows both players'
+current direction/buttons, state frame, position/health, and active move phase
+with startup/active/recovery values. Either player's LP+LK resets positions and
+health through the deterministic input stream. P1 MP+MK toggles hit/hurtboxes;
+P1 HP+HK returns to character select. Debug boxes are hidden in Versus.
 
 All six buttons throw a real attack on a new button press (`CharacterData.placeholder()`) — holding a button no longer repeats the move after recovery. Punches are chest-height and get slower/stronger/longer-reaching from LP to HP, while kicks are lower and follow the same weight curve.
 
@@ -60,6 +66,8 @@ Every placeholder archetype now has two motion-command specials with unique fram
 The placeholder roster now contains ten wrestling archetypes with distinct health, movement, jump, body-size, reach, startup, and damage profiles. Big Monster versus Luchador is the default development matchup. The six normal-button move shapes are still shared and parametrically tuned rather than being finished character-specific kits; see `data/characters/README.md`.
 
 Local matches now run as first-to-two-wins bouts with deterministic 99-second rounds, intro/fight/KO/time-up announcements, health bars, and round-win markers. After a match, either player's LP starts a rematch with the same characters and either player's LK returns to character select.
+
+Training mode is selectable from character select and supplies the basic tools needed to tune the animated matchup: infinite clock, non-lethal health, deterministic quick reset, live inputs and state frames, attack-phase frame data, and toggleable collision boxes.
 
 All ten roster entries have generated, palette-compliant four-frame placeholder idle strips. Big Monster and Luchador now form the first complete visual test matchup, with dedicated walk, jump, crouch, block, hit, normal-attack, and special-attack rows. Their 32-cel atlases use one shared 15-colour palette per fighter. Combat selects animation rows and frames from deterministic character state while the character-select screen uses the idle portrait. These remain replaceable prototype assets rather than final authored animation.
 
