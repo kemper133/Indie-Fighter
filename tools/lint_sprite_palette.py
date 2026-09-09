@@ -22,6 +22,7 @@ which is not a failure — there's no art yet). Exit code 1 = at least one
 sheet exceeds the limit.
 """
 import argparse
+import subprocess
 import sys
 from pathlib import Path
 
@@ -54,6 +55,11 @@ def count_colors(path: Path) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=15, help="max colors per sheet (default 15, per CLAUDE.md)")
+    parser.add_argument(
+        "--tracked-only",
+        action="store_true",
+        help="check only files tracked by Git (useful while unrelated art is being drafted)",
+    )
     parser.add_argument("paths", nargs="*", default=[str(DEFAULT_SCAN_ROOT)], help="files or directories to scan")
     args = parser.parse_args()
 
@@ -64,6 +70,16 @@ def main() -> int:
             pngs.extend(sorted(p.rglob("*.png")))
         elif p.is_file() and p.suffix.lower() == ".png":
             pngs.append(p)
+
+    if args.tracked_only:
+        result = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "ls-files", "--", "*.png"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        tracked = {(REPO_ROOT / line).resolve() for line in result.stdout.splitlines()}
+        pngs = [png for png in pngs if png.resolve() in tracked]
 
     if not pngs:
         print(f"PASS: no .png sprite sheets found under {args.paths} (no art yet).")

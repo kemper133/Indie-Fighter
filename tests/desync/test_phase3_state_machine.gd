@@ -60,6 +60,7 @@ func run_all() -> void:
 	test_sprite_library_covers_roster()
 	test_vertical_slice_uses_state_animation_rows()
 	test_normal_buttons_use_punch_and_kick_rows()
+	test_playtest_attack_cels_have_complete_pose_coverage()
 	test_stage_layers_match_render_contract()
 	test_stage_selection_is_seeded_and_serialized()
 	test_only_one_stage_is_wrestling_themed()
@@ -798,6 +799,29 @@ func test_normal_buttons_use_punch_and_kick_rows() -> void:
 	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_KICK)
 	view.free()
 	print("test_normal_buttons_use_punch_and_kick_rows: PASS")
+
+
+func test_playtest_attack_cels_have_complete_pose_coverage() -> void:
+	for character_id in [CharacterRoster.Id.BIG_MONSTER, CharacterRoster.Id.LUCHADOR]:
+		var image := CharacterSpriteLibrary.texture_for(character_id).get_image()
+		for animation_id in [
+			CharacterSpriteLibrary.ANIM_PUNCH,
+			CharacterSpriteLibrary.ANIM_KICK,
+			CharacterSpriteLibrary.ANIM_SPECIAL,
+		]:
+			for frame_index in CharacterSpriteLibrary.FRAME_COUNT:
+				var region := CharacterSpriteLibrary.animation_region(
+					character_id, animation_id, frame_index
+				)
+				var cel := image.get_region(Rect2i(region))
+				var used := cel.get_used_rect()
+				assert(used.size.x >= 12 and used.size.y >= 18)
+				var opaque_pixels := 0
+				for y in cel.get_height():
+					for x in cel.get_width():
+						opaque_pixels += int(cel.get_pixel(x, y).a >= 0.5)
+				assert(opaque_pixels >= 80)
+	print("test_playtest_attack_cels_have_complete_pose_coverage: PASS")
 
 
 func test_stage_layers_match_render_contract() -> void:

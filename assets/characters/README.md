@@ -46,3 +46,12 @@ cels with complete connected legs and boots, and built new nine-row atlases with
 `tools/expand_attack_animation_atlas.gd`. The runtime now routes punch buttons
 to row 6, kick buttons to row 7, and specials to row 8. The complete atlas is
 again quantized to one 15-colour palette per fighter.
+
+The first import of those sources incorrectly assumed each generated pose sat
+inside an exact quarter of the wide image. The user's visual review correctly
+identified that extended poses crossed those mathematical cuts, leaving limbs
+or torsos outside the runtime cel. The corrected importer finds the widest
+transparent gutter near each boundary, removes isolated generation speckles
+from its crop calculation, and fits the complete pose. The 0.3.2 runtime sheets
+were rebuilt with that corrected extraction; every attack cel now contains a
+whole pose.

@@ -40,7 +40,7 @@ try {
 
     & $PythonExecutable "tools/lint_no_native_physics.py"
     if ($LASTEXITCODE -ne 0) { throw "Native-physics lint failed" }
-    & $PythonExecutable "tools/lint_sprite_palette.py"
+    & $PythonExecutable "tools/lint_sprite_palette.py" --tracked-only
     if ($LASTEXITCODE -ne 0) { throw "Sprite-palette lint failed" }
 
     New-Item -ItemType Directory -Force -Path $buildDirectory | Out-Null
@@ -69,7 +69,7 @@ try {
 
     $buildFile = Get-Item -LiteralPath $buildExecutable
     $checksum = Get-FileHash -Algorithm SHA256 -LiteralPath $buildExecutable
-    Write-Output "PASS: 64 gameplay/session checks, architecture lint, palette lint, export, and launch smoke."
+    Write-Output "PASS: 65 gameplay/session checks, architecture lint, palette lint, export, and launch smoke."
     Write-Output "Build: $($buildFile.FullName)"
     Write-Output "Bytes: $($buildFile.Length)"
     Write-Output "SHA256: $($checksum.Hash)"

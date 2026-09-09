@@ -96,13 +96,14 @@ func _place_row(
 func _prepare_strip(source: Image) -> Image:
 	var strip := Image.create(FRAME_WIDTH * FRAME_COUNT, FRAME_HEIGHT, false, Image.FORMAT_RGBA8)
 	strip.fill(Color(0, 0, 0, 0))
-	var source_frame_width := source.get_width() / FRAME_COUNT
+	var separators := _find_frame_separators(source)
 	for frame_index in FRAME_COUNT:
-		var start_x := frame_index * source_frame_width
-		var width := source_frame_width if frame_index < FRAME_COUNT - 1 else source.get_width() - start_x
+		var start_x: int = 0 if frame_index == 0 else separators[frame_index - 1]
+		var end_x: int = source.get_width() if frame_index == FRAME_COUNT - 1 else separators[frame_index]
+		var width := end_x - start_x
 		var frame := source.get_region(Rect2i(start_x, 0, width, source.get_height()))
 		_threshold_alpha(frame)
-		var used := frame.get_used_rect()
+		var used := _pose_rect(frame)
 		if used.size.x == 0 or used.size.y == 0:
 			continue
 		frame = frame.get_region(used)
@@ -119,6 +120,69 @@ func _prepare_strip(source: Image) -> Image:
 		)
 		strip.blit_rect(frame, Rect2i(Vector2i.ZERO, frame.get_size()), destination)
 	return strip
+
+
+## Image generation spaces poses visually rather than on exact mathematical
+## quarters. Locate the widest truly transparent gutter near each expected
+## boundary so an extended fist, torso, or leg is never sliced between cels.
+func _find_frame_separators(source: Image) -> Array[int]:
+	var separators: Array[int] = []
+	var search_radius := source.get_width() / (FRAME_COUNT * 2)
+	for separator_index in range(1, FRAME_COUNT):
+		var ideal := source.get_width() * separator_index / FRAME_COUNT
+		var search_start := maxi(1, ideal - search_radius)
+		var search_end := mini(source.get_width() - 1, ideal + search_radius)
+		var best_start := ideal
+		var best_length := 0
+		var run_start := -1
+		for x in range(search_start, search_end):
+			if _column_is_transparent(source, x):
+				if run_start < 0:
+					run_start = x
+			elif run_start >= 0:
+				var run_length := x - run_start
+				if run_length > best_length:
+					best_start = run_start
+					best_length = run_length
+				run_start = -1
+		if run_start >= 0 and search_end - run_start > best_length:
+			best_start = run_start
+			best_length = search_end - run_start
+		separators.append(best_start + best_length / 2 if best_length > 0 else ideal)
+	return separators
+
+
+func _column_is_transparent(image: Image, x: int) -> bool:
+	for y in image.get_height():
+		if image.get_pixel(x, y).a >= ALPHA_THRESHOLD:
+			return false
+	return true
+
+
+## Ignore one-pixel generation speckles when determining the pose bounds. The
+## pixels remain transparent padding after the main connected artwork is fit.
+func _pose_rect(image: Image) -> Rect2i:
+	var min_x := image.get_width()
+	var max_x := -1
+	var min_y := image.get_height()
+	var max_y := -1
+	for x in image.get_width():
+		var opaque_count := 0
+		for y in image.get_height():
+			opaque_count += int(image.get_pixel(x, y).a >= ALPHA_THRESHOLD)
+		if opaque_count >= 2:
+			min_x = mini(min_x, x)
+			max_x = maxi(max_x, x)
+	for y in image.get_height():
+		var opaque_count := 0
+		for x in image.get_width():
+			opaque_count += int(image.get_pixel(x, y).a >= ALPHA_THRESHOLD)
+		if opaque_count >= 2:
+			min_y = mini(min_y, y)
+			max_y = maxi(max_y, y)
+	if max_x < min_x or max_y < min_y:
+		return Rect2i()
+	return Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
 
 
 func _threshold_alpha(image: Image) -> void:

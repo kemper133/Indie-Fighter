@@ -1,6 +1,6 @@
 # Indie Fighter — Two-Fighter Offline Playtest
 
-Build version: **0.3.1**
+Build version: **0.3.2**
 
 Playable fighters: **Big Monster and Luchador only**
 
@@ -14,10 +14,10 @@ Run:
 
 Windows may show a SmartScreen warning because this prototype is not code
 signed. Choose **More info → Run anyway** only if this copy came directly from
-the project workspace. The current verified executable is 110,845,800 bytes and
+the project workspace. The current verified executable is 110,887,840 bytes and
 has SHA-256:
 
-`AE3EC84CF690B27AC6E394E922CF8B41715473FD7FD2B695F8FD16DF85983418`
+`3CEAA8F3FA644B1DA6E4277336CBA58A817117BBC097F0ADDC727EABD1D2C258`
 
 The title screen offers Local Versus, Training, Options, and Quit. Start with
 Training to learn each fighter, then play a first-to-two Local Versus match.

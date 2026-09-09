@@ -12,6 +12,8 @@ they can run in CI or a pre-commit hook without installing the engine.
   (`pip install Pillow --break-system-packages`); skips (exit 0) rather than
   failing if Pillow isn't installed, since that's an environment gap, not a
   palette violation. The ten current placeholder strips all pass.
+  Pass `--tracked-only` for release validation so unrelated uncommitted art
+  drafts in the shared workspace cannot alter an otherwise reproducible build.
 - `prepare_sprite_strip.gd` and `prepare_stage_layer.gd` — Godot-based,
   deterministic normalization tools for generated placeholder art. These need
   the Godot executable and are not part of the plain-Python hygiene checks.

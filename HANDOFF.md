@@ -300,6 +300,23 @@ handoff and the associated commit without reconstructing the diagnosis.
 The verified version 0.3.1 artifact is 110,845,800 bytes with SHA-256
 `AE3EC84CF690B27AC6E394E922CF8B41715473FD7FD2B695F8FD16DF85983418`.
 
+Do not distribute that 0.3.1 artifact. The user's immediate visual review caught
+that several newly generated complete poses were nevertheless truncated in the
+runtime sheets. The fault was deterministic atlas preparation, not the source
+art: `expand_attack_animation_atlas.gd` split a wide source into four exact
+quarters even when an extended punch, kick, or dropkick crossed a quarter line.
+Codex corrected the importer to locate transparent gutters between poses and to
+ignore isolated one-pixel generation speckles when calculating pose bounds.
+Both playtest atlases were rebuilt and visually inspected at original resolution;
+the whole torso, arms, legs, and boots are now present in every attack cel. A
+65th headless check rejects attack cels without meaningful complete-pose image
+coverage. Version 0.3.2 supersedes 0.3.1, leaves deterministic schema `6`
+unchanged, and is the only build Claude should continue or distribute.
+The corrected artifact is 110,887,840 bytes with SHA-256
+`3CEAA8F3FA644B1DA6E4277336CBA58A817117BBC097F0ADDC727EABD1D2C258`;
+all 65 checks, tracked-sheet palette lint, architecture lint, export, and launch
+smoke pass.
+
 ## Known gaps and next work
 
 The complete two-fighter offline build defined in `PLAYTEST.md` is ready. The

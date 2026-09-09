@@ -6,7 +6,7 @@ See `CLAUDE.md` for the full architecture rules this project is built against â€
 
 The current Windows two-fighter build and its testing instructions are in
 `OFFLINE_PLAYTEST.md`. Run `build/IndieFighter-Offline-Playtest.exe` from this
-workspace to begin the verified version 0.3.1 playtest.
+workspace to begin the verified version 0.3.2 playtest.
 
 ## Getting set up locally
 

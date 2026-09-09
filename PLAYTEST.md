@@ -31,7 +31,7 @@ below is complete and the user has had an opportunity to play this matchup.
 - [x] Run all tests, scene smokes, architecture lint, palette lint, and build smoke
 - [x] Write tester-facing controls, known limitations, and feedback prompts
 
-**Gate status: COMPLETE.** Version 0.3.1 includes the first controller-playtest
+**Gate status: COMPLETE.** Version 0.3.2 includes the first controller-playtest
 fixes. Do not interpret this as approval to begin another character: continue
 collecting and acting on the user's Monster/Luchador feedback first.
 
