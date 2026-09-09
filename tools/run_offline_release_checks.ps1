@@ -9,6 +9,7 @@ $ErrorActionPreference = "Stop"
 $projectRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
 $buildDirectory = Join-Path $projectRoot "build"
 $buildExecutable = Join-Path $buildDirectory "IndieFighter-Offline-Playtest.exe"
+$importLog = Join-Path $projectRoot ".godot\release-import.log"
 $testLog = Join-Path $projectRoot ".godot\release-test.log"
 $exportLog = Join-Path $projectRoot ".godot\release-export.log"
 $playtestProcess = $null
@@ -22,6 +23,21 @@ if (-not (Test-Path -LiteralPath $PythonExecutable -PathType Leaf)) {
 
 Push-Location $projectRoot
 try {
+    # A clean checkout has no .godot class/import cache. Initialize it before
+    # parsing tests so registered GDScript classes and new textures resolve.
+    $importArguments = @(
+        "--headless",
+        "--editor",
+        "--path", ('"{0}"' -f $projectRoot),
+        "--import",
+        "--quit",
+        "--log-file", ('"{0}"' -f $importLog)
+    )
+    $importProcess = Start-Process -FilePath $GodotExecutable -ArgumentList $importArguments -Wait -PassThru -WindowStyle Hidden
+    if ($importProcess.ExitCode -ne 0) {
+        throw "Godot import initialization exited with code $($importProcess.ExitCode)"
+    }
+
     $testArguments = @(
         "--headless",
         "--path", ('"{0}"' -f $projectRoot),

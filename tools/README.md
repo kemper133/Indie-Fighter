@@ -28,9 +28,10 @@ they can run in CI or a pre-commit hook without installing the engine.
 - `run_offline_release_checks.ps1` — the authoritative Windows release gate.
   Given Godot and Python executable paths, it runs the GDScript suite, both
   repository lints, release export, and a controlled three-second launch smoke,
-  then prints build size and SHA-256. Its `finally` block closes only the exact
-  playtest process it started, preventing an orphan without touching a user's
-  separately launched game.
+  then prints build size and SHA-256. It first initializes Godot's import/class
+  cache so the same command works from a clean checkout. Its `finally` block
+  closes only the exact playtest process it started, preventing an orphan
+  without touching a user's separately launched game.
 
 Headless GDScript tests live under `tests/desync/`. Run the complete suite
 from the repository root with:
