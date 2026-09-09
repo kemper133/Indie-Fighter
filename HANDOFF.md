@@ -262,6 +262,25 @@ artifact is `build/IndieFighter-Offline-Playtest.exe`, 110,685,984 bytes, SHA-25
 feedback questions, and honest prototype limitations. This release pass is
 tooling/documentation only and leaves `STATE_SCHEMA_VERSION` at `6`.
 
+The first user playtest feedback identified menu controls as unclear: ordinary
+screens used fighting-game abbreviations and attack buttons rather than familiar
+UI controls, while character select did not say that both players must confirm.
+The usability correction adds presentation-only `menu_*` actions: arrows or
+WASD navigate, Enter/Space selects, and Escape goes back; gamepad D-pad/A/B are
+also mapped without changing combat capture. Title, options, and pause now use
+those actions. Character select retains per-player controls but names the exact
+P1/P2 keys and READY requirement, and other player-facing prompts spell out
+attack names or show concrete key combinations. This leaves schema `6` and
+brings the suite to 62 checks. Rebuild the ignored executable and update its
+documented checksum after any change to these scripts.
+
+The rebuilt menu-usability artifact is 110,687,424 bytes with SHA-256
+`A9EBB356DD08FE36E0C0163B6577576D4E0AE29B91990050F9D4DAA57FA3CC95`.
+During rebuild verification, Codex also corrected the release checker's Windows
+process cleanup to wait for confirmed termination of only the exact process it
+started; this prevents both executable locks and accidental closure of a user's
+separate game. The full release gate passes after that correction.
+
 ## Known gaps and next work
 
 The complete two-fighter offline build defined in `PLAYTEST.md` is ready. The

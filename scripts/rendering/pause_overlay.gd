@@ -20,16 +20,14 @@ func _process(_delta: float) -> void:
 				and Input.is_action_just_pressed("playtest_pause"):
 			open_pause()
 		return
-	if Input.is_action_just_pressed("playtest_pause") \
-			or Input.is_action_just_pressed("p1_lk") \
-			or Input.is_action_just_pressed("p2_lk"):
+	if Input.is_action_just_pressed("menu_back"):
 		close_pause()
 		return
-	if Input.is_action_just_pressed("p1_up") or Input.is_action_just_pressed("p2_up"):
+	if Input.is_action_just_pressed("menu_up"):
 		selected_index = posmod(selected_index - 1, ITEMS.size())
-	if Input.is_action_just_pressed("p1_down") or Input.is_action_just_pressed("p2_down"):
+	if Input.is_action_just_pressed("menu_down"):
 		selected_index = posmod(selected_index + 1, ITEMS.size())
-	if Input.is_action_just_pressed("p1_lp") or Input.is_action_just_pressed("p2_lp"):
+	if Input.is_action_just_pressed("menu_accept"):
 		activate_selection()
 	queue_redraw()
 
@@ -82,4 +80,4 @@ func _draw() -> void:
 		if selected:
 			draw_rect(Rect2(108, y - 12, 168, 16), Color("713b55"), true)
 		draw_string(font, Vector2(0, y), ("> " if selected else "  ") + ITEMS[item_index], HORIZONTAL_ALIGNMENT_CENTER, 384, 10, Color("fff0b0") if selected else Color.WHITE)
-	draw_string(font, Vector2(0, 171), "LP SELECT   LK/ESC BACK", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("8f99ad"))
+	draw_string(font, Vector2(0, 171), "ENTER SELECT   ESC RESUME", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("8f99ad"))

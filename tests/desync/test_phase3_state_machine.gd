@@ -39,6 +39,7 @@ func run_all() -> void:
 	test_character_select_wraps_roster()
 	test_character_select_toggles_training_mode()
 	test_title_menu_wraps()
+	test_menus_have_conventional_keyboard_bindings()
 	test_pause_overlay_stops_and_resumes_simulation()
 	test_every_archetype_has_unique_signature_move()
 	test_every_archetype_has_two_distinct_specials()
@@ -437,6 +438,24 @@ func test_title_menu_wraps() -> void:
 	assert(title.selected_index == 0)
 	title.free()
 	print("test_title_menu_wraps: PASS")
+
+
+func test_menus_have_conventional_keyboard_bindings() -> void:
+	for action in ["menu_up", "menu_down", "menu_left", "menu_right", "menu_accept", "menu_back"]:
+		assert(InputMap.has_action(action))
+	assert(_action_has_physical_key("menu_up", KEY_UP))
+	assert(_action_has_physical_key("menu_up", KEY_W))
+	assert(_action_has_physical_key("menu_accept", KEY_ENTER))
+	assert(_action_has_physical_key("menu_accept", KEY_SPACE))
+	assert(_action_has_physical_key("menu_back", KEY_ESCAPE))
+	print("test_menus_have_conventional_keyboard_bindings: PASS")
+
+
+func _action_has_physical_key(action: String, key: Key) -> bool:
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey and event.physical_keycode == key:
+			return true
+	return false
 
 
 func test_pause_overlay_stops_and_resumes_simulation() -> void:

@@ -128,7 +128,7 @@ func _draw_match_hud() -> void:
 	if GameState.round_phase == GameState.RoundPhase.INTRO:
 		draw_string(font, Vector2(0, 98), StageLibrary.name_for(GameState.stage_id), HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
 	if GameState.round_phase == GameState.RoundPhase.MATCH_OVER:
-		draw_string(font, Vector2(0, 103), "LP REMATCH   LK SELECT   HP TITLE", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
+		draw_string(font, Vector2(0, 103), "P1: Z REMATCH   V SELECT   C TITLE", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
 
 
 func _draw_impact_feedback() -> void:
@@ -219,7 +219,7 @@ func _draw_training_overlay() -> void:
 		draw_string(font, Vector2(x, 127), _input_label(input), HORIZONTAL_ALIGNMENT_LEFT, 180, 8, BODY_COLOR[player_index])
 		draw_string(font, Vector2(x, 138), _frame_data_label(player, data), HORIZONTAL_ALIGNMENT_LEFT, 180, 8, Color("f3e6a2"))
 	var boxes := "ON" if show_training_boxes else "OFF"
-	draw_string(font, Vector2(0, 220), "LP+LK RESET   MP+MK BOXES %s   HP+HK EXIT" % boxes, HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
+	draw_string(font, Vector2(0, 220), "P1 Z+V RESET   X+B BOXES %s   C+N EXIT" % boxes, HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
 
 
 func _input_label(input: InputFrame) -> String:

@@ -14,25 +14,27 @@ Run:
 
 Windows may show a SmartScreen warning because this prototype is not code
 signed. Choose **More info → Run anyway** only if this copy came directly from
-the project workspace. The current verified executable is 110,685,984 bytes and
+the project workspace. The current verified executable is 110,687,424 bytes and
 has SHA-256:
 
-`ADEC7EC7066CE05CD1ED9AFAE8EF49F7DA3C71693773A5F4A648AF129E29DCF9`
+`A9EBB356DD08FE36E0C0163B6577576D4E0AE29B91990050F9D4DAA57FA3CC95`
 
 The title screen offers Local Versus, Training, Options, and Quit. Start with
 Training to learn each fighter, then play a first-to-two Local Versus match.
 
 ## Controls
 
-| | Movement | LP | MP | HP | LK | MK | HK |
+| | Movement | Light Punch | Medium Punch | Heavy Punch | Light Kick | Medium Kick | Heavy Kick |
 |---|---|---|---|---|---|---|---|
 | P1 keyboard | Arrow keys | Z | X | C | V | B | N |
 | P2 keyboard | W/A/S/D | U | I | O | J | K | L |
 | Gamepad/fightstick | D-pad/left stick | X | Y | RB | A | B | LB |
 
 Controller 1 is P1 and controller 2 is P2. Escape or controller Start pauses.
-In menus, P1 up/down navigates, LP accepts, and LK cancels. Both players use
-left/right and LP on character select.
+In ordinary menus, arrow keys or WASD navigate, Enter/Space accepts, and Escape
+goes back. Character select is intentionally two-player: P1 uses arrows, Z to
+confirm, and V to cancel; P2 uses A/D, U to confirm, and J to cancel. Both
+players must show READY before combat begins.
 
 Hold away from the opponent to block standing. Hold down-away to block low.
 Most kicks hit low; explicit overhead attacks must be blocked standing.
@@ -47,23 +49,23 @@ Commands are facing-relative:
 
 Big Monster:
 
-- Avalanche Lariat: charge back → forward + HP
-- Chain-Line Smash: QCF + MP
-- Colossus Hammer (HP), Earthshaker Kick (HK), and Avalanche Lariat absorb one
+- Avalanche Lariat: charge back → forward + Heavy Punch
+- Chain-Line Smash: QCF + Medium Punch
+- Colossus Hammer (Heavy Punch), Earthshaker Kick (Heavy Kick), and Avalanche Lariat absorb one
   hit during startup. Damage still applies; a second hit interrupts normally.
 
 Luchador:
 
-- Cometa Rana: QCF + HK
-- Sol Dropkick: DP + MK
+- Cometa Rana: QCF + Heavy Kick
+- Sol Dropkick: DP + Medium Kick
 - Every normal and both specials can be started in the air. Jump momentum and
   gravity continue throughout the strike.
 
 ## Training controls
 
-- Either player LP + LK: reset health and positions
-- P1 MP + MK: toggle hitboxes and hurtboxes
-- P1 HP + HK: return to character select
+- Either player Light Punch + Light Kick: reset health and positions
+- P1 X + B (Medium Punch + Medium Kick): toggle hitboxes and hurtboxes
+- P1 C + N (Heavy Punch + Heavy Kick): return to character select
 
 The training panel shows current input, state frame, position, health, attack
 phase, frame data, and remaining Monster armor.

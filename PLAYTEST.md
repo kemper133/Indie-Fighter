@@ -18,6 +18,7 @@ below is complete and the user has had an opportunity to play this matchup.
 - [x] Persistent master-volume/fullscreen options and control reference
 - [x] In-match pause with resume, restart, select, and title navigation
 - [x] Character select limited to Big Monster and Luchador
+- [x] Conventional arrow/WASD, Enter/Space, and Escape menu navigation with real-key prompts
 
 ## Required before handing the build to the user
 

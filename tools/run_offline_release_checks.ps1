@@ -62,10 +62,14 @@ try {
         throw "Exported build exited early with code $($playtestProcess.ExitCode)"
     }
     Stop-Process -Id $playtestProcess.Id -Force
+    if (-not $playtestProcess.WaitForExit(5000)) {
+        throw "Exported build process did not close within five seconds"
+    }
+    $playtestProcess = $null
 
     $buildFile = Get-Item -LiteralPath $buildExecutable
     $checksum = Get-FileHash -Algorithm SHA256 -LiteralPath $buildExecutable
-    Write-Output "PASS: 61 gameplay/session checks, architecture lint, palette lint, export, and launch smoke."
+    Write-Output "PASS: 62 gameplay/session checks, architecture lint, palette lint, export, and launch smoke."
     Write-Output "Build: $($buildFile.FullName)"
     Write-Output "Bytes: $($buildFile.Length)"
     Write-Output "SHA256: $($checksum.Hash)"
@@ -75,6 +79,7 @@ finally {
         $playtestProcess.Refresh()
         if (-not $playtestProcess.HasExited) {
             Stop-Process -Id $playtestProcess.Id -Force
+            $null = $playtestProcess.WaitForExit(5000)
         }
     }
     Pop-Location

@@ -38,9 +38,9 @@ tests/desync/     Headless tests comparing local/remote state hashes
 
 Keyboard bindings are hardcoded in `scripts/simulation/input/input_config.gd` — no remapping UI yet (that's a later phase). Hold toward the opponent to walk forward, away to walk back or block (standing or crouching depending on whether you're also holding down); hold up to jump.
 
-The game opens on an offline playtest title screen. P1 chooses Local Versus, Training, Options, or Quit with up/down and LP. Character select deliberately exposes only Big Monster and Luchador until their vertical slice is fully playtested; each player uses left/right to choose, LP to confirm, and LK to cancel. Before P1 confirms, P1 HP can still toggle between Versus and Training. Combat starts once both players confirm.
+The game opens on an offline playtest title screen. Use the arrow keys or WASD to move through ordinary menus, Enter or Space to select, and Escape to go back. Character select deliberately exposes only Big Monster and Luchador until their vertical slice is fully playtested. P1 uses left/right, Z to confirm, and V to cancel; P2 uses A/D, U to confirm, and J to cancel. Both players must confirm. Before P1 confirms, C toggles between Versus and Training.
 
-| | Left | Right | Up | Down | LP | MP | HP | LK | MK | HK |
+| | Left | Right | Up | Down | Light Punch | Medium Punch | Heavy Punch | Light Kick | Medium Kick | Heavy Kick |
 |---|---|---|---|---|---|---|---|---|---|---|
 | P1 | ← | → | ↑ | ↓ | Z | X | C | V | B | N |
 | P2 | A | D | W | S | U | I | O | J | K | L |
@@ -53,9 +53,9 @@ title screen. Options persist master volume and fullscreen selection locally.
 
 Training mode freezes the round clock, prevents KO, and shows both players'
 current direction/buttons, state frame, position/health, and active move phase
-with startup/active/recovery values. Either player's LP+LK resets positions and
-health through the deterministic input stream. P1 MP+MK toggles hit/hurtboxes;
-P1 HP+HK returns to character select. Debug boxes are hidden in Versus.
+with startup/active/recovery values. Press Light Punch + Light Kick together to
+reset positions and health. For P1, Z+V resets, X+B toggles hit/hurtboxes, and
+C+N returns to character select. Debug boxes are hidden in Versus.
 
 All six buttons throw a real attack on a new button press—holding a button no longer repeats the move after recovery. Big Monster and Luchador now have separate named ground-normal tables rather than percentage-scaled copies: Monster attacks are slower, larger, and heavier, while Luchador attacks are faster and include a separate six-normal air table. Monster HP, HK, and Avalanche Lariat each absorb one hit during startup while still taking damage.
 

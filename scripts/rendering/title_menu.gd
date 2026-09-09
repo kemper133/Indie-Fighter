@@ -19,11 +19,11 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if transitioning:
 		return
-	if Input.is_action_just_pressed("p1_up"):
+	if Input.is_action_just_pressed("menu_up"):
 		move_selection(-1)
-	if Input.is_action_just_pressed("p1_down"):
+	if Input.is_action_just_pressed("menu_down"):
 		move_selection(1)
-	if Input.is_action_just_pressed("p1_lp"):
+	if Input.is_action_just_pressed("menu_accept"):
 		activate_selection()
 	queue_redraw()
 
@@ -66,5 +66,5 @@ func _draw() -> void:
 			draw_rect(Rect2(111, y - 12, 162, 17), Color("713b55"), true)
 		var prefix := "> " if selected else "  "
 		draw_string(font, Vector2(0, y), prefix + ITEMS[item_index], HORIZONTAL_ALIGNMENT_CENTER, 384, 11, Color("fff0b0") if selected else Color("c5cad5"))
-	draw_string(font, Vector2(0, 216), "P1 UP/DOWN   LP SELECT", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("8f99ad"))
+	draw_string(font, Vector2(0, 216), "ARROWS/WASD MOVE   ENTER/SPACE SELECT", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("8f99ad"))
 	draw_string(font, Vector2(338, 216), "v%s" % SessionSettings.PLAYTEST_VERSION, HORIZONTAL_ALIGNMENT_RIGHT, 38, 7, Color("687286"))

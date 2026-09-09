@@ -74,7 +74,7 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_string(font, Vector2(0, 22), "SELECT YOUR WRESTLERS", HORIZONTAL_ALIGNMENT_CENTER, 384, 18, Color("f3e6a2"))
 	var mode_name := "TRAINING" if selected_mode == GameState.MatchMode.TRAINING else "VERSUS"
-	draw_string(font, Vector2(0, 35), "MODE: %s   P1 HP TOGGLE" % mode_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("c3cad6"))
+	draw_string(font, Vector2(0, 35), "MODE: %s   P1 C CHANGES MODE" % mode_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("c3cad6"))
 
 	for roster_index in CharacterRoster.PLAYTEST_IDS.size():
 		var character_id: int = CharacterRoster.PLAYTEST_IDS[roster_index]
@@ -106,4 +106,5 @@ func _draw() -> void:
 	var p2_state := "READY" if confirmed[1] else "CHOOSE"
 	draw_string(font, Vector2(8, 191), "P1 %s: %s" % [p1_state, p1], HORIZONTAL_ALIGNMENT_LEFT, 180, 9, Color("5aaeff"))
 	draw_string(font, Vector2(196, 191), "P2 %s: %s" % [p2_state, p2], HORIZONTAL_ALIGNMENT_RIGHT, 180, 9, Color("ff756c"))
-	draw_string(font, Vector2(0, 211), "LEFT/RIGHT SELECT   LP CONFIRM   LK CANCEL", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("c3cad6"))
+	draw_string(font, Vector2(0, 207), "P1: ARROWS + Z READY    P2: A/D + U READY", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("c3cad6"))
+	draw_string(font, Vector2(0, 217), "CANCEL: P1 V / P2 J   BOTH PLAYERS MUST BE READY", HORIZONTAL_ALIGNMENT_CENTER, 384, 7, Color("8993a5"))

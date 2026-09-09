@@ -18,17 +18,17 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if transitioning:
 		return
-	if Input.is_action_just_pressed("p1_up"):
+	if Input.is_action_just_pressed("menu_up"):
 		selected_index = posmod(selected_index - 1, ITEMS.size())
-	if Input.is_action_just_pressed("p1_down"):
+	if Input.is_action_just_pressed("menu_down"):
 		selected_index = posmod(selected_index + 1, ITEMS.size())
-	if Input.is_action_just_pressed("p1_left"):
+	if Input.is_action_just_pressed("menu_left"):
 		adjust_selected(-1)
-	if Input.is_action_just_pressed("p1_right"):
+	if Input.is_action_just_pressed("menu_right"):
 		adjust_selected(1)
-	if Input.is_action_just_pressed("p1_lp"):
+	if Input.is_action_just_pressed("menu_accept"):
 		activate_selected()
-	if Input.is_action_just_pressed("p1_lk") or Input.is_action_just_pressed("playtest_pause"):
+	if Input.is_action_just_pressed("menu_back"):
 		return_to_title()
 	queue_redraw()
 
@@ -76,4 +76,4 @@ func _draw() -> void:
 	draw_string(font, Vector2(18, 163), "GAMEPAD / FIGHTSTICK", HORIZONTAL_ALIGNMENT_LEFT, 348, 10, Color("f2b84b"))
 	draw_string(font, Vector2(18, 177), "D-PAD/STICK  X/Y/RB punches  A/B/LB kicks", HORIZONTAL_ALIGNMENT_LEFT, 348, 8, Color.WHITE)
 	draw_string(font, Vector2(18, 191), "ESC or START pauses during a fight", HORIZONTAL_ALIGNMENT_LEFT, 348, 8, Color("c5cad5"))
-	draw_string(font, Vector2(0, 215), "LEFT/RIGHT CHANGE   LP SELECT   LK BACK", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("8f99ad"))
+	draw_string(font, Vector2(0, 215), "LEFT/RIGHT CHANGE   ENTER SELECT   ESC BACK", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("8f99ad"))

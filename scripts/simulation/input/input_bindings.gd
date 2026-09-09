@@ -59,6 +59,29 @@ func _build_session_actions() -> void:
 	start_event.button_index = JOY_BUTTON_START
 	InputMap.action_add_event("playtest_pause", start_event)
 
+	_bind_menu_direction("menu_up", [KEY_UP, KEY_W], JOY_BUTTON_DPAD_UP)
+	_bind_menu_direction("menu_down", [KEY_DOWN, KEY_S], JOY_BUTTON_DPAD_DOWN)
+	_bind_menu_direction("menu_left", [KEY_LEFT, KEY_A], JOY_BUTTON_DPAD_LEFT)
+	_bind_menu_direction("menu_right", [KEY_RIGHT, KEY_D], JOY_BUTTON_DPAD_RIGHT)
+	_bind_menu_action("menu_accept", [KEY_ENTER, KEY_SPACE, KEY_Z], JOY_BUTTON_A)
+	_bind_menu_action("menu_back", [KEY_ESCAPE, KEY_BACKSPACE, KEY_V], JOY_BUTTON_B)
+
+
+func _bind_menu_direction(action: String, keys: Array, joy_button: JoyButton) -> void:
+	_bind_menu_action(action, keys, joy_button)
+
+
+func _bind_menu_action(action: String, keys: Array, joy_button: JoyButton) -> void:
+	_ensure_action(action)
+	for key: Key in keys:
+		var key_event := InputEventKey.new()
+		key_event.physical_keycode = key
+		InputMap.action_add_event(action, key_event)
+	var joy_event := InputEventJoypadButton.new()
+	joy_event.device = -1
+	joy_event.button_index = joy_button
+	InputMap.action_add_event(action, joy_event)
+
 
 func _build_player_actions(player_index: int) -> void:
 	var prefix: String = "p%d_" % (player_index + 1)
