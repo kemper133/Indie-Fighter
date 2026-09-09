@@ -29,11 +29,12 @@ static func create(character_id: int) -> CharacterData:
 	var data := CharacterData.placeholder()
 	match character_id:
 		Id.BIG_MONSTER:
-			data = data.configure_profile(character_id, "Big Monster", "Armored-feeling powerhouse; manager-driven personality later.", 1400, Fx.from_int(2), -327680, 16384, 135, 2, Fx.from_int(3), 20, 82)
+			data = data.configure_profile(character_id, "Big Monster", "Armored-feeling powerhouse; manager-driven personality later.", 1250, Fx.from_int(2), -327680, 16384, 120, 2, Fx.from_int(3), 20, 82)
 		Id.COWARDLY_HEEL:
 			data = data.configure_profile(character_id, "Cowardly Heel", "Evasive rule-breaker; cheating systems belong to later match logic.", 900, Fx.from_int(4), -393216, 13107, 85, -1, 0, 13, 67)
 		Id.LUCHADOR:
-			data = data.configure_profile(character_id, "Luchador", "Fast masked aerial specialist; cultural details require deliberate art design.", 950, Fx.from_int(4), -524288, 13107, 90, -1, Fx.from_int(2), 12, 64)
+			data = data.configure_profile(character_id, "Luchador", "Fast masked aerial specialist; cultural details require deliberate art design.", 1000, Fx.from_int(4), -524288, 13107, 95, -1, Fx.from_int(2), 12, 64)
+			data.enable_air_attacks()
 		Id.PURE_BABYFACE:
 			data = data.configure_profile(character_id, "Pure Babyface", "Reliable heroic all-rounder with comeback-oriented identity later.", 1100, Fx.from_int(3), -393216, 13107, 100, 0, 0)
 		Id.FOREIGN_MENACE:
@@ -57,11 +58,11 @@ static func create(character_id: int) -> CharacterData:
 static func _add_character_specials(data: CharacterData) -> CharacterData:
 	match data.character_id:
 		Id.BIG_MONSTER:
-			data.add_signature_move("Avalanche Lariat", MotionInput.Special.CHARGE_BACK_FORWARD, InputConfig.Btn.HP, AttackData.new(12, 6, 22, FxAABB.new(Fx.from_int(12), Fx.from_int(-66), Fx.from_int(72), Fx.from_int(-12)), 240, 28, 15, 12, Fx.from_int(16)))
+			data.add_signature_move("Avalanche Lariat", MotionInput.Special.CHARGE_BACK_FORWARD, InputConfig.Btn.HP, AttackData.new(12, 6, 22, FxAABB.new(Fx.from_int(12), Fx.from_int(-66), Fx.from_int(72), Fx.from_int(-12)), 210, 28, 15, 12, Fx.from_int(16)))
 		Id.COWARDLY_HEEL:
 			data.add_signature_move("Getaway Cheap Shot", MotionInput.Special.QCB, InputConfig.Btn.LK, AttackData.new(3, 2, 7, FxAABB.new(Fx.from_int(8), Fx.from_int(-22), Fx.from_int(38), Fx.from_int(-2)), 65, 9, 5, 2, Fx.from_int(12), AttackData.GuardType.LOW))
 		Id.LUCHADOR:
-			data.add_signature_move("Cometa Rana", MotionInput.Special.QCF, InputConfig.Btn.HK, AttackData.new(5, 7, 12, FxAABB.new(Fx.from_int(8), Fx.from_int(-62), Fx.from_int(62), Fx.from_int(-12)), 125, 18, 10, 6, Fx.from_int(10), AttackData.GuardType.OVERHEAD))
+			data.add_signature_move("Cometa Rana", MotionInput.Special.QCF, InputConfig.Btn.HK, AttackData.new(5, 7, 12, FxAABB.new(Fx.from_int(8), Fx.from_int(-62), Fx.from_int(62), Fx.from_int(-12)), 140, 18, 10, 6, Fx.from_int(10), AttackData.GuardType.OVERHEAD))
 		Id.PURE_BABYFACE:
 			data.add_signature_move("Crowd-Riser Uppercut", MotionInput.Special.DP, InputConfig.Btn.HP, AttackData.new(5, 5, 17, FxAABB.new(Fx.from_int(6), Fx.from_int(-78), Fx.from_int(38), Fx.from_int(-20)), 155, 22, 11, 8, Fx.from_int(11), AttackData.GuardType.OVERHEAD))
 		Id.FOREIGN_MENACE:
@@ -79,11 +80,11 @@ static func _add_character_specials(data: CharacterData) -> CharacterData:
 
 	match data.character_id:
 		Id.BIG_MONSTER:
-			return data.add_secondary_move("Chain-Line Smash", MotionInput.Special.QCF, InputConfig.Btn.MP, AttackData.new(9, 5, 18, FxAABB.new(Fx.from_int(12), Fx.from_int(-58), Fx.from_int(86), Fx.from_int(-12)), 175, 23, 12, 9, Fx.from_int(13)), AttackData.PropType.CHAIN)
+			return data.add_secondary_move("Chain-Line Smash", MotionInput.Special.QCF, InputConfig.Btn.MP, AttackData.new(9, 5, 18, FxAABB.new(Fx.from_int(12), Fx.from_int(-58), Fx.from_int(86), Fx.from_int(-12)), 160, 23, 12, 9, Fx.from_int(13)), AttackData.PropType.CHAIN)
 		Id.COWARDLY_HEEL:
 			return data.add_secondary_move("Loaded Glove", MotionInput.Special.QCF, InputConfig.Btn.MP, AttackData.new(4, 3, 11, FxAABB.new(Fx.from_int(10), Fx.from_int(-48), Fx.from_int(48), Fx.from_int(-18)), 115, 18, 9, 6, Fx.from_int(11)), AttackData.PropType.LOADED_GLOVE)
 		Id.LUCHADOR:
-			return data.add_secondary_move("Sol Dropkick", MotionInput.Special.DP, InputConfig.Btn.MK, AttackData.new(6, 6, 13, FxAABB.new(Fx.from_int(10), Fx.from_int(-54), Fx.from_int(68), Fx.from_int(-8)), 120, 19, 9, 6, Fx.from_int(12), AttackData.GuardType.OVERHEAD))
+			return data.add_secondary_move("Sol Dropkick", MotionInput.Special.DP, InputConfig.Btn.MK, AttackData.new(6, 6, 13, FxAABB.new(Fx.from_int(10), Fx.from_int(-54), Fx.from_int(68), Fx.from_int(-8)), 130, 19, 9, 6, Fx.from_int(12), AttackData.GuardType.OVERHEAD))
 		Id.PURE_BABYFACE:
 			return data.add_secondary_move("Justice Rush", MotionInput.Special.QCF, InputConfig.Btn.MP, AttackData.new(5, 5, 13, FxAABB.new(Fx.from_int(8), Fx.from_int(-52), Fx.from_int(58), Fx.from_int(-14)), 125, 20, 10, 7, Fx.from_int(10)))
 		Id.FOREIGN_MENACE:

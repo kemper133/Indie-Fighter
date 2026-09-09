@@ -11,9 +11,9 @@ into game assets or treated as compliant with the 15-color-per-character rule.
 
 | Archetype | Intended identity | Current placeholder emphasis | Deferred mechanics |
 |---|---|---|---|
-| Big Monster | Enormous wrestler with overwhelming strength and a manager who often speaks for them | Highest health, damage, and body size; slow walk and jump | Armor/poise and manager presentation |
+| Big Monster | Enormous wrestler with overwhelming strength and a manager who often speaks for them | Highest health and body size; slow walk/jump and deliberately heavier attacks | Armor/poise and manager presentation |
 | Cowardly Heel | Boastful villain who avoids fair confrontation | Fast, fragile, quick-starting attacks | Cheating, interference, and intentional disqualification |
-| Luchador | Masked Mexican-tradition aerial and rapid-movement specialist | Fastest/highest jump, small body, quick attacks | Bespoke aerial maneuvers and culturally informed mask/art design |
+| Luchador | Masked Mexican-tradition aerial and rapid-movement specialist | Fastest/highest jump, small body, quick attacks, and access to normals/specials while airborne | Further bespoke aerial maneuvers and culturally informed mask/art design |
 | Pure Babyface | Rule-following traditional hero powered by perseverance and audience support | Durable all-rounder | Comeback and crowd-support systems |
 | Foreign Menace | Antagonistic outsider claiming superiority over the host country | Tough, strong generalist | Must remain fictional and avoid attaching hostility to a real ethnicity or nationality |
 | Wealthy Aristocrat | Upper-class villain who uses wealth to demean and insulate themselves | Lower health with moderate reach | Bodyguards and bribery systems |
@@ -63,6 +63,16 @@ the actual roster identities.
 All ten profiles are available from the local character-select screen. Big
 Monster and Luchador are the initial P1/P2 cursor positions, not forced match
 choices.
+
+The first training-mode balance pass reduced the original stacked raw-stat gap:
+Big Monster now has 1250 health and 120%-scaled normals versus Luchador's 1000
+health and 95%-scaled normals. Monster still has a clear durability, damage,
+reach, and body-size advantage, but Luchador walks twice as fast, starts normals
+three frames sooner, jumps higher, and may initiate any normal or either special
+while airborne. Air attacks retain fixed-point jump momentum and gravity and use
+the standard attack/hitbox pipeline; they are not a separate physics or grapple
+system. The current values are a reproducible prototype baseline, not a claim
+of final competitive balance.
 
 These specials are expressed through the current hitbox/state system. Seven of
 the twenty specials have visible placeholder weapon/prop tells in combat. The

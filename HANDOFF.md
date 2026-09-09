@@ -193,14 +193,30 @@ Because match mode changes simulation timer and KO behavior, it is included in
 snapshots and hashes: `STATE_SCHEMA_VERSION` is `5`, intentionally invalidating
 schema-4 snapshots. The suite contains 50 passing assertions.
 
+The first Big Monster/Luchador tuning pass uses those tools to correct the
+default matchup's largest paper imbalance. Big Monster moves from 1400 health
+and 135%-scaled normals to 1250 and 120%; Luchador moves from 950 and 90% to
+1000 and 95%. Monster retains the larger body, 25% health lead, added reach,
+slower startup, and stronger normals/specials. Luchador now turns the intended
+aerial profile into an actual mechanic: only this prototype fighter may start
+normals or either motion special during a jump, and ATTACK continues the
+existing fixed-point momentum and gravity until landing or recovery. This is
+still the ordinary strike hitbox pipeline and introduces no grapple or native
+physics system. Three matchup-contract tests cover the tuned ratios, exclusive
+air access, and non-suspending air attack lifecycle. No serialized field was
+added, so `STATE_SCHEMA_VERSION` remains `5`; identical inputs may naturally
+produce different combat results than the pre-tuning build. The suite contains
+53 passing assertions. This work was completed by Codex and is ready for Claude
+to continue from this commit and handoff rather than its expired chat context.
+
 ## Known gaps and next work
 
 The immediate next implementation task is deeper character-specific animation
 and mechanics. Continue with:
 
-1. playtest and tune the Big Monster/Luchador movement and strike matchup using training mode;
-2. expand the proven animation pipeline to the other eight fighters;
-3. add archetype mechanics and a polished title/options/pause flow;
+1. expand the proven animation pipeline to the other eight fighters, beginning with a visually contrasting pair;
+2. add the next archetype-specific strike mechanic, using the Monster/Luchador matchup and tests as the pattern;
+3. add a polished title/options/pause flow, including input remapping;
 4. return to rollback when local-play priorities permit.
 
 Other known limitations:

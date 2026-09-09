@@ -63,7 +63,7 @@ Input primitives now include deterministic button press-edge tracking plus backâ
 
 Every placeholder archetype now has two motion-command specials with unique frame data, range, damage, guard height, and pushback. Seven specials use character-associated weapons or props with simple placeholder combat visuals. The active move name appears in the combat HUD; commands are listed in `data/characters/README.md`.
 
-The placeholder roster now contains ten wrestling archetypes with distinct health, movement, jump, body-size, reach, startup, and damage profiles. Big Monster versus Luchador is the default development matchup. The six normal-button move shapes are still shared and parametrically tuned rather than being finished character-specific kits; see `data/characters/README.md`.
+The placeholder roster now contains ten wrestling archetypes with distinct health, movement, jump, body-size, reach, startup, and damage profiles. Big Monster versus Luchador is the default development matchup. Their first training-mode balance pass narrows the Monster's stacked health/damage advantage while preserving the heavyweight identity, and makes the Luchador's agility tangible by allowing normals and specials during fixed-point jump movement. The six normal-button move shapes are still shared and parametrically tuned rather than being finished character-specific kits; see `data/characters/README.md`.
 
 Local matches now run as first-to-two-wins bouts with deterministic 99-second rounds, intro/fight/KO/time-up announcements, health bars, and round-win markers. After a match, either player's LP starts a rematch with the same characters and either player's LK returns to character select.
 

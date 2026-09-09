@@ -24,6 +24,7 @@ var signature_motion: int = MotionInput.Special.NONE
 var signature_button: int = 0
 var secondary_move_key: int = -1
 var special_bindings: Array[Dictionary] = []
+var air_attacks_enabled: bool = false
 
 const SIGNATURE_KEY_BASE: int = 100
 const SECONDARY_KEY_BASE: int = 200
@@ -77,6 +78,27 @@ func select_move_key(
 			if (pressed_buttons & binding["button"]) != 0 and motion == binding["motion"]:
 				return binding["move_key"]
 	return pressed_move_button(input, previous_buttons)
+
+
+## Air attacks deliberately reuse the ordinary deterministic attack pipeline:
+## no aerial physics body, grab state, or animation callback is involved. The
+## roster flag keeps this first mobility advantage specific to Luchador while
+## the remaining character kits are still placeholders.
+func select_air_move_key(
+	input: InputFrame,
+	previous_buttons: int,
+	input_buffer: InputBuffer = null,
+	current_frame: int = -1,
+	facing_right: bool = true
+) -> int:
+	if not air_attacks_enabled:
+		return -1
+	return select_move_key(input, previous_buttons, input_buffer, current_frame, facing_right)
+
+
+func enable_air_attacks() -> CharacterData:
+	air_attacks_enabled = true
+	return self
 
 
 func add_signature_move(

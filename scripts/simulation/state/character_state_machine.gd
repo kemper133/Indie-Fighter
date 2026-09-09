@@ -44,7 +44,9 @@ static func step(
 		CharacterStateId.Id.ATTACK:
 			_step_attack(player, character_data)
 		CharacterStateId.Id.JUMP:
-			_step_airborne(player, input, character_data)
+			_step_airborne(
+				player, input, character_data, previous_buttons, input_buffer, current_frame
+			)
 		_:
 			_step_grounded_free(
 				player, input, character_data, previous_buttons, input_buffer, current_frame
@@ -81,13 +83,24 @@ static func _step_blockstun(player: PlayerState) -> void:
 
 static func _step_attack(player: PlayerState, character_data: CharacterData) -> void:
 	var attack := character_data.get_move(player.active_attack_key)
-	player.vel_x = 0
+	var airborne := player.pos_y < 0
+	if airborne:
+		_advance_vertical(player, character_data)
+		player.pos_x = Fx.clamp_fx(
+			player.pos_x + player.vel_x, STAGE_MIN_X_FX, STAGE_MAX_X_FX
+		)
+	else:
+		player.vel_x = 0
 	player.state_frame += 1
 	if attack == null or player.state_frame >= attack.total_frames():
-		_enter(player, CharacterStateId.Id.IDLE)
+		_enter(
+			player,
+			CharacterStateId.Id.JUMP if player.pos_y < 0 else CharacterStateId.Id.IDLE
+		)
 		player.active_attack_key = -1
 		player.attack_active_hit_landed = false
-	_apply_position(player)
+	if not airborne:
+		_apply_position(player)
 
 
 ## Airborne movement: horizontal input still steers vel_x (simplified air
@@ -96,8 +109,28 @@ static func _step_attack(player: PlayerState, character_data: CharacterData) -> 
 ## Landing snaps pos_y to exactly 0 the frame gravity would carry it past
 ## ground level, so the character never rests at a nonzero height.
 static func _step_airborne(
-	player: PlayerState, input: InputFrame, character_data: CharacterData
+	player: PlayerState,
+	input: InputFrame,
+	character_data: CharacterData,
+	previous_buttons: int = 0,
+	input_buffer: InputBuffer = null,
+	current_frame: int = -1
 ) -> void:
+	var move_key := character_data.select_air_move_key(
+		input, previous_buttons, input_buffer, current_frame, player.facing_right
+	)
+	if move_key != -1:
+		player.active_attack_key = move_key
+		player.attack_active_hit_landed = false
+		_enter(player, CharacterStateId.Id.ATTACK)
+		# Preserve the existing jump's horizontal momentum and advance gravity on
+		# the input frame so an air strike never suspends the fighter in place.
+		_advance_vertical(player, character_data)
+		player.pos_x = Fx.clamp_fx(
+			player.pos_x + player.vel_x, STAGE_MIN_X_FX, STAGE_MAX_X_FX
+		)
+		return
+
 	var dx := input.dx()
 	player.vel_x = Fx.mul(Fx.from_int(dx), character_data.walk_speed_fx)
 	if _advance_vertical(player, character_data):

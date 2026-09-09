@@ -25,6 +25,9 @@ func run_all() -> void:
 	test_roster_contains_ten_valid_profiles()
 	test_default_matchup_uses_distinct_archetypes()
 	test_big_monster_and_luchador_have_distinct_stats()
+	test_default_matchup_balance_contract()
+	test_luchador_can_strike_without_suspending_jump()
+	test_big_monster_cannot_use_luchador_air_offense()
 	test_start_match_applies_selected_characters()
 	test_character_select_wraps_roster()
 	test_character_select_toggles_training_mode()
@@ -254,6 +257,62 @@ func test_big_monster_and_luchador_have_distinct_stats() -> void:
 		> luchador.get_move(InputConfig.Btn.HP).damage
 	)
 	print("test_big_monster_and_luchador_have_distinct_stats: PASS")
+
+
+func test_default_matchup_balance_contract() -> void:
+	var monster := CharacterRoster.create(CharacterRoster.Id.BIG_MONSTER)
+	var luchador := CharacterRoster.create(CharacterRoster.Id.LUCHADOR)
+	# Monster keeps a meaningful durability/power edge without the old stacked
+	# 1400-vs-950 health and 135%-vs-90% damage disparity.
+	assert(monster.max_health * 100 / luchador.max_health == 125)
+	assert(
+		monster.get_move(InputConfig.Btn.MP).damage * 100
+		/ luchador.get_move(InputConfig.Btn.MP).damage <= 130
+	)
+	assert(monster.walk_speed_fx * 2 == luchador.walk_speed_fx)
+	assert(
+		monster.get_move(InputConfig.Btn.LP).startup_frames
+		> luchador.get_move(InputConfig.Btn.LP).startup_frames
+	)
+	assert(not monster.air_attacks_enabled and luchador.air_attacks_enabled)
+	print("test_default_matchup_balance_contract: PASS")
+
+
+func test_luchador_can_strike_without_suspending_jump() -> void:
+	var data := CharacterRoster.create(CharacterRoster.Id.LUCHADOR)
+	var player := PlayerState.new()
+	player.character_id = CharacterRoster.Id.LUCHADOR
+	player.pos_x = Fx.from_int(120)
+	player.pos_y = Fx.from_int(-40)
+	player.vel_x = data.walk_speed_fx
+	player.vel_y = Fx.from_int(-2)
+	player.state_id = CharacterStateId.Id.JUMP
+	var before_x := player.pos_x
+	var before_y := player.pos_y
+	CharacterStateMachine.step(player, InputFrame.new(6, InputConfig.Btn.LP), data)
+	assert(player.state_id == CharacterStateId.Id.ATTACK)
+	assert(player.active_attack_key == InputConfig.Btn.LP)
+	assert(player.pos_x > before_x and player.pos_y != before_y)
+	var safety := 0
+	while player.state_id == CharacterStateId.Id.ATTACK and safety < 120:
+		CharacterStateMachine.step(player, InputFrame.new(), data)
+		safety += 1
+	assert(safety < 120)
+	assert(player.state_id in [CharacterStateId.Id.JUMP, CharacterStateId.Id.IDLE])
+	print("test_luchador_can_strike_without_suspending_jump: PASS")
+
+
+func test_big_monster_cannot_use_luchador_air_offense() -> void:
+	var data := CharacterRoster.create(CharacterRoster.Id.BIG_MONSTER)
+	var player := PlayerState.new()
+	player.character_id = CharacterRoster.Id.BIG_MONSTER
+	player.pos_y = Fx.from_int(-30)
+	player.vel_y = Fx.from_int(-1)
+	player.state_id = CharacterStateId.Id.JUMP
+	CharacterStateMachine.step(player, InputFrame.new(6, InputConfig.Btn.HP), data)
+	assert(player.state_id == CharacterStateId.Id.JUMP)
+	assert(player.active_attack_key == -1)
+	print("test_big_monster_cannot_use_luchador_air_offense: PASS")
 
 
 func test_start_match_applies_selected_characters() -> void:
