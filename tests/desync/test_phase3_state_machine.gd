@@ -59,7 +59,7 @@ func run_all() -> void:
 	test_low_health_feedback_threshold()
 	test_sprite_library_covers_roster()
 	test_vertical_slice_uses_state_animation_rows()
-	test_normal_buttons_use_punch_and_kick_rows()
+	test_normal_buttons_use_six_distinct_rows()
 	test_playtest_attack_cels_have_complete_pose_coverage()
 	test_stage_layers_match_render_contract()
 	test_stage_selection_is_seeded_and_serialized()
@@ -778,35 +778,47 @@ func test_vertical_slice_uses_state_animation_rows() -> void:
 	var special_region := CharacterSpriteLibrary.animation_region(
 		CharacterRoster.Id.LUCHADOR, CharacterSpriteLibrary.ANIM_SPECIAL, 2
 	)
-	assert(special_region.position == Vector2(128, 8 * CharacterSpriteLibrary.FRAME_HEIGHT))
+	assert(special_region.position == Vector2(128, 12 * CharacterSpriteLibrary.FRAME_HEIGHT))
 	view.free()
 	print("test_vertical_slice_uses_state_animation_rows: PASS")
 
 
-func test_normal_buttons_use_punch_and_kick_rows() -> void:
+func test_normal_buttons_use_six_distinct_rows() -> void:
 	var view := CombatView.new()
 	var player := PlayerState.new()
 	player.state_id = CharacterStateId.Id.ATTACK
-	for button in [InputConfig.Btn.LP, InputConfig.Btn.MP, InputConfig.Btn.HP]:
+	var expected := {
+		InputConfig.Btn.LP: CharacterSpriteLibrary.ANIM_LP,
+		InputConfig.Btn.MP: CharacterSpriteLibrary.ANIM_MP,
+		InputConfig.Btn.HP: CharacterSpriteLibrary.ANIM_HP,
+		InputConfig.Btn.LK: CharacterSpriteLibrary.ANIM_LK,
+		InputConfig.Btn.MK: CharacterSpriteLibrary.ANIM_MK,
+		InputConfig.Btn.HK: CharacterSpriteLibrary.ANIM_HK,
+	}
+	var distinct_rows: Dictionary = {}
+	for button in expected:
 		player.active_attack_key = button
-		assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_PUNCH)
-	for button in [InputConfig.Btn.LK, InputConfig.Btn.MK, InputConfig.Btn.HK]:
-		player.active_attack_key = button
-		assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_KICK)
+		assert(view._animation_id(player) == expected[button])
+		distinct_rows[expected[button]] = true
 	player.active_attack_key = CharacterData.AIR_NORMAL_KEY_BASE + InputConfig.Btn.LP
-	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_PUNCH)
+	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_LP)
 	player.active_attack_key = CharacterData.AIR_NORMAL_KEY_BASE + InputConfig.Btn.MK
-	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_KICK)
+	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_MK)
 	view.free()
-	print("test_normal_buttons_use_punch_and_kick_rows: PASS")
+	assert(distinct_rows.size() == 6)
+	print("test_normal_buttons_use_six_distinct_rows: PASS")
 
 
 func test_playtest_attack_cels_have_complete_pose_coverage() -> void:
 	for character_id in [CharacterRoster.Id.BIG_MONSTER, CharacterRoster.Id.LUCHADOR]:
 		var image := CharacterSpriteLibrary.texture_for(character_id).get_image()
 		for animation_id in [
-			CharacterSpriteLibrary.ANIM_PUNCH,
-			CharacterSpriteLibrary.ANIM_KICK,
+			CharacterSpriteLibrary.ANIM_LP,
+			CharacterSpriteLibrary.ANIM_MP,
+			CharacterSpriteLibrary.ANIM_HP,
+			CharacterSpriteLibrary.ANIM_LK,
+			CharacterSpriteLibrary.ANIM_MK,
+			CharacterSpriteLibrary.ANIM_HK,
 			CharacterSpriteLibrary.ANIM_SPECIAL,
 		]:
 			for frame_index in CharacterSpriteLibrary.FRAME_COUNT:

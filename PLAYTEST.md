@@ -8,7 +8,7 @@ below is complete and the user has had an opportunity to play this matchup.
 ## Complete
 
 - [x] Deterministic 60 Hz fixed-point combat foundation and replay tests
-- [x] Big Monster and Luchador full nine-row playtest animation atlases
+- [x] Big Monster and Luchador full 13-row playtest animation atlases
 - [x] Four seeded arcade stages, with only one wrestling venue
 - [x] Two-player keyboard, XInput controller, and common fightstick controls
 - [x] First-to-two round flow, timer, health bars, win markers, and rematch
@@ -31,7 +31,7 @@ below is complete and the user has had an opportunity to play this matchup.
 - [x] Run all tests, scene smokes, architecture lint, palette lint, and build smoke
 - [x] Write tester-facing controls, known limitations, and feedback prompts
 
-**Gate status: COMPLETE.** Version 0.3.2 includes the first controller-playtest
+**Gate status: COMPLETE.** Version 0.4.0 includes the first controller-playtest
 fixes. Do not interpret this as approval to begin another character: continue
 collecting and acting on the user's Monster/Luchador feedback first.
 

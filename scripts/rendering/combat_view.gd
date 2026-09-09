@@ -342,9 +342,18 @@ func _animation_id(player: PlayerState) -> int:
 			var normal_button := player.active_attack_key
 			if normal_button >= CharacterData.AIR_NORMAL_KEY_BASE:
 				normal_button -= CharacterData.AIR_NORMAL_KEY_BASE
-			if normal_button in [InputConfig.Btn.LK, InputConfig.Btn.MK, InputConfig.Btn.HK]:
-				return CharacterSpriteLibrary.ANIM_KICK
-			return CharacterSpriteLibrary.ANIM_PUNCH
+			match normal_button:
+				InputConfig.Btn.MP:
+					return CharacterSpriteLibrary.ANIM_MP
+				InputConfig.Btn.HP:
+					return CharacterSpriteLibrary.ANIM_HP
+				InputConfig.Btn.LK:
+					return CharacterSpriteLibrary.ANIM_LK
+				InputConfig.Btn.MK:
+					return CharacterSpriteLibrary.ANIM_MK
+				InputConfig.Btn.HK:
+					return CharacterSpriteLibrary.ANIM_HK
+			return CharacterSpriteLibrary.ANIM_LP
 	return CharacterSpriteLibrary.ANIM_IDLE
 
 

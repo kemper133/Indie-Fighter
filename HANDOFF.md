@@ -317,6 +317,21 @@ The corrected artifact is 110,887,840 bytes with SHA-256
 all 65 checks, tracked-sheet palette lint, architecture lint, export, and launch
 smoke pass.
 
+While the user deferred another late-night controller test, Codex advanced move
+readability instead of expanding the roster. Version 0.4.0 replaces the shared
+punch/kick presentation families with six dedicated normal rows per fighter:
+LP, MP, HP, LK, MK, and HK. The Luchador gains distinct Flash Palm, Masked
+Elbow, Skyward Chop, Toe Tap, Spinning Kick, and Enzuigiri silhouettes; Big
+Monster gains Hammer Jab, Boulder Hook, Colossus Hammer, Ankle Crusher, Iron
+Boot, and Earthshaker Kick silhouettes. Air normals choose the matching button
+row while retaining their separately authored frame data. The atlases are now
+256×1248, 13 rows, and 52 cels, still using one 15-colour palette per fighter.
+The gutter-aware importer and complete-pose coverage test remain in force.
+This is presentation-only: `STATE_SCHEMA_VERSION` remains `6`, no hitbox or
+balance values changed, and no grapple system was introduced. Codex used the
+built-in image workflow with each current atlas as the identity/style reference;
+generation constraints and move list are recorded in `assets/characters/README.md`.
+
 ## Known gaps and next work
 
 The complete two-fighter offline build defined in `PLAYTEST.md` is ready. The

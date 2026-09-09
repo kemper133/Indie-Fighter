@@ -1,10 +1,11 @@
 # Placeholder character sprite strips
 
 The original roster PNGs are four-frame, 256×96 idle strips laid out as four
-64×96 cells. Big Monster and Luchador additionally have 256×864 playtest
-atlases with nine rows in this order: idle, walk, jump, crouch, block, hit,
-punch, kick, and special attack. Their earlier 256×768 prototype atlases remain
-as non-runtime source history.
+64×96 cells. Big Monster and Luchador additionally have 256×1248 playtest
+atlases with 13 rows in this order: idle, walk, jump, crouch, block, hit,
+Light Punch, Medium Punch, Heavy Punch, Light Kick, Medium Kick, Heavy Kick,
+and special attack. Their earlier 256×768 and 256×864 atlases remain as
+non-runtime source history.
 Source concepts were created with Codex's built-in image generation on
 2026-09-08, then processed by `tools/prepare_sprite_strip.gd` to:
 
@@ -55,3 +56,14 @@ transparent gutter near each boundary, removes isolated generation speckles
 from its crop calculation, and fits the complete pose. The 0.3.2 runtime sheets
 were rebuilt with that corrected extraction; every attack cel now contains a
 whole pose.
+
+The 2026-09-09 version 0.4.0 animation-identity pass used the corrected importer
+to expand each runtime sheet to six distinct normal rows. The existing clean
+light-punch and light-kick strips remain; Codex's built-in image generation made
+four additional profile-specific sources per fighter: Masked Elbow, Skyward
+Chop, Spinning Kick, and Enzuigiri for Luchador; Boulder Hook, Colossus Hammer,
+Iron Boot, and Earthshaker Kick for Big Monster. Prompts used the current atlas
+as an identity/style reference and required four separated, complete full-body
+poses, transparent gutters, connected anatomy, no opponent, and no grapple.
+The resulting 52 cels are quantized together to one 15-colour palette per
+fighter. Runtime row choice is presentation-only and does not affect combat.

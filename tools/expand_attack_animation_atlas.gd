@@ -8,18 +8,27 @@ const FRAME_COUNT: int = 4
 const FRAME_WIDTH: int = 64
 const FRAME_HEIGHT: int = 96
 const OLD_ANIMATION_COUNT: int = 8
-const NEW_ANIMATION_COUNT: int = 9
+const FAMILY_ANIMATION_COUNT: int = 9
+const SIX_NORMAL_ANIMATION_COUNT: int = 13
 const PALETTE_LIMIT: int = 15
 const ALPHA_THRESHOLD: float = 0.5
 
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 5:
+	if args.size() == 5:
+		_build_family_atlas(args)
+	elif args.size() == 8:
+		_build_six_normal_atlas(args)
+	else:
 		printerr("Usage: godot --headless --script res://tools/expand_attack_animation_atlas.gd -- EXISTING DEST PUNCH KICK SPECIAL")
+		printerr("   or: godot --headless --script res://tools/expand_attack_animation_atlas.gd -- EXISTING DEST LP MP HP LK MK HK")
 		printerr("Use KEEP_ATTACK or KEEP_SPECIAL to retain the matching row from EXISTING.")
+		printerr("Use KEEP_PUNCH or KEEP_KICK when expanding a nine-row atlas to six normal rows.")
 		quit(2)
-		return
+
+
+func _build_family_atlas(args: PackedStringArray) -> void:
 
 	var existing := Image.load_from_file(args[0])
 	if existing.is_empty() or existing.get_size() != Vector2i(
@@ -32,7 +41,7 @@ func _init() -> void:
 
 	var atlas := Image.create(
 		FRAME_WIDTH * FRAME_COUNT,
-		FRAME_HEIGHT * NEW_ANIMATION_COUNT,
+		FRAME_HEIGHT * FAMILY_ANIMATION_COUNT,
 		false,
 		Image.FORMAT_RGBA8
 	)
@@ -62,6 +71,72 @@ func _init() -> void:
 		quit(1)
 		return
 	print("Prepared %s (%dx%d, shared <=%d-color palette)" % [
+		args[1], atlas.get_width(), atlas.get_height(), PALETTE_LIMIT,
+	])
+	quit(0)
+
+
+func _build_six_normal_atlas(args: PackedStringArray) -> void:
+	var existing := Image.load_from_file(args[0])
+	if existing.is_empty() or existing.get_size() != Vector2i(
+		FRAME_WIDTH * FRAME_COUNT, FRAME_HEIGHT * FAMILY_ANIMATION_COUNT
+	):
+		printerr("Existing family atlas must be exactly 256x864: %s" % args[0])
+		quit(1)
+		return
+	existing.convert(Image.FORMAT_RGBA8)
+	var atlas := Image.create(
+		FRAME_WIDTH * FRAME_COUNT,
+		FRAME_HEIGHT * SIX_NORMAL_ANIMATION_COUNT,
+		false,
+		Image.FORMAT_RGBA8
+	)
+	atlas.fill(Color(0, 0, 0, 0))
+	atlas.blit_rect(
+		existing,
+		Rect2i(0, 0, existing.get_width(), FRAME_HEIGHT * 6),
+		Vector2i.ZERO
+	)
+	for normal_index in 6:
+		var source_path := args[normal_index + 2]
+		var keep_row := -1
+		if source_path == "KEEP_PUNCH":
+			keep_row = 6
+		elif source_path == "KEEP_KICK":
+			keep_row = 7
+		if keep_row >= 0:
+			atlas.blit_rect(
+				existing,
+				Rect2i(0, keep_row * FRAME_HEIGHT, existing.get_width(), FRAME_HEIGHT),
+				Vector2i(0, (normal_index + 6) * FRAME_HEIGHT)
+			)
+		else:
+			var source := Image.load_from_file(source_path)
+			if source.is_empty():
+				printerr("Could not load normal source: %s" % source_path)
+				quit(1)
+				return
+			source.convert(Image.FORMAT_RGBA8)
+			var strip := _prepare_strip(source)
+			atlas.blit_rect(
+				strip,
+				Rect2i(Vector2i.ZERO, strip.get_size()),
+				Vector2i(0, (normal_index + 6) * FRAME_HEIGHT)
+			)
+	# The family atlas's special row becomes the last row in the expanded sheet.
+	atlas.blit_rect(
+		existing,
+		Rect2i(0, 8 * FRAME_HEIGHT, existing.get_width(), FRAME_HEIGHT),
+		Vector2i(0, 12 * FRAME_HEIGHT)
+	)
+	_quantize(atlas)
+	DirAccess.make_dir_recursive_absolute(args[1].get_base_dir())
+	var error := atlas.save_png(args[1])
+	if error != OK:
+		printerr("Could not save six-normal atlas: %s" % args[1])
+		quit(1)
+		return
+	print("Prepared %s (%dx%d, six distinct normals, shared <=%d-color palette)" % [
 		args[1], atlas.get_width(), atlas.get_height(), PALETTE_LIMIT,
 	])
 	quit(0)

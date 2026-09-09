@@ -17,10 +17,11 @@ they can run in CI or a pre-commit hook without installing the engine.
 - `prepare_sprite_strip.gd` and `prepare_stage_layer.gd` — Godot-based,
   deterministic normalization tools for generated placeholder art. These need
   the Godot executable and are not part of the plain-Python hygiene checks.
-- `expand_attack_animation_atlas.gd` — expands an existing eight-row fighter
-  atlas to the nine-row playtest contract, preserving non-attack rows while
-  importing separate punch, kick, and special strips and reapplying the shared
-  15-colour palette budget.
+- `expand_attack_animation_atlas.gd` — expands an eight-row fighter atlas to
+  separate punch/kick families, or expands that nine-row result to six distinct
+  normal-attack rows. It detects transparent pose gutters, preserves complete
+  anatomy, retains non-attack/special rows, and reapplies the shared 15-colour
+  palette budget.
 - `install_windows_export_template.py` — installs only the official Godot 4.7.2
   Windows x86-64 release template using ZIP index and HTTP range requests. This
   avoids downloading the full 1.28 GB all-platform template archive.

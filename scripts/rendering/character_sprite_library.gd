@@ -15,10 +15,14 @@ const ANIM_JUMP: int = 2
 const ANIM_CROUCH: int = 3
 const ANIM_BLOCK: int = 4
 const ANIM_HIT: int = 5
-const ANIM_PUNCH: int = 6
-const ANIM_KICK: int = 7
-const ANIM_SPECIAL: int = 8
-const ANIMATION_COUNT: int = 9
+const ANIM_LP: int = 6
+const ANIM_MP: int = 7
+const ANIM_HP: int = 8
+const ANIM_LK: int = 9
+const ANIM_MK: int = 10
+const ANIM_HK: int = 11
+const ANIM_SPECIAL: int = 12
+const ANIMATION_COUNT: int = 13
 
 const IDLE_STRIPS := {
 	CharacterRoster.Id.BIG_MONSTER: preload("res://assets/characters/big_monster_idle.png"),
@@ -34,8 +38,8 @@ const IDLE_STRIPS := {
 }
 
 const PROTOTYPE_ATLASES := {
-	CharacterRoster.Id.BIG_MONSTER: preload("res://assets/characters/big_monster_playtest_atlas.png"),
-	CharacterRoster.Id.LUCHADOR: preload("res://assets/characters/luchador_playtest_atlas.png"),
+	CharacterRoster.Id.BIG_MONSTER: preload("res://assets/characters/big_monster_six_normal_atlas.png"),
+	CharacterRoster.Id.LUCHADOR: preload("res://assets/characters/luchador_six_normal_atlas.png"),
 }
 
 
