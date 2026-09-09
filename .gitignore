@@ -3,7 +3,6 @@
 .godot/
 .import/
 export.cfg
-export_presets.cfg
 
 # Godot editor / OS cruft
 *.translation
@@ -20,3 +19,5 @@ Thumbs.db
 
 # Editor swap files
 *.tmp
+__pycache__/
+*.pyc

@@ -15,6 +15,15 @@ they can run in CI or a pre-commit hook without installing the engine.
 - `prepare_sprite_strip.gd` and `prepare_stage_layer.gd` — Godot-based,
   deterministic normalization tools for generated placeholder art. These need
   the Godot executable and are not part of the plain-Python hygiene checks.
+- `install_windows_export_template.py` — installs only the official Godot 4.7.2
+  Windows x86-64 release template using ZIP index and HTTP range requests. This
+  avoids downloading the full 1.28 GB all-platform template archive.
+- `run_offline_release_checks.ps1` — the authoritative Windows release gate.
+  Given Godot and Python executable paths, it runs the GDScript suite, both
+  repository lints, release export, and a controlled three-second launch smoke,
+  then prints build size and SHA-256. Its `finally` block closes only the exact
+  playtest process it started, preventing an orphan without touching a user's
+  separately launched game.
 
 Headless GDScript tests live under `tests/desync/`. Run the complete suite
 from the repository root with:

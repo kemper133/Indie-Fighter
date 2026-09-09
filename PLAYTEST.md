@@ -25,9 +25,13 @@ below is complete and the user has had an opportunity to play this matchup.
 - [x] Add Big Monster's deterministic one-hit startup armor/poise identity
 - [x] Add hit sparks, camera impact feedback, and readable low-health feedback
 - [x] Verify a scripted complete match from intro through match-over/rematch
-- [ ] Add Windows export settings and produce a launchable offline build
-- [ ] Run all tests, scene smokes, architecture lint, palette lint, and build smoke
-- [ ] Write tester-facing controls, known limitations, and feedback prompts
+- [x] Add Windows export settings and produce a launchable offline build
+- [x] Run all tests, scene smokes, architecture lint, palette lint, and build smoke
+- [x] Write tester-facing controls, known limitations, and feedback prompts
+
+**Gate status: COMPLETE.** Version 0.3.0 is ready for the user's first offline
+playtest. Do not interpret this as approval to begin another character: collect
+and act on the user's Monster/Luchador feedback first.
 
 ## Explicitly out of scope for this gate
 

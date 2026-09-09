@@ -4,6 +4,10 @@ A 2D competitive fighting game for PC with deterministic GGPO-style rollback net
 
 See `CLAUDE.md` for the full architecture rules this project is built against — read it before touching any simulation code. See `HANDOFF.md` for the current implementation status, verification commands, known gaps, and the Claude Cowork → Codex development handoff.
 
+The current Windows two-fighter build and its testing instructions are in
+`OFFLINE_PLAYTEST.md`. Run `build/IndieFighter-Offline-Playtest.exe` from this
+workspace to begin the verified version 0.3.0 playtest.
+
 ## Getting set up locally
 
 1. Install **Godot 4.3+** (standard build — GL Compatibility renderer is used, so no GPU requirements beyond what Godot 4 needs generally). Download from [godotengine.org](https://godotengine.org/download).

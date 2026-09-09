@@ -247,13 +247,29 @@ intro/fight/KO, round-two reset/intro/fight/KO, match victory, and a clean
 rematch. `STATE_SCHEMA_VERSION` remains `6`; no serialized fields changed. The
 suite contains 61 passing checks.
 
+The Windows-offline-release pass completes every gate in `PLAYTEST.md`.
+`export_presets.cfg` is now intentionally tracked and defines the 64-bit
+embedded-PCK version 0.3.0 executable. Because the official all-platform Godot
+4.7.2 TPZ is 1.28 GB, `tools/install_windows_export_template.py` reads its ZIP
+directory with HTTPS range requests and installs only the 109,268,480-byte
+Windows release template. `tools/run_offline_release_checks.ps1` is the single
+release command: it validates the 61 checks via the real autoload test scene,
+architecture lint, all 12 character sheets' palette budgets, Windows export,
+and a controlled three-second exported-binary launch. The verified ignored
+artifact is `build/IndieFighter-Offline-Playtest.exe`, 110,685,984 bytes, SHA-256
+`ADEC7EC7066CE05CD1ED9AFAE8EF49F7DA3C71693773A5F4A648AF129E29DCF9`.
+`OFFLINE_PLAYTEST.md` gives the user controls, moves, test route, focused
+feedback questions, and honest prototype limitations. This release pass is
+tooling/documentation only and leaves `STATE_SCHEMA_VERSION` at `6`.
+
 ## Known gaps and next work
 
-The immediate objective is the complete two-fighter offline build defined in
-`PLAYTEST.md`. Continue with:
+The complete two-fighter offline build defined in `PLAYTEST.md` is ready. The
+next action is user playtesting, not speculative character expansion:
 
-1. export and smoke-test a Windows offline build with tester-facing instructions;
-2. only after user playtesting, decide whether to expand the roster or return to rollback.
+1. have the user run the build and collect Monster/Luchador feel, readability, collision, control, and stage feedback using `OFFLINE_PLAYTEST.md`;
+2. fix and retest issues from that session while keeping selection limited to these two fighters;
+3. only after explicit user direction, decide whether to expand the roster or return to rollback.
 
 Other known limitations:
 
