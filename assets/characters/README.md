@@ -73,6 +73,9 @@ user after the two-fighter milestone. Their approved 384×224 pose sheets are
 preserved as source art. `tools/build_reference_character_runtime_atlas.py`
 fits those poses into the same 256×1248 runtime contract and quantizes each
 fighter to one 15-colour palette. Nathan Black uses the magenta-gear sheet and
-microphone special; Kemper uses the tattooed red-gear sheet and chain special.
+microphone pose sheet; Kemper uses the tattooed red-gear and chain pose sheets.
+Those special rows are temporary visual placeholders: Nathan's final signature
+is the Flatliner and Kemper's is the Chokeslam, both requiring new paired
+attacker/victim sequences.
 The limited reference poses are deliberately reused across some normal rows,
 so these are functional playtest atlases rather than final bespoke animation.

@@ -44,8 +44,8 @@ down-back, back; DP is forward, down, down-forward. Charge commands require a
 | Anti-Hero | DP + HK | Rebel Driver | Aggressive high-damage overhead reversal |
 | Technical Purist | QCF + LP | Shoot Sweep | Fast low strike with unusually long hitstun |
 | Cult Leader | QCB + MP | Mesmerizing Reach | Slow, lingering attack with the roster's longest reach |
-| Nathan Black | QCF + MP | Mic Drop | Mobile overhead microphone strike |
-| Kemper | QCF + HP | Chain Reaction | Slow, high-damage long-range chain strike |
+| Nathan Black | QCF + MP | Flatliner | Blockable single-command finishing move; full impact sequence plays automatically on hit |
+| Kemper | QCF + HP | Chokeslam | Blockable single-command power finish; full lift-and-slam sequence plays automatically on hit |
 
 ## Secondary special commands
 
@@ -109,3 +109,11 @@ Steel Chair, and Ceremonial Staff now establish that vocabulary.
 Weapons must remain deterministic attacks, not inventory or physics systems.
 Armor, attacker movement, projectiles, followers, managers, interference,
 bribery, crowd reactions, and disqualification remain deferred.
+
+Flatliner and Chokeslam use one initiating command. During startup they can be
+interrupted, and their active contact can be blocked under the same rules as an
+ordinary attack. On a successful unblocked hit, the attacker and victim play the
+authored move sequence automatically; the defender is never asked for a second
+input exchange. The current frame data already provides the blockable contact,
+damage, and recovery behavior. Paired attacker/victim animation playback remains
+to be authored.

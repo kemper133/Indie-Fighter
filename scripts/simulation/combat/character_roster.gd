@@ -55,9 +55,9 @@ static func create(character_id: int) -> CharacterData:
 		Id.CULT_LEADER:
 			data = data.configure_profile(character_id, "Cult Leader", "Long-reach manipulator; follower mechanics belong to later match systems.", 1000, Fx.from_int(3), -360448, 13107, 95, 1, Fx.from_int(4))
 		Id.NATHAN_BLACK:
-			data = data.configure_profile(character_id, "Nathan Black", "Charismatic main-event striker who turns a microphone into an atomic weapon attack.", 1050, Fx.from_int(4), -393216, 13107, 105, 0, Fx.from_int(1), 14, 72)
+			data = data.configure_profile(character_id, "Nathan Black", "Charismatic main-event striker whose signature finish is the Flatliner.", 1050, Fx.from_int(4), -393216, 13107, 105, 0, Fx.from_int(1), 14, 72)
 		Id.KEMPER:
-			data = data.configure_profile(character_id, "Kemper", "Hard-hitting pressure brawler whose chain attacks resolve as ordinary strikes.", 1150, Fx.from_int(3), -393216, 13107, 112, 1, Fx.from_int(2), 15, 75)
+			data = data.configure_profile(character_id, "Kemper", "Hard-hitting pressure brawler whose signature finish is the Chokeslam.", 1150, Fx.from_int(3), -393216, 13107, 112, 1, Fx.from_int(2), 15, 75)
 		_:
 			assert(false, "Unknown character roster id: %d" % character_id)
 			return data
@@ -197,9 +197,9 @@ static func _add_character_specials(data: CharacterData) -> CharacterData:
 		Id.CULT_LEADER:
 			data.add_signature_move("Mesmerizing Reach", MotionInput.Special.QCB, InputConfig.Btn.MP, AttackData.new(10, 8, 20, FxAABB.new(Fx.from_int(14), Fx.from_int(-64), Fx.from_int(104), Fx.from_int(-10)), 145, 24, 15, 9, Fx.from_int(7)))
 		Id.NATHAN_BLACK:
-			data.add_signature_move("Mic Drop", MotionInput.Special.QCF, InputConfig.Btn.MP, AttackData.new(6, 5, 14, FxAABB.new(Fx.from_int(12), Fx.from_int(-60), Fx.from_int(68), Fx.from_int(-14)), 150, 21, 11, 8, Fx.from_int(11), AttackData.GuardType.OVERHEAD))
+			data.add_signature_move("Flatliner", MotionInput.Special.QCF, InputConfig.Btn.MP, AttackData.new(6, 5, 14, FxAABB.new(Fx.from_int(12), Fx.from_int(-60), Fx.from_int(68), Fx.from_int(-14)), 150, 21, 11, 8, Fx.from_int(11), AttackData.GuardType.OVERHEAD))
 		Id.KEMPER:
-			data.add_signature_move("Chain Reaction", MotionInput.Special.QCF, InputConfig.Btn.HP, AttackData.new(11, 7, 21, FxAABB.new(Fx.from_int(14), Fx.from_int(-64), Fx.from_int(104), Fx.from_int(-10)), 195, 27, 14, 10, Fx.from_int(13), AttackData.GuardType.MID))
+			data.add_signature_move("Chokeslam", MotionInput.Special.QCF, InputConfig.Btn.HP, AttackData.new(11, 7, 21, FxAABB.new(Fx.from_int(14), Fx.from_int(-64), Fx.from_int(104), Fx.from_int(-10)), 195, 27, 14, 10, Fx.from_int(13), AttackData.GuardType.MID))
 
 	match data.character_id:
 		Id.BIG_MONSTER:

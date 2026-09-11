@@ -64,12 +64,12 @@ Luchador:
 
 Nathan Black:
 
-- Mic Drop: QCF + Medium Punch
+- Flatliner: QCF + Medium Punch
 - Encore Uppercut: DP + Heavy Punch
 
 Kemper:
 
-- Chain Reaction: QCF + Heavy Punch
+- Chokeslam: QCF + Heavy Punch
 - Redline Rising Kick: DP + Heavy Kick
 
 ## Training controls
@@ -96,7 +96,7 @@ matches with players swapping characters. Focus feedback on:
    visibly implausible distance?
 6. Are the keyboard and controller layouts comfortable enough for a full set?
 7. Which stage is clearest for reading the fighters, and which is least clear?
-8. Do Nathan's microphone and Kemper's chain moves have believable visible range?
+8. Do Nathan's Flatliner and Kemper's Chokeslam have believable startup and range?
 
 When reporting a problem, include the fighters' sides (P1/P2), stage, move or
 button, whether either fighter was jumping/crouching/blocking, and what you

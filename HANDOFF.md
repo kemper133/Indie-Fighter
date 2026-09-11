@@ -20,11 +20,12 @@ their detail; Git history remains the authoritative change record.
   resolved by the normal deterministic hitbox pipeline.
 - Deterministic snapshot schema: `GameState.STATE_SCHEMA_VERSION == 6`.
 
-Nathan Black uses the approved magenta-gear and microphone artwork. His
-signature special is Mic Drop. Kemper uses the approved tattooed red-gear and
-chain artwork. His signature special is Chain Reaction. Their first runtime
-atlases are complete and palette compliant, but reuse a limited set of source
-poses and still need an in-motion controller review.
+Nathan Black's signature special is the Flatliner. Kemper's signature special is
+the Chokeslam. Each uses one command, can be interrupted during startup or
+blocked on contact, and automatically plays its complete attacker/victim sequence
+after an unblocked hit. Their current runtime atlases are palette compliant but
+still use the earlier microphone and chain poses as temporary special-row art;
+the paired Flatliner and Chokeslam animation sequences remain to be authored.
 
 ## Binding technical decisions
 
@@ -49,16 +50,16 @@ Run the complete Windows release gate from the repository root:
 
 The underlying gameplay suite currently contains 66 checks. Version 0.5.0 also
 passed architecture lint, all 22 tracked character-sheet palette checks, Windows
-export, and a controlled launch smoke test. Its executable is 111,455,000 bytes
-with SHA-256 `DE0CFFC53B6CF683E7BC0AC458F1D94F431885E219F801BA0D7872EB3D5EF718`.
+export, and a controlled launch smoke test. Its executable is 111,454,968 bytes
+with SHA-256 `5BC0C223D9ED2A1D1EF96565A414D627CB3E950458DE765987B67E5E2BAECA40`.
 Update the test count here and in the release script whenever it changes.
 
 ## Next work
 
 1. Play-test Nathan Black and Kemper with a controller and confirm that all six
    normal attacks and both specials read distinctly in motion.
-2. Tune their frame data, hitboxes, and prop reach from that feedback, with
-   particular attention to Mic Drop and Chain Reaction.
+2. Author paired attacker/victim animation playback and complete pose sequences
+   for Nathan's Flatliner and Kemper's Chokeslam.
 3. Check fighter/background contrast for every pairing on PPW.
 4. Add further characters only after explicit user direction, or return to
    rollback work when the local-play slice is approved.
