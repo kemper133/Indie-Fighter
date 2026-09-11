@@ -35,7 +35,7 @@ strip as an identity reference and requested separate four-cel walk, jump,
 crouch, block, hit-reaction, normal-strike, and signature-strike sequences.
 Every prompt required the same costume, colours, proportions, facing direction,
 transparent background, complete anatomy, consistent baseline, and no text,
-scenery, opponent, or grapple pose. The Luchador signature source received one
+scenery, opponent, or paired-character pose. The Luchador signature source received one
 targeted regeneration to remove detached-limb artifacts before atlas import.
 
 The 2026-09-09 controller-playtest repair was completed by Codex after the user
@@ -64,7 +64,7 @@ four additional profile-specific sources per fighter: Masked Elbow, Skyward
 Chop, Spinning Kick, and Enzuigiri for Luchador; Boulder Hook, Colossus Hammer,
 Iron Boot, and Earthshaker Kick for Big Monster. Prompts used the current atlas
 as an identity/style reference and required four separated, complete full-body
-poses, transparent gutters, connected anatomy, no opponent, and no grapple.
+poses, transparent gutters, connected anatomy, and no opponent.
 The resulting 52 cels are quantized together to one 15-colour palette per
 fighter. Runtime row choice is presentation-only and does not affect combat.
 

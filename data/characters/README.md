@@ -19,7 +19,7 @@ into game assets or treated as compliant with the 15-color-per-character rule.
 | Wealthy Aristocrat | Upper-class villain who uses wealth to demean and insulate themselves | Lower health with moderate reach | Bodyguards and bribery systems |
 | Supernatural Entity | Mystical/horror presence using intimidation and apparent unnatural powers | High health, slow movement, low gravity | Psychological and supernatural presentation mechanics |
 | Anti-Hero | Authority-rejecting rule-breaker fighting for personal interests | Fast, damaging pressure profile | Crowd-reaction and narrative alignment systems |
-| Technical Purist | Precision combat specialist with realistic footwork and single-action takedowns | Precise, quick-starting strike baseline | Counter-strikes and atomic takedown animations using normal attack resolution |
+| Technical Purist | Precision combat specialist with realistic footwork and disciplined striking | Precise, quick-starting strike baseline | Counter-strikes and advanced footwork |
 | Cult Leader | Manipulator backed by devoted followers and cryptic psychological tactics | Longest reach with measured speed | Followers, interference, and pre-match psychological systems |
 
 Nathan Black and Kemper were added by direct user request on 2026-09-09. Nathan
@@ -42,7 +42,7 @@ down-back, back; DP is forward, down, down-forward. Charge commands require a
 | Wealthy Aristocrat | QCB + HP | Golden Cane | Long-reaching overhead weapon-style strike |
 | Supernatural Entity | QCF + HP | Grave Mist | Slow, lingering, exceptionally long-range pressure |
 | Anti-Hero | DP + HK | Rebel Driver | Aggressive high-damage overhead reversal |
-| Technical Purist | QCF + LP | Shoot Takedown | Fast low, single-animation hitbox attack with unusually long hitstun |
+| Technical Purist | QCF + LP | Shoot Sweep | Fast low strike with unusually long hitstun |
 | Cult Leader | QCB + MP | Mesmerizing Reach | Slow, lingering attack with the roster's longest reach |
 | Nathan Black | QCF + MP | Mic Drop | Mobile overhead microphone strike |
 | Kemper | QCF + HP | Chain Reaction | Slow, high-damage long-range chain strike |
@@ -59,7 +59,7 @@ down-back, back; DP is forward, down, down-forward. Charge commands require a
 | Wealthy Aristocrat | QCF + MK | Dividend Sweep | Quick low complement to Golden Cane |
 | Supernatural Entity | QCB + MP | Grave Lantern | Slow occult-lantern pressure strike |
 | Anti-Hero | QCF + HP | Steel Chair | Slow, damaging overhead weapon strike |
-| Technical Purist | DP + MP | Counter Elbow | Fast precision counter-strike; no grapple state |
+| Technical Purist | DP + MP | Counter Elbow | Fast precision counter-strike |
 | Cult Leader | QCF + HP | Ceremonial Staff | Longest-reaching weapon strike |
 | Nathan Black | DP + HP | Encore Uppercut | Rising overhead counterattack |
 | Kemper | DP + HK | Redline Rising Kick | Heavy rising kick |
@@ -96,15 +96,12 @@ competitive balance.
 Avalanche Lariat also has one hit of startup armor. Armor still takes damage
 but consumes one hit without interrupting the attack; after it is consumed, or
 after startup ends, ordinary hitstun applies. Air attacks retain fixed-point
-jump momentum and gravity and use the standard attack/hitbox pipeline. Neither
-feature is a separate physics or grapple system.
+jump momentum and gravity and use the standard attack/hitbox pipeline.
 
 These specials are expressed through the current hitbox/state system. Seven of
 the twenty specials have visible placeholder weapon/prop tells in combat. The
-game is explicitly strike-first: do not add a persistent grapple,
-clinch, hold, struggle, or submission subsystem. A grab-looking takedown is
-permitted only as one self-contained attack animation that resolves through the
-same deterministic startup/active/recovery and hitbox rules as a strike.
+game's combat vocabulary is strike-based, using deterministic
+startup/active/recovery and hitbox rules.
 
 Character-associated weapons are valid special-move concepts under that same
 rule. Golden Cane, Loaded Glove, Chain-Line Smash, Iron Standard, Grave Lantern,

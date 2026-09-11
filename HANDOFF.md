@@ -16,9 +16,7 @@ their detail; Git history remains the authoritative change record.
   default pairing.
 - Active random stages: PPW Pursuit Pro Wrestling, Neon Backstreet, Azure
   Ruins, and Sunlit Harbor. PPW is the only active wrestling venue.
-- Combat is strike-first. There is no grapple, clinch, submission, struggle,
-  inventory, or physics-driven weapon system.
-- Grab-looking moves and character props are permitted only as atomic attacks
+- Combat is strike-based. Character props are presentation for atomic attacks
   resolved by the normal deterministic hitbox pipeline.
 - Deterministic snapshot schema: `GameState.STATE_SCHEMA_VERSION == 6`.
 
@@ -37,7 +35,7 @@ poses and still need an in-motion controller review.
   rollback/save-state compatibility. Increment the schema and document it.
 - Rollback networking remains deferred until the local vertical slice is
   reliable; preserve replayable input injection and deterministic architecture.
-- Do not add a grapple subsystem. Weapon-themed specials stay ordinary attacks.
+- Weapon-themed specials stay ordinary deterministic attacks.
 - Keep the active stage set visually varied; do not turn every location into a
   dark neon venue or add another wrestling venue without explicit direction.
 
@@ -71,7 +69,6 @@ Known limitations:
   normal kits and do not have full state/attack atlases.
 - Nathan Black and Kemper reuse some placeholder source poses across normal rows.
 - There is no authored music, online play, or CI service.
-- No grapple system is planned; that is a design decision, not missing scope.
 
 ## Context map
 

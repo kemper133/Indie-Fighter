@@ -51,7 +51,7 @@ static func create(character_id: int) -> CharacterData:
 		Id.ANTI_HERO:
 			data = data.configure_profile(character_id, "Anti-Hero", "Aggressive pressure fighter unconcerned with authority.", 1050, Fx.from_int(4), -393216, 13107, 110, 0, Fx.from_int(1))
 		Id.TECHNICAL_PURIST:
-			data = data.configure_profile(character_id, "Technical Purist", "Precision striker whose takedowns resolve as single hitbox attacks.", 1000, Fx.from_int(3), -393216, 13107, 100, -1, 0)
+			data = data.configure_profile(character_id, "Technical Purist", "Precision striker built around disciplined footwork and counter-attacks.", 1000, Fx.from_int(3), -393216, 13107, 100, -1, 0)
 		Id.CULT_LEADER:
 			data = data.configure_profile(character_id, "Cult Leader", "Long-reach manipulator; follower mechanics belong to later match systems.", 1000, Fx.from_int(3), -360448, 13107, 95, 1, Fx.from_int(4))
 		Id.NATHAN_BLACK:
@@ -193,7 +193,7 @@ static func _add_character_specials(data: CharacterData) -> CharacterData:
 		Id.ANTI_HERO:
 			data.add_signature_move("Rebel Driver", MotionInput.Special.DP, InputConfig.Btn.HK, AttackData.new(6, 5, 15, FxAABB.new(Fx.from_int(8), Fx.from_int(-70), Fx.from_int(52), Fx.from_int(-10)), 180, 23, 11, 9, Fx.from_int(14), AttackData.GuardType.OVERHEAD))
 		Id.TECHNICAL_PURIST:
-			data.add_signature_move("Shoot Takedown", MotionInput.Special.QCF, InputConfig.Btn.LP, AttackData.new(4, 4, 13, FxAABB.new(Fx.from_int(6), Fx.from_int(-24), Fx.from_int(54), Fx.from_int(-2)), 105, 28, 14, 5, Fx.from_int(6), AttackData.GuardType.LOW))
+			data.add_signature_move("Shoot Sweep", MotionInput.Special.QCF, InputConfig.Btn.LP, AttackData.new(4, 4, 13, FxAABB.new(Fx.from_int(6), Fx.from_int(-24), Fx.from_int(54), Fx.from_int(-2)), 105, 28, 14, 5, Fx.from_int(6), AttackData.GuardType.LOW))
 		Id.CULT_LEADER:
 			data.add_signature_move("Mesmerizing Reach", MotionInput.Special.QCB, InputConfig.Btn.MP, AttackData.new(10, 8, 20, FxAABB.new(Fx.from_int(14), Fx.from_int(-64), Fx.from_int(104), Fx.from_int(-10)), 145, 24, 15, 9, Fx.from_int(7)))
 		Id.NATHAN_BLACK:

@@ -87,7 +87,7 @@ All twelve roster entries have rendering coverage. Big Monster, Luchador, Nathan
 
 Four Street Fighter-style locations now rotate by a match seed: PPW Pursuit Pro Wrestling, rainy Neon Backstreet, bright Mediterranean Azure Ruins, and colourful daytime Sunlit Harbor. PPW is deliberately the only active wrestling venue; Warehouse Ring remains in the asset library but is no longer selected. Each uses a static sky, four-frame animated midground, and fighting-floor layer; the chosen stage ID is snapshotted so peers and replays show the same place.
 
-Combat direction is strike-first. There will be no grapple/clinch/hold/submission system; grab-looking takedowns are allowed only as atomic attacks using ordinary deterministic hitbox resolution. Character-associated weapon specials follow the same rule. Still open: equivalent animation atlases for the other eight characters, deeper character mechanics, authored music/sound, and rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
+Combat is strike-based. Character-associated weapon specials are atomic attacks using ordinary deterministic hitbox resolution. Still open: equivalent animation atlases for the other eight characters, deeper character mechanics, authored music/sound, and rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
 
 `PLAYTEST.md` records the original two-fighter completion gate. The user has now
 explicitly opened the roster to Nathan Black and Kemper; `HANDOFF.md` records

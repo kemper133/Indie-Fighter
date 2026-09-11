@@ -42,7 +42,6 @@ scope; the user's later Nathan Black/Kemper direction superseded it.
 ## Explicitly out of scope for this gate
 
 - Additional playable characters or animation work for the other eight concepts
-- Grapple, clinch, hold, struggle, or submission systems
 - Online play, matchmaking, rollback transport, accounts, or lobbies
 - Final commercial art, music, voice acting, branding, or store packaging
 

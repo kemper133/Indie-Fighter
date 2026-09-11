@@ -112,8 +112,7 @@ expected to happen.
   damage, and move names.
 - Controls are fixed. Most XInput-compatible fightsticks work, but unusual raw
   button layouts cannot yet be remapped.
-- There is no grapple, clinch, hold, submission, or weapon-inventory system by
-  design. Any future grab-looking move will remain one ordinary hitbox attack.
+- Character props are visual parts of ordinary deterministic attacks.
 - The remaining eight concept records are still unavailable from character select.
 
 ## Rebuild and verification

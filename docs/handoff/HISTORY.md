@@ -33,8 +33,8 @@ patch-level detail is needed.
 
 ## Combat direction and stage variety
 
-- The user explicitly chose strike-first combat and rejected a grapple system.
-  Grab-looking animations and character weapons are atomic hitbox attacks only.
+- Combat direction was established as strike-based. Character props are visual
+  elements of atomic hitbox attacks.
 - The original Warehouse Ring was joined by Neon Backstreet, bright Azure Ruins,
   and colourful daytime Sunlit Harbor. Random stage choice is seeded once per
   session and stored as deterministic match data.
@@ -61,8 +61,7 @@ two-fighter milestone. Codex mapped the approved magenta microphone sheets to
 Nathan Black and the tattooed red chain sheets to Kemper. Both received profiles,
 six named normals, two deterministic specials, full 13-row runtime atlases, and
 2×2 selector slots. `tools/build_reference_character_runtime_atlas.py` makes
-the conversion reproducible. Their weapon moves use normal hitboxes and add no
-grapple or weapon subsystem.
+the conversion reproducible. Their prop-based moves use normal hitboxes.
 
 The PPW assets were normalized into the standard layered stage format and made
 the sole active wrestling background. Character IDs were appended, no serialized
