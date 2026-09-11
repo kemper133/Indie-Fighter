@@ -8,10 +8,11 @@ enum Id {
 	NEON_BACKSTREET,
 	CLIFFSIDE_RUINS,
 	FREIGHT_HARBOR,
+	PPW_PURSUIT_PRO_WRESTLING,
 }
 
 const ALL_IDS: Array[int] = [
-	Id.WAREHOUSE_RING,
+	Id.PPW_PURSUIT_PRO_WRESTLING,
 	Id.NEON_BACKSTREET,
 	Id.CLIFFSIDE_RUINS,
 	Id.FREIGHT_HARBOR,
@@ -46,11 +47,18 @@ const STAGES := {
 		"midground": preload("res://assets/stages/freight_harbor/midground.png"),
 		"floor": preload("res://assets/stages/freight_harbor/floor.png"),
 	},
+	Id.PPW_PURSUIT_PRO_WRESTLING: {
+		"name": "PPW Pursuit Pro Wrestling",
+		"wrestling": true,
+		"sky": preload("res://assets/stages/ppw_pursuit_pro_wrestling/sky.png"),
+		"midground": preload("res://assets/stages/ppw_pursuit_pro_wrestling/midground.png"),
+		"floor": preload("res://assets/stages/ppw_pursuit_pro_wrestling/floor.png"),
+	},
 }
 
 
 static func data_for(stage_id: int) -> Dictionary:
-	return STAGES.get(stage_id, STAGES[Id.WAREHOUSE_RING])
+	return STAGES.get(stage_id, STAGES[Id.PPW_PURSUIT_PRO_WRESTLING])
 
 
 static func name_for(stage_id: int) -> String:

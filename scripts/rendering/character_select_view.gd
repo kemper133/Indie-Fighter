@@ -51,6 +51,10 @@ func _handle_player(player_index: int) -> void:
 		_move_selection(player_index, -1)
 	if Input.is_action_just_pressed(prefix + "right"):
 		_move_selection(player_index, 1)
+	if Input.is_action_just_pressed(prefix + "up"):
+		_move_selection(player_index, -2)
+	if Input.is_action_just_pressed(prefix + "down"):
+		_move_selection(player_index, 2)
 	if Input.is_action_just_pressed(prefix + "lp"):
 		confirmed[player_index] = true
 
@@ -79,7 +83,9 @@ func _draw() -> void:
 	for roster_index in CharacterRoster.PLAYTEST_IDS.size():
 		var character_id: int = CharacterRoster.PLAYTEST_IDS[roster_index]
 		var data := CharacterRoster.create(character_id)
-		var rect := Rect2(18 + roster_index * 182, 55, 166, 92)
+		var column := roster_index % 2
+		var row := roster_index / 2
+		var rect := Rect2(18 + column * 182, 45 + row * 66, 166, 60)
 		var selected_p1 := selected_ids[0] == character_id
 		var selected_p2 := selected_ids[1] == character_id
 		var fill := Color("242b38")
@@ -95,10 +101,10 @@ func _draw() -> void:
 		if portrait_texture != null:
 			draw_texture_rect_region(
 				portrait_texture,
-				Rect2(rect.position + Vector2(51, 3), Vector2(64, 72)),
+				Rect2(rect.position + Vector2(67, 2), Vector2(32, 48)),
 				CharacterSpriteLibrary.frame_region(0)
 			)
-		draw_string(font, rect.position + Vector2(0, 87), data.display_name, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 11, Color.WHITE)
+		draw_string(font, rect.position + Vector2(0, 57), data.display_name, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 9, Color.WHITE)
 
 	var p1 := CharacterRoster.create(selected_ids[0]).display_name
 	var p2 := CharacterRoster.create(selected_ids[1]).display_name
@@ -106,5 +112,5 @@ func _draw() -> void:
 	var p2_state := "READY" if confirmed[1] else "CHOOSE"
 	draw_string(font, Vector2(8, 191), "P1 %s: %s" % [p1_state, p1], HORIZONTAL_ALIGNMENT_LEFT, 180, 9, Color("5aaeff"))
 	draw_string(font, Vector2(196, 191), "P2 %s: %s" % [p2_state, p2], HORIZONTAL_ALIGNMENT_RIGHT, 180, 9, Color("ff756c"))
-	draw_string(font, Vector2(0, 207), "P1: ARROWS + Z READY    P2: A/D + U READY", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("c3cad6"))
+	draw_string(font, Vector2(0, 207), "P1: ARROWS + Z READY    P2: WASD + U READY", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("c3cad6"))
 	draw_string(font, Vector2(0, 217), "CANCEL: P1 V / P2 J   BOTH PLAYERS MUST BE READY", HORIZONTAL_ALIGNMENT_CENTER, 384, 7, Color("8993a5"))

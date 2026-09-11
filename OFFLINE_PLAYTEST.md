@@ -1,8 +1,8 @@
-# Indie Fighter — Two-Fighter Offline Playtest
+# Indie Fighter — Four-Fighter Offline Playtest
 
-Build version: **0.4.0**
+Build version: **0.5.0**
 
-Playable fighters: **Big Monster and Luchador only**
+Playable fighters: **Big Monster, Luchador, Nathan Black, and Kemper**
 
 Mode: **Two players on one Windows PC; no network connection required**
 
@@ -14,10 +14,8 @@ Run:
 
 Windows may show a SmartScreen warning because this prototype is not code
 signed. Choose **More info → Run anyway** only if this copy came directly from
-the project workspace. The current verified executable is 110,933,912 bytes and
-has SHA-256:
-
-`1D97F3E4F76D881DC9848B399B2B0E27F7D5D94F6AEA8A10240C2D949B683BFA`
+the project workspace. The executable size and SHA-256 are recorded in
+`docs/handoff/RELEASES.md` after the complete release gate verifies a build.
 
 The title screen offers Local Versus, Training, Options, and Quit. Start with
 Training to learn each fighter, then play a first-to-two Local Versus match.
@@ -64,6 +62,16 @@ Luchador:
 - Every normal and both specials can be started in the air. Jump momentum and
   gravity continue throughout the strike.
 
+Nathan Black:
+
+- Mic Drop: QCF + Medium Punch
+- Encore Uppercut: DP + Heavy Punch
+
+Kemper:
+
+- Chain Reaction: QCF + Heavy Punch
+- Redline Rising Kick: DP + Heavy Kick
+
 ## Training controls
 
 - Either player Light Punch + Light Kick: reset health and positions
@@ -75,7 +83,7 @@ phase, frame data, and remaining Monster armor.
 
 ## What to evaluate
 
-Please play at least one training session with each fighter and two Versus
+Please play at least one training session with each fighter and several Versus
 matches with players swapping characters. Focus feedback on:
 
 1. Does Monster feel powerful without making Luchador's speed irrelevant?
@@ -88,6 +96,7 @@ matches with players swapping characters. Focus feedback on:
    visibly implausible distance?
 6. Are the keyboard and controller layouts comfortable enough for a full set?
 7. Which stage is clearest for reading the fighters, and which is least clear?
+8. Do Nathan's microphone and Kemper's chain moves have believable visible range?
 
 When reporting a problem, include the fighters' sides (P1/P2), stage, move or
 button, whether either fighter was jumping/crouching/blocking, and what you
@@ -98,15 +107,14 @@ expected to happen.
 - Local two-player and training only; there is no CPU opponent or online play.
 - Character and stage art, sound effects, names, and move balance are prototype
   material and are not final commercial content.
-- Both fighters use four animation cels per state row. All six normal buttons
+- All four fighters use four animation cels per state row. All six normal buttons
   now have distinct animation rows as well as distinct frame data, range,
   damage, and move names.
 - Controls are fixed. Most XInput-compatible fightsticks work, but unusual raw
   button layouts cannot yet be remapped.
 - There is no grapple, clinch, hold, submission, or weapon-inventory system by
   design. Any future grab-looking move will remain one ordinary hitbox attack.
-- The other eight archetype concepts are intentionally unavailable until this
-  two-fighter playtest is reviewed.
+- The remaining eight concept records are still unavailable from character select.
 
 ## Rebuild and verification
 

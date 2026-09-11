@@ -40,6 +40,8 @@ const IDLE_STRIPS := {
 const PROTOTYPE_ATLASES := {
 	CharacterRoster.Id.BIG_MONSTER: preload("res://assets/characters/big_monster_six_normal_atlas.png"),
 	CharacterRoster.Id.LUCHADOR: preload("res://assets/characters/luchador_six_normal_atlas.png"),
+	CharacterRoster.Id.NATHAN_BLACK: preload("res://assets/characters/nathan_black_runtime_atlas.png"),
+	CharacterRoster.Id.KEMPER: preload("res://assets/characters/kemper_runtime_atlas.png"),
 }
 
 

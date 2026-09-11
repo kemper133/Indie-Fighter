@@ -15,18 +15,19 @@ enum Id {
 	ANTI_HERO,
 	TECHNICAL_PURIST,
 	CULT_LEADER,
+	NATHAN_BLACK,
+	KEMPER,
 }
 
 const ALL_IDS := [
 	Id.BIG_MONSTER, Id.COWARDLY_HEEL, Id.LUCHADOR, Id.PURE_BABYFACE,
 	Id.FOREIGN_MENACE, Id.WEALTHY_ARISTOCRAT, Id.SUPERNATURAL_ENTITY,
 	Id.ANTI_HERO, Id.TECHNICAL_PURIST, Id.CULT_LEADER,
+	Id.NATHAN_BLACK, Id.KEMPER,
 ]
 const DEFAULT_MATCHUP := [Id.BIG_MONSTER, Id.LUCHADOR]
-# Only the two completed vertical-slice fighters are exposed in the offline
-# playtest. The remaining prototype records stay non-selectable until this
-# matchup is signed off, per the user's requested development order.
-const PLAYTEST_IDS := [Id.BIG_MONSTER, Id.LUCHADOR]
+# The four fighters with complete runtime animation atlases are selectable.
+const PLAYTEST_IDS := [Id.BIG_MONSTER, Id.LUCHADOR, Id.NATHAN_BLACK, Id.KEMPER]
 
 
 static func create(character_id: int) -> CharacterData:
@@ -53,6 +54,10 @@ static func create(character_id: int) -> CharacterData:
 			data = data.configure_profile(character_id, "Technical Purist", "Precision striker whose takedowns resolve as single hitbox attacks.", 1000, Fx.from_int(3), -393216, 13107, 100, -1, 0)
 		Id.CULT_LEADER:
 			data = data.configure_profile(character_id, "Cult Leader", "Long-reach manipulator; follower mechanics belong to later match systems.", 1000, Fx.from_int(3), -360448, 13107, 95, 1, Fx.from_int(4))
+		Id.NATHAN_BLACK:
+			data = data.configure_profile(character_id, "Nathan Black", "Charismatic main-event striker who turns a microphone into an atomic weapon attack.", 1050, Fx.from_int(4), -393216, 13107, 105, 0, Fx.from_int(1), 14, 72)
+		Id.KEMPER:
+			data = data.configure_profile(character_id, "Kemper", "Hard-hitting pressure brawler whose chain attacks resolve as ordinary strikes.", 1150, Fx.from_int(3), -393216, 13107, 112, 1, Fx.from_int(2), 15, 75)
 		_:
 			assert(false, "Unknown character roster id: %d" % character_id)
 			return data
@@ -66,6 +71,10 @@ static func _author_playtest_normals(data: CharacterData) -> void:
 			_add_big_monster_normals(data)
 		Id.LUCHADOR:
 			_add_luchador_normals(data)
+		Id.NATHAN_BLACK:
+			_add_nathan_black_normals(data)
+		Id.KEMPER:
+			_add_kemper_normals(data)
 
 
 static func _add_big_monster_normals(data: CharacterData) -> void:
@@ -147,6 +156,24 @@ static func _add_luchador_normals(data: CharacterData) -> void:
 	))
 
 
+static func _add_nathan_black_normals(data: CharacterData) -> void:
+	data.moves[InputConfig.Btn.LP] = AttackData.new(4, 2, 7, FxAABB.new(Fx.from_int(9), Fx.from_int(-46), Fx.from_int(34), Fx.from_int(-17)), 55, 10, 6, 3, Fx.from_int(4), AttackData.GuardType.MID, "Spotlight Jab")
+	data.moves[InputConfig.Btn.MP] = AttackData.new(6, 3, 10, FxAABB.new(Fx.from_int(9), Fx.from_int(-51), Fx.from_int(42), Fx.from_int(-15)), 90, 15, 8, 5, Fx.from_int(7), AttackData.GuardType.MID, "Showstopper Cross")
+	data.moves[InputConfig.Btn.HP] = AttackData.new(9, 4, 15, FxAABB.new(Fx.from_int(8), Fx.from_int(-69), Fx.from_int(48), Fx.from_int(-18)), 135, 20, 10, 7, Fx.from_int(10), AttackData.GuardType.OVERHEAD, "Main Event Uppercut")
+	data.moves[InputConfig.Btn.LK] = AttackData.new(5, 3, 8, FxAABB.new(Fx.from_int(8), Fx.from_int(-23), Fx.from_int(36), Fx.from_int(-2)), 60, 10, 6, 3, Fx.from_int(5), AttackData.GuardType.LOW, "Stage Kick")
+	data.moves[InputConfig.Btn.MK] = AttackData.new(7, 4, 11, FxAABB.new(Fx.from_int(8), Fx.from_int(-38), Fx.from_int(49), Fx.from_int(-5)), 95, 15, 8, 5, Fx.from_int(8), AttackData.GuardType.MID, "Headliner Roundhouse")
+	data.moves[InputConfig.Btn.HK] = AttackData.new(11, 5, 17, FxAABB.new(Fx.from_int(7), Fx.from_int(-55), Fx.from_int(58), Fx.from_int(-8)), 145, 21, 11, 8, Fx.from_int(12), AttackData.GuardType.OVERHEAD, "Blackout Boot")
+
+
+static func _add_kemper_normals(data: CharacterData) -> void:
+	data.moves[InputConfig.Btn.LP] = AttackData.new(5, 3, 8, FxAABB.new(Fx.from_int(10), Fx.from_int(-45), Fx.from_int(36), Fx.from_int(-17)), 65, 11, 6, 4, Fx.from_int(5), AttackData.GuardType.MID, "Tattooed Jab")
+	data.moves[InputConfig.Btn.MP] = AttackData.new(8, 4, 12, FxAABB.new(Fx.from_int(10), Fx.from_int(-48), Fx.from_int(46), Fx.from_int(-14)), 105, 17, 9, 6, Fx.from_int(8), AttackData.GuardType.MID, "Rib Breaker")
+	data.moves[InputConfig.Btn.HP] = AttackData.new(12, 5, 18, FxAABB.new(Fx.from_int(9), Fx.from_int(-66), Fx.from_int(55), Fx.from_int(-16)), 160, 23, 12, 9, Fx.from_int(12), AttackData.GuardType.OVERHEAD, "Kemper Hammer")
+	data.moves[InputConfig.Btn.LK] = AttackData.new(7, 3, 10, FxAABB.new(Fx.from_int(9), Fx.from_int(-22), Fx.from_int(40), Fx.from_int(-2)), 75, 12, 7, 4, Fx.from_int(6), AttackData.GuardType.LOW, "Shin Rake")
+	data.moves[InputConfig.Btn.MK] = AttackData.new(10, 4, 14, FxAABB.new(Fx.from_int(9), Fx.from_int(-34), Fx.from_int(52), Fx.from_int(-4)), 115, 18, 10, 7, Fx.from_int(9), AttackData.GuardType.LOW, "Redline Boot")
+	data.moves[InputConfig.Btn.HK] = AttackData.new(14, 5, 21, FxAABB.new(Fx.from_int(8), Fx.from_int(-50), Fx.from_int(62), Fx.from_int(-7)), 175, 25, 13, 10, Fx.from_int(14), AttackData.GuardType.OVERHEAD, "Reckoning Kick")
+
+
 static func _add_character_specials(data: CharacterData) -> CharacterData:
 	match data.character_id:
 		Id.BIG_MONSTER:
@@ -169,6 +196,10 @@ static func _add_character_specials(data: CharacterData) -> CharacterData:
 			data.add_signature_move("Shoot Takedown", MotionInput.Special.QCF, InputConfig.Btn.LP, AttackData.new(4, 4, 13, FxAABB.new(Fx.from_int(6), Fx.from_int(-24), Fx.from_int(54), Fx.from_int(-2)), 105, 28, 14, 5, Fx.from_int(6), AttackData.GuardType.LOW))
 		Id.CULT_LEADER:
 			data.add_signature_move("Mesmerizing Reach", MotionInput.Special.QCB, InputConfig.Btn.MP, AttackData.new(10, 8, 20, FxAABB.new(Fx.from_int(14), Fx.from_int(-64), Fx.from_int(104), Fx.from_int(-10)), 145, 24, 15, 9, Fx.from_int(7)))
+		Id.NATHAN_BLACK:
+			data.add_signature_move("Mic Drop", MotionInput.Special.QCF, InputConfig.Btn.MP, AttackData.new(6, 5, 14, FxAABB.new(Fx.from_int(12), Fx.from_int(-60), Fx.from_int(68), Fx.from_int(-14)), 150, 21, 11, 8, Fx.from_int(11), AttackData.GuardType.OVERHEAD))
+		Id.KEMPER:
+			data.add_signature_move("Chain Reaction", MotionInput.Special.QCF, InputConfig.Btn.HP, AttackData.new(11, 7, 21, FxAABB.new(Fx.from_int(14), Fx.from_int(-64), Fx.from_int(104), Fx.from_int(-10)), 195, 27, 14, 10, Fx.from_int(13), AttackData.GuardType.MID))
 
 	match data.character_id:
 		Id.BIG_MONSTER:
@@ -191,5 +222,9 @@ static func _add_character_specials(data: CharacterData) -> CharacterData:
 			return data.add_secondary_move("Counter Elbow", MotionInput.Special.DP, InputConfig.Btn.MP, AttackData.new(4, 4, 12, FxAABB.new(Fx.from_int(8), Fx.from_int(-58), Fx.from_int(42), Fx.from_int(-18)), 120, 22, 10, 6, Fx.from_int(7)))
 		Id.CULT_LEADER:
 			return data.add_secondary_move("Ceremonial Staff", MotionInput.Special.QCF, InputConfig.Btn.HP, AttackData.new(12, 7, 21, FxAABB.new(Fx.from_int(16), Fx.from_int(-72), Fx.from_int(112), Fx.from_int(-10)), 185, 27, 15, 10, Fx.from_int(9)), AttackData.PropType.STAFF)
+		Id.NATHAN_BLACK:
+			return data.add_secondary_move("Encore Uppercut", MotionInput.Special.DP, InputConfig.Btn.HP, AttackData.new(5, 5, 16, FxAABB.new(Fx.from_int(8), Fx.from_int(-78), Fx.from_int(43), Fx.from_int(-18)), 165, 22, 11, 8, Fx.from_int(12), AttackData.GuardType.OVERHEAD))
+		Id.KEMPER:
+			return data.add_secondary_move("Redline Rising Kick", MotionInput.Special.DP, InputConfig.Btn.HK, AttackData.new(7, 6, 18, FxAABB.new(Fx.from_int(8), Fx.from_int(-76), Fx.from_int(51), Fx.from_int(-12)), 180, 24, 12, 9, Fx.from_int(13), AttackData.GuardType.OVERHEAD))
 		_:
 			return data

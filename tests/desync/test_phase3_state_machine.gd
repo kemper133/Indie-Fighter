@@ -25,17 +25,18 @@ func run_all() -> void:
 	test_pushbox_stage_edge_transfers_displacement()
 	test_airborne_player_can_pass_over_grounded_player()
 	test_airborne_hitstun_does_not_strand_player()
-	test_roster_contains_ten_valid_profiles()
+	test_roster_contains_twelve_valid_profiles()
 	test_default_matchup_uses_distinct_archetypes()
 	test_big_monster_and_luchador_have_distinct_stats()
 	test_default_matchup_balance_contract()
 	test_playtest_fighters_have_distinct_normal_kits()
+	test_nathan_black_and_kemper_profiles()
 	test_luchador_can_strike_without_suspending_jump()
 	test_big_monster_cannot_use_luchador_air_offense()
 	test_big_monster_startup_armor_absorbs_one_hit()
 	test_startup_armor_survives_snapshot_restore()
 	test_start_match_applies_selected_characters()
-	test_offline_playtest_exposes_only_two_fighters()
+	test_offline_playtest_exposes_four_fighters()
 	test_character_select_wraps_roster()
 	test_character_select_toggles_training_mode()
 	test_title_menu_wraps()
@@ -238,8 +239,8 @@ func test_airborne_hitstun_does_not_strand_player() -> void:
 	print("test_airborne_hitstun_does_not_strand_player: PASS")
 
 
-func test_roster_contains_ten_valid_profiles() -> void:
-	assert(CharacterRoster.ALL_IDS.size() == 10)
+func test_roster_contains_twelve_valid_profiles() -> void:
+	assert(CharacterRoster.ALL_IDS.size() == 12)
 	var names: Dictionary = {}
 	for character_id in CharacterRoster.ALL_IDS:
 		var data := CharacterRoster.create(character_id)
@@ -249,8 +250,8 @@ func test_roster_contains_ten_valid_profiles() -> void:
 		assert(data.moves.size() == expected_move_count)
 		assert(data.max_health > 0)
 		names[data.display_name] = true
-	assert(names.size() == 10)
-	print("test_roster_contains_ten_valid_profiles: PASS")
+	assert(names.size() == 12)
+	print("test_roster_contains_twelve_valid_profiles: PASS")
 
 
 func test_default_matchup_uses_distinct_archetypes() -> void:
@@ -295,18 +296,31 @@ func test_default_matchup_balance_contract() -> void:
 
 
 func test_playtest_fighters_have_distinct_normal_kits() -> void:
-	var monster := CharacterRoster.create(CharacterRoster.Id.BIG_MONSTER)
+	var all_names: Dictionary = {}
+	for character_id in CharacterRoster.PLAYTEST_IDS:
+		var data := CharacterRoster.create(character_id)
+		var fighter_names: Dictionary = {}
+		for button in CharacterData.PRIORITY:
+			var move_name: String = data.get_move(button).move_name
+			fighter_names[move_name] = true
+			assert(not all_names.has(move_name))
+			all_names[move_name] = true
+		assert(fighter_names.size() == 6)
 	var luchador := CharacterRoster.create(CharacterRoster.Id.LUCHADOR)
-	var monster_names: Dictionary = {}
-	var luchador_names: Dictionary = {}
-	for button in CharacterData.PRIORITY:
-		monster_names[monster.get_move(button).move_name] = true
-		luchador_names[luchador.get_move(button).move_name] = true
-	assert(monster_names.size() == 6 and luchador_names.size() == 6)
-	for move_name in monster_names:
-		assert(not luchador_names.has(move_name))
 	assert(luchador.air_normal_keys.size() == 6)
 	print("test_playtest_fighters_have_distinct_normal_kits: PASS")
+
+
+func test_nathan_black_and_kemper_profiles() -> void:
+	var nathan := CharacterRoster.create(CharacterRoster.Id.NATHAN_BLACK)
+	var kemper := CharacterRoster.create(CharacterRoster.Id.KEMPER)
+	assert(nathan.display_name == "Nathan Black")
+	assert(kemper.display_name == "Kemper")
+	assert(nathan.get_move(nathan.signature_move_key).move_name == "Mic Drop")
+	assert(kemper.get_move(kemper.signature_move_key).move_name == "Chain Reaction")
+	assert(kemper.max_health > nathan.max_health)
+	assert(kemper.walk_speed_fx < nathan.walk_speed_fx)
+	print("test_nathan_black_and_kemper_profiles: PASS")
 
 
 func test_luchador_can_strike_without_suspending_jump() -> void:
@@ -409,17 +423,23 @@ func test_character_select_wraps_roster() -> void:
 	select_view._move_selection(1, 1)
 	assert(select_view.selected_ids[0] == CharacterRoster.PLAYTEST_IDS[-1])
 	assert(select_view.selected_ids[1] == CharacterRoster.PLAYTEST_IDS[0])
+	select_view._move_selection(0, 2)
+	select_view._move_selection(1, -2)
+	assert(select_view.selected_ids[0] == CharacterRoster.PLAYTEST_IDS[1])
+	assert(select_view.selected_ids[1] == CharacterRoster.PLAYTEST_IDS[2])
 	select_view.free()
 	print("test_character_select_wraps_roster: PASS")
 
 
-func test_offline_playtest_exposes_only_two_fighters() -> void:
+func test_offline_playtest_exposes_four_fighters() -> void:
 	assert(CharacterRoster.PLAYTEST_IDS == [
 		CharacterRoster.Id.BIG_MONSTER,
 		CharacterRoster.Id.LUCHADOR,
+		CharacterRoster.Id.NATHAN_BLACK,
+		CharacterRoster.Id.KEMPER,
 	])
-	assert(CharacterRoster.DEFAULT_MATCHUP == CharacterRoster.PLAYTEST_IDS)
-	print("test_offline_playtest_exposes_only_two_fighters: PASS")
+	assert(CharacterRoster.DEFAULT_MATCHUP == CharacterRoster.PLAYTEST_IDS.slice(0, 2))
+	print("test_offline_playtest_exposes_four_fighters: PASS")
 
 
 func test_character_select_toggles_training_mode() -> void:
@@ -765,6 +785,8 @@ func test_sprite_library_covers_roster() -> void:
 func test_vertical_slice_uses_state_animation_rows() -> void:
 	assert(CharacterSpriteLibrary.has_prototype_atlas(CharacterRoster.Id.BIG_MONSTER))
 	assert(CharacterSpriteLibrary.has_prototype_atlas(CharacterRoster.Id.LUCHADOR))
+	assert(CharacterSpriteLibrary.has_prototype_atlas(CharacterRoster.Id.NATHAN_BLACK))
+	assert(CharacterSpriteLibrary.has_prototype_atlas(CharacterRoster.Id.KEMPER))
 	assert(not CharacterSpriteLibrary.has_prototype_atlas(CharacterRoster.Id.CULT_LEADER))
 	var view := CombatView.new()
 	var player := PlayerState.new()
@@ -810,7 +832,7 @@ func test_normal_buttons_use_six_distinct_rows() -> void:
 
 
 func test_playtest_attack_cels_have_complete_pose_coverage() -> void:
-	for character_id in [CharacterRoster.Id.BIG_MONSTER, CharacterRoster.Id.LUCHADOR]:
+	for character_id in CharacterRoster.PLAYTEST_IDS:
 		var image := CharacterSpriteLibrary.texture_for(character_id).get_image()
 		for animation_id in [
 			CharacterSpriteLibrary.ANIM_LP,
@@ -861,6 +883,8 @@ func test_stage_selection_is_seeded_and_serialized() -> void:
 
 
 func test_only_one_stage_is_wrestling_themed() -> void:
+	assert(StageLibrary.Id.PPW_PURSUIT_PRO_WRESTLING in StageLibrary.ALL_IDS)
+	assert(StageLibrary.Id.WAREHOUSE_RING not in StageLibrary.ALL_IDS)
 	var wrestling_count := 0
 	for stage_id in StageLibrary.ALL_IDS:
 		wrestling_count += int(StageLibrary.data_for(stage_id)["wrestling"])

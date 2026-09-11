@@ -1,6 +1,6 @@
-# Placeholder Wrestling Roster
+# Character Roster
 
-These ten non-canonical archetypes were supplied by the user during the 2026-09-08
+The first ten non-canonical archetypes were supplied by the user during the 2026-09-08
 Claude Cowork → Codex handoff. Their current implementation lives in
 `scripts/simulation/combat/character_roster.gd` and deliberately uses coarse
 programmer tuning until bespoke moves, sprites, and match mechanics exist.
@@ -22,6 +22,10 @@ into game assets or treated as compliant with the 15-color-per-character rule.
 | Technical Purist | Precision combat specialist with realistic footwork and single-action takedowns | Precise, quick-starting strike baseline | Counter-strikes and atomic takedown animations using normal attack resolution |
 | Cult Leader | Manipulator backed by devoted followers and cryptic psychological tactics | Longest reach with measured speed | Followers, interference, and pre-match psychological systems |
 
+Nathan Black and Kemper were added by direct user request on 2026-09-09. Nathan
+uses the approved magenta-gear reference and microphone poses; Kemper uses the
+approved tattooed red-gear reference and chain poses.
+
 ## Signature commands
 
 Notation is facing-relative: QCF is down, down-forward, forward; QCB is down,
@@ -40,6 +44,8 @@ down-back, back; DP is forward, down, down-forward. Charge commands require a
 | Anti-Hero | DP + HK | Rebel Driver | Aggressive high-damage overhead reversal |
 | Technical Purist | QCF + LP | Shoot Takedown | Fast low, single-animation hitbox attack with unusually long hitstun |
 | Cult Leader | QCB + MP | Mesmerizing Reach | Slow, lingering attack with the roster's longest reach |
+| Nathan Black | QCF + MP | Mic Drop | Mobile overhead microphone strike |
+| Kemper | QCF + HP | Chain Reaction | Slow, high-damage long-range chain strike |
 
 ## Secondary special commands
 
@@ -55,14 +61,17 @@ down-back, back; DP is forward, down, down-forward. Charge commands require a
 | Anti-Hero | QCF + HP | Steel Chair | Slow, damaging overhead weapon strike |
 | Technical Purist | DP + MP | Counter Elbow | Fast precision counter-strike; no grapple state |
 | Cult Leader | QCF + HP | Ceremonial Staff | Longest-reaching weapon strike |
+| Nathan Black | DP + HP | Encore Uppercut | Rising overhead counterattack |
+| Kemper | DP + HK | Redline Rising Kick | Heavy rising kick |
 
 The names are archetype labels, not final character names. Preserve that
 distinction in menus, code comments, and future art briefs until the user defines
 the actual roster identities.
 
-All ten profiles are available from the local character-select screen. Big
-Monster and Luchador are the initial P1/P2 cursor positions, not forced match
-choices.
+Four profiles are available from the local character-select screen: Big
+Monster, Luchador, Nathan Black, and Kemper. Big Monster and Luchador are the
+initial P1/P2 cursor positions, not forced match choices. The other eight
+archetype records remain data-only placeholders.
 
 The first training-mode balance pass reduced the original stacked raw-stat gap:
 Big Monster now has 1250 health versus Luchador's 1000. Monster still has a
@@ -75,14 +84,14 @@ competitive balance.
 
 ## Playtest normal attacks
 
-| Button | Big Monster | Luchador ground | Luchador air |
-|---|---|---|---|
-| LP | Hammer Jab | Flash Palm | Flying Palm |
-| MP | Boulder Hook | Masked Elbow | Diving Elbow |
-| HP | Colossus Hammer (one-hit startup armor) | Skyward Chop | Meteor Chop |
-| LK | Ankle Crusher | Toe Tap | Quick Knee |
-| MK | Iron Boot | Spinning Kick | Crossbody Kick |
-| HK | Earthshaker Kick (one-hit startup armor) | Enzuigiri | Skywheel Kick |
+| Button | Big Monster | Luchador ground | Luchador air | Nathan Black | Kemper |
+|---|---|---|---|---|---|
+| LP | Hammer Jab | Flash Palm | Flying Palm | Spotlight Jab | Tattooed Jab |
+| MP | Boulder Hook | Masked Elbow | Diving Elbow | Showstopper Cross | Rib Breaker |
+| HP | Colossus Hammer (armor) | Skyward Chop | Meteor Chop | Main Event Uppercut | Kemper Hammer |
+| LK | Ankle Crusher | Toe Tap | Quick Knee | Stage Kick | Shin Rake |
+| MK | Iron Boot | Spinning Kick | Crossbody Kick | Headliner Roundhouse | Redline Boot |
+| HK | Earthshaker Kick (armor) | Enzuigiri | Skywheel Kick | Blackout Boot | Reckoning Kick |
 
 Avalanche Lariat also has one hit of startup armor. Armor still takes damage
 but consumes one hit without interrupting the attack; after it is consumed, or

@@ -4,9 +4,9 @@ A 2D competitive fighting game for PC with deterministic GGPO-style rollback net
 
 See `CLAUDE.md` for the full architecture rules this project is built against — read it before touching any simulation code. See `HANDOFF.md` for the current implementation status, verification commands, known gaps, and the Claude Cowork → Codex development handoff.
 
-The current Windows two-fighter build and its testing instructions are in
+The current Windows offline build and its testing instructions are in
 `OFFLINE_PLAYTEST.md`. Run `build/IndieFighter-Offline-Playtest.exe` from this
-workspace to begin the version 0.4.0 two-fighter playtest.
+workspace to begin the four-fighter playtest.
 
 ## Getting set up locally
 
@@ -38,7 +38,7 @@ tests/desync/     Headless tests comparing local/remote state hashes
 
 Keyboard bindings are hardcoded in `scripts/simulation/input/input_config.gd` — no remapping UI yet (that's a later phase). Hold toward the opponent to walk forward, away to walk back or block (standing or crouching depending on whether you're also holding down); hold up to jump.
 
-The game opens on an offline playtest title screen. Use the arrow keys or WASD to move through ordinary menus, Enter or Space to select, and Escape to go back. Character select deliberately exposes only Big Monster and Luchador until their vertical slice is fully playtested. P1 uses left/right, Z to confirm, and V to cancel; P2 uses A/D, U to confirm, and J to cancel. Both players must confirm. Before P1 confirms, C toggles between Versus and Training.
+The game opens on an offline playtest title screen. Use the arrow keys or WASD to move through ordinary menus, Enter or Space to select, and Escape to go back. Character select exposes Big Monster, Luchador, Nathan Black, and Kemper in a 2×2 grid. P1 uses the arrow keys, Z to confirm, and V to cancel; P2 uses WASD, U to confirm, and J to cancel. Both players must confirm. Before P1 confirms, C toggles between Versus and Training.
 
 | | Left | Right | Up | Down | Light Punch | Medium Punch | Heavy Punch | Light Kick | Medium Kick | Heavy Kick |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -71,7 +71,7 @@ Input primitives now include deterministic button press-edge tracking plus back�
 
 Every placeholder archetype now has two motion-command specials with unique frame data, range, damage, guard height, and pushback. Seven specials use character-associated weapons or props with simple placeholder combat visuals. The active move name appears in the combat HUD; commands are listed in `data/characters/README.md`.
 
-The placeholder data contains ten wrestling archetype concepts, but only Big Monster and Luchador are exposed in this playtest. They have independently authored ground-normal kits; Luchador also has six dedicated air normals, while Monster has deterministic one-hit startup armor on selected power attacks. See `data/characters/README.md` for the complete current move names and commands.
+The data roster contains ten supplied wrestling archetype concepts plus Nathan Black and Kemper. Four fighters are exposed in this playtest, each with independently authored ground-normal data; Luchador also has six dedicated air normals, while Monster has deterministic one-hit startup armor on selected power attacks. Nathan is a mobile main-event striker with a microphone special, while Kemper is a tougher chain-wielding pressure fighter. See `data/characters/README.md` for the complete current move names and commands.
 
 Local matches now run as first-to-two-wins bouts with deterministic 99-second rounds, intro/fight/KO/time-up announcements, health bars, and round-win markers. After a match, either player's LP starts a rematch with the same characters and either player's LK returns to character select.
 
@@ -83,14 +83,14 @@ addition to LP rematch and LK character select.
 
 Training mode is selectable from character select and supplies the basic tools needed to tune the animated matchup: infinite clock, non-lethal health, deterministic quick reset, live inputs and state frames, attack-phase frame data, and toggleable collision boxes.
 
-All ten roster entries have generated, palette-compliant four-frame placeholder idle strips. Big Monster and Luchador now form the first complete visual test matchup, with dedicated walk, jump, crouch, block, hit, six normal-attack, and special-attack rows. Their 52-cel playtest atlases use one shared 15-colour palette per fighter. Combat routes X, Y, RB, A, B, and LB to six separate Light/Medium/Heavy Punch/Kick rows, including Luchador's corresponding air normals; special commands use the special row. The animations match the move identities—such as Masked Elbow, Skyward Chop, Enzuigiri, Boulder Hook, Colossus Hammer, and Earthshaker Kick—rather than sharing one generic punch or kick. The complete-pose importer prevents limbs crossing generated-image gutters from being truncated. The character-select screen continues to use the idle portrait. These remain replaceable prototype assets rather than final authored animation.
+All twelve roster entries have rendering coverage. Big Monster, Luchador, Nathan Black, and Kemper have complete 13-row runtime atlases covering walk, jump, crouch, block, hit, six normal buttons, and specials. Each atlas uses one shared 15-colour palette. Nathan's approved microphone poses and Kemper's approved chain poses form their special rows; both remain ordinary strike-resolution attacks. The new reference-sheet converter fits complete poses into the established 64×96 cel contract. These remain replaceable prototype assets rather than final authored animation.
 
-Four Street Fighter-style locations now rotate by a match seed: the Warehouse Ring, rainy Neon Backstreet, bright Mediterranean Azure Ruins, and colourful daytime Sunlit Harbor. Warehouse Ring is deliberately the only wrestling venue. Each uses a static sky, four-frame animated midground, and fighting-floor layer; the chosen stage ID is snapshotted so peers and replays show the same place. Short synthesized arcade cues cover round intros, fight start, landed hits, KO/time-up, and match victory. Cue playback is gated by the highest simulation frame already heard so rollback resimulation cannot duplicate old sounds.
+Four Street Fighter-style locations now rotate by a match seed: PPW Pursuit Pro Wrestling, rainy Neon Backstreet, bright Mediterranean Azure Ruins, and colourful daytime Sunlit Harbor. PPW is deliberately the only active wrestling venue; Warehouse Ring remains in the asset library but is no longer selected. Each uses a static sky, four-frame animated midground, and fighting-floor layer; the chosen stage ID is snapshotted so peers and replays show the same place.
 
-Combat direction is strike-first. There will be no grapple/clinch/hold/submission system; grab-looking takedowns are allowed only as atomic attacks using ordinary deterministic hitbox resolution. Character-associated weapon specials follow the same rule. Still open: equivalent animation atlases for the other eight characters, deeper archetype mechanics, authored music/sound, and rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
+Combat direction is strike-first. There will be no grapple/clinch/hold/submission system; grab-looking takedowns are allowed only as atomic attacks using ordinary deterministic hitbox resolution. Character-associated weapon specials follow the same rule. Still open: equivalent animation atlases for the other eight characters, deeper character mechanics, authored music/sound, and rollback/snapshot wiring into actual netcode (Phase 4). Phase 4 remains intentionally deferred in favor of local-play features. See `HANDOFF.md` for the verified test command and precise next tasks.
 
-The current development finish line is the two-fighter offline build in
-`PLAYTEST.md`. Additional characters are intentionally frozen until those gates
-are complete and the Monster/Luchador matchup has been handed to the user.
+`PLAYTEST.md` records the original two-fighter completion gate. The user has now
+explicitly opened the roster to Nathan Black and Kemper; `HANDOFF.md` records
+the resulting four-fighter source state for future Claude/Codex continuation.
 
 See `CLAUDE.md` for the engine decision record — Godot 4.x was chosen over Godot 3 + Castagne specifically to avoid tying this project to an engine line that's now in maintenance mode, which means the deterministic/rollback layer (Phases 1–4) is being built in-house rather than inherited from a framework.

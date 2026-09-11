@@ -1,6 +1,6 @@
 # Placeholder character sprite strips
 
-The original roster PNGs are four-frame, 256×96 idle strips laid out as four
+The original archetype PNGs are four-frame, 256×96 idle strips laid out as four
 64×96 cells. Big Monster and Luchador additionally have 256×1248 playtest
 atlases with 13 rows in this order: idle, walk, jump, crouch, block, hit,
 Light Punch, Medium Punch, Heavy Punch, Light Kick, Medium Kick, Heavy Kick,
@@ -67,3 +67,12 @@ as an identity/style reference and required four separated, complete full-body
 poses, transparent gutters, connected anatomy, no opponent, and no grapple.
 The resulting 52 cels are quantized together to one 15-colour palette per
 fighter. Runtime row choice is presentation-only and does not affect combat.
+
+The 2026-09-09 Nathan Black/Kemper expansion was explicitly requested by the
+user after the two-fighter milestone. Their approved 384×224 pose sheets are
+preserved as source art. `tools/build_reference_character_runtime_atlas.py`
+fits those poses into the same 256×1248 runtime contract and quantizes each
+fighter to one 15-colour palette. Nathan Black uses the magenta-gear sheet and
+microphone special; Kemper uses the tattooed red-gear sheet and chain special.
+The limited reference poses are deliberately reused across some normal rows,
+so these are functional playtest atlases rather than final bespoke animation.

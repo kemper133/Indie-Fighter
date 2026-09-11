@@ -85,7 +85,7 @@ try {
 
     $buildFile = Get-Item -LiteralPath $buildExecutable
     $checksum = Get-FileHash -Algorithm SHA256 -LiteralPath $buildExecutable
-    Write-Output "PASS: 65 gameplay/session checks, architecture lint, palette lint, export, and launch smoke."
+    Write-Output "PASS: 66 gameplay/session checks, architecture lint, palette lint, export, and launch smoke."
     Write-Output "Build: $($buildFile.FullName)"
     Write-Output "Bytes: $($buildFile.Length)"
     Write-Output "SHA256: $($checksum.Hash)"

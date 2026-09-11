@@ -1,5 +1,9 @@
 # Two-Fighter Offline Playtest Gate
 
+> Historical milestone: this gate was completed for Big Monster and Luchador.
+> On 2026-09-09, the user explicitly expanded the current playable roster with
+> Nathan Black and Kemper. See `HANDOFF.md` for current scope.
+
 This is the acceptance checklist for the first complete local playtest build.
 It deliberately covers only Big Monster and Luchador. The other eight concept
 records must remain unavailable from character select until every required gate
@@ -31,9 +35,9 @@ below is complete and the user has had an opportunity to play this matchup.
 - [x] Run all tests, scene smokes, architecture lint, palette lint, and build smoke
 - [x] Write tester-facing controls, known limitations, and feedback prompts
 
-**Gate status: COMPLETE.** Version 0.4.0 includes the first controller-playtest
-fixes. Do not interpret this as approval to begin another character: continue
-collecting and acting on the user's Monster/Luchador feedback first.
+**Gate status: COMPLETE.** Version 0.4.0 included the first controller-playtest
+fixes. The restriction on additional characters below is retained as historical
+scope; the user's later Nathan Black/Kemper direction superseded it.
 
 ## Explicitly out of scope for this gate
 
