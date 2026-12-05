@@ -1,10 +1,10 @@
 # Indie Fighter — Four-Fighter Offline Playtest
 
-Build version: **0.5.0**
+Build version: **0.8.5**
 
 Playable fighters: **Big Monster, Luchador, Nathan Black, and Kemper**
 
-Mode: **Two players on one Windows PC; no network connection required**
+Mode: **One or two players on one Windows PC; no network connection required**
 
 ## Start the build
 
@@ -17,25 +17,59 @@ signed. Choose **More info → Run anyway** only if this copy came directly from
 the project workspace. The executable size and SHA-256 are recorded in
 `docs/handoff/RELEASES.md` after the complete release gate verifies a build.
 
-The title screen offers Local Versus, Training, Options, and Quit. Start with
-Training to learn each fighter, then play a first-to-two Local Versus match.
+The title screen offers 1P Exhibition, Local Versus, Training, Command List,
+Options, and Quit.
+The pause menu also includes Command List, focused on the two fighters in the
+current match. Use left/right to change fighters and Escape (or controller B)
+to return. Start with Training to learn each fighter, then play a first-to-two
+Local Versus match.
+
+Testers running a structured acceptance pass should follow
+`docs/playtest/MANUAL_PLAYTEST_SCRIPTS.md` and record results in
+`docs/playtest/MANUAL_PLAYTEST_RESULTS.md`.
 
 ## Controls
 
-| | Movement | Light Punch | Medium Punch | Heavy Punch | Light Kick | Medium Kick | Heavy Kick |
-|---|---|---|---|---|---|---|---|
-| P1 keyboard | Arrow keys | Z | X | C | V | B | N |
-| P2 keyboard | W/A/S/D | U | I | O | J | K | L |
-| Gamepad/fightstick | D-pad/left stick | X | Y | RB | A | B | LB |
+Combat bindings can be changed in **Options > Combat Controls**, with a draft
+and explicit save/discard step. The table below lists defaults. Character
+selection and menu navigation keep their original controls after remapping.
+See `TRAINING_AND_CONTROLS.md` for supported inputs and limits.
+
+Training: **F2** cycles dummy behaviour, **F3** chooses the reset setup and
+**F4** resets. Controller users can change the same settings through the pause
+menu's DUMMY / RESET / RESET & RESUME rows. Dummy choices include human, idle,
+standing/low guard, crouch, jump and three CPU levels.
+
+For sprite inspection, press **F11 on the title screen** to open Animation
+Review. Pick a fighter and move, scrub or step through frames, slow playback,
+flip direction, and choose a victim for Flatliner/Chokeslam. This is a pose
+viewer, not a gameplay test. See `ANIMATION_REVIEW.md` for controls and limits.
+
+Non-DEMO matches pause on focus loss or a participating controller disconnect.
+Resume explicitly when ready. Launch with `-- --record-qa` to enable bounded
+local recording and **F12** bug captures; see `DEVELOPMENT_QA.md`.
+Press **F10 on the title screen** to open a saved capture, scrub recorded
+frames, slow playback and inspect inputs/boxes. Verification runs before a
+capture opens; playback does not affect a live match.
+
+| | Movement | Light Punch | Medium Punch | Heavy Punch | Light Kick | Medium Kick | Heavy Kick | Taunt |
+|---|---|---|---|---|---|---|---|---|
+| P1 keyboard | Arrow keys | Z | X | C | V | B | N | T |
+| P2 keyboard | W/A/S/D | U | I | O | J | K | L | P |
+| Gamepad/fightstick | D-pad/left stick | X | Y | RB | A | B | LB | View/Back |
 
 Controller 1 is P1 and controller 2 is P2. Escape or controller Start pauses.
 On an Xbox controller, **X/Y punch and A/B kick**; RB/LB are the two heavy
 attacks. Each face button selects a distinct move even when moves share a
 general punch or kick animation family.
-In ordinary menus, arrow keys or WASD navigate, Enter/Space accepts, and Escape
-goes back. Character select is intentionally two-player: P1 uses arrows, Z to
-confirm, and V to cancel; P2 uses A/D, U to confirm, and J to cancel. Both
-players must show READY before combat begins.
+In ordinary menus, arrow keys navigate, Enter accepts, and Escape goes back.
+On a controller, the D-pad or left stick navigates, A accepts, and B goes back.
+In **1P Exhibition**, P1 uses left/right to choose a fighter, up/down to choose
+the CPU opponent, C to cycle Easy/Normal/Hard, and Z to confirm. On an Xbox
+controller those controls are the D-pad/left stick, RB, and X. Escape (B on a
+controller) returns to the title screen.
+Versus and Training remain two-player: P1 uses arrows, Z to confirm, and V to
+cancel; P2 uses A/D, U to confirm, and J to cancel. Both players must show READY.
 
 Hold away from the opponent to block standing. Hold down-away to block low.
 Most kicks hit low; explicit overhead attacks must be blocked standing.
@@ -65,12 +99,18 @@ Luchador:
 Nathan Black:
 
 - Flatliner: QCF + Medium Punch
-- Encore Uppercut: DP + Heavy Punch
+- Mic Check: QCB + Medium Punch
+- Taunt: T for P1, P for P2, or controller View/Back. Nathan turns to camera,
+  flexes beneath a SIIIIZE speech bubble, and cannot move or attack for 72 frames.
 
 Kemper:
 
 - Chokeslam: QCF + Heavy Punch
-- Redline Rising Kick: DP + Heavy Kick
+- Black Chain Lash: QCB + Medium Punch
+
+Flatliner and Chokeslam remain ordinary deterministic strikes for collision and
+blocking. After an unblocked hit, their authored four-pose attacker sequences
+pair with the defender's own hit-reaction art through the complete impact.
 
 ## Training controls
 
@@ -104,7 +144,7 @@ expected to happen.
 
 ## Known prototype limitations
 
-- Local two-player and training only; there is no CPU opponent or online play.
+- Exhibition, local two-player, and training are offline only; there is no online play.
 - Character and stage art, sound effects, names, and move balance are prototype
   material and are not final commercial content.
 - All four fighters use four animation cels per state row. All six normal buttons

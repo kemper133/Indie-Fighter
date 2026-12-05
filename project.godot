@@ -24,17 +24,19 @@ config/icon="res://icon.svg"
 InputBindings="*res://scripts/simulation/input/input_bindings.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 SessionSettings="*res://scripts/autoload/session_settings.gd"
+MusicManager="*res://scripts/autoload/music_manager.gd"
+QaDiagnostics="*res://scripts/autoload/qa_diagnostics.gd"
 SimClock="*res://scripts/autoload/sim_clock.gd"
 
 [display]
 
-window/size/viewport_width=384
-window/size/viewport_height=224
+window/size/viewport_width=1536
+window/size/viewport_height=1152
 window/size/window_width_override=1280
 window/size/window_height_override=960
 window/stretch/mode="viewport"
-window/stretch/aspect="ignore"
-window/stretch/scale_mode="integer"
+window/stretch/aspect="keep"
+window/stretch/scale_mode="fractional"
 
 [physics]
 

@@ -12,6 +12,7 @@ Thumbs.db
 # Build output
 /build/
 /dist/
+/outputs/
 *.exe
 *.pck
 *.dmg
@@ -21,3 +22,7 @@ Thumbs.db
 *.tmp
 __pycache__/
 *.pyc
+
+# Local tooling and dependencies
+/.codex-temp/
+/node_modules/

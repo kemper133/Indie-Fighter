@@ -25,6 +25,7 @@ enum PropType {
 	LANTERN,
 	CHAIR,
 	STAFF,
+	MICROPHONE,
 }
 
 var startup_frames: int

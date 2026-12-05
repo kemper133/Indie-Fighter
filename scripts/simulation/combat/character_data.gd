@@ -25,6 +25,7 @@ var signature_button: int = 0
 var secondary_move_key: int = -1
 var special_bindings: Array[Dictionary] = []
 var air_attacks_enabled: bool = false
+var taunt_enabled: bool = false
 var air_normal_keys: Dictionary = {}  # normal button -> dedicated airborne move key
 
 const SIGNATURE_KEY_BASE: int = 100
@@ -105,6 +106,11 @@ func select_air_move_key(
 
 func enable_air_attacks() -> CharacterData:
 	air_attacks_enabled = true
+	return self
+
+
+func enable_taunt() -> CharacterData:
+	taunt_enabled = true
 	return self
 
 

@@ -7,10 +7,14 @@ extends RefCounted
 const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
 const CharacterSelectView = preload("res://scripts/rendering/character_select_view.gd")
 const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite_library.gd")
+const KemperChokeslamPresentation = preload("res://scripts/rendering/kemper_chokeslam_presentation.gd")
+const NathanFlatlinerPresentation = preload("res://scripts/rendering/nathan_flatliner_presentation.gd")
 const StageView = preload("res://scripts/rendering/stage_view.gd")
 const StageLibrary = preload("res://scripts/rendering/stage_library.gd")
 const CombatView = preload("res://scripts/rendering/combat_view.gd")
+const CombatHud = preload("res://scripts/rendering/combat_hud.gd")
 const CombatSession = preload("res://scripts/rendering/combat_session.gd")
+const DevTestOverlay = preload("res://scripts/rendering/dev_test_overlay.gd")
 const TitleMenuView = preload("res://scripts/rendering/title_menu.gd")
 const PauseOverlayView = preload("res://scripts/rendering/pause_overlay.gd")
 
@@ -42,6 +46,7 @@ func run_all() -> void:
 	test_title_menu_wraps()
 	test_menus_have_conventional_keyboard_bindings()
 	test_xbox_face_buttons_map_to_distinct_normals()
+	test_nathan_taunt_input_and_duration()
 	test_pause_overlay_stops_and_resumes_simulation()
 	test_every_archetype_has_unique_signature_move()
 	test_every_archetype_has_two_distinct_specials()
@@ -57,15 +62,145 @@ func run_all() -> void:
 	test_training_mode_serializes_and_pauses_clock()
 	test_training_damage_cannot_ko()
 	test_training_reset_combo_is_edge_triggered()
+	test_dev_test_is_hidden_behind_launch_flag()
+	test_dev_test_has_no_timer_and_wraps_health()
+	test_dev_test_can_replace_fighters_and_stage_live()
+	test_dev_test_static_and_cpu_opponent_inputs()
 	test_low_health_feedback_threshold()
+	test_combat_world_and_hud_use_separate_resolutions()
 	test_sprite_library_covers_roster()
 	test_vertical_slice_uses_state_animation_rows()
 	test_normal_buttons_use_six_distinct_rows()
 	test_playtest_attack_cels_have_complete_pose_coverage()
+	test_extended_strikes_do_not_shrink_to_cell_width()
+	test_kemper_chokeslam_choreography_has_four_keyframes()
+	test_nathan_flatliner_choreography_has_four_keyframes()
 	test_stage_layers_match_render_contract()
 	test_stage_selection_is_seeded_and_serialized()
 	test_only_one_stage_is_wrestling_themed()
 	print("ALL PHASE 3 GDSCRIPT TESTS PASSED")
+
+
+func test_dev_test_is_hidden_behind_launch_flag() -> void:
+	assert(not TitleMenuView.ITEMS.has("DEV TEST"))
+	assert(not DevTestOverlay.requested(["--headless"]))
+	assert(DevTestOverlay.requested(["--dev-test"]))
+	print("test_dev_test_is_hidden_behind_launch_flag: PASS")
+
+
+func test_dev_test_has_no_timer_and_wraps_health() -> void:
+	GameState.reset(
+		901,
+		CharacterRoster.DEFAULT_MATCHUP,
+		0,
+		GameState.MatchMode.DEV_TEST,
+		GameState.CpuDifficulty.STATIC
+	)
+	var timer_before := GameState.round_timer
+	for _frame in 120:
+		SimulationStep.advance([InputFrame.new(), InputFrame.new()])
+	assert(GameState.round_timer == timer_before)
+	GameState.players[1].health = 20
+	var max_health := CharacterRoster.create(GameState.players[1].character_id).max_health
+	var event := {
+		"hitbox": AttackData.test_jab().to_hitbox(0),
+		"attacker_index": 0,
+		"defender_index": 1,
+	}
+	SimulationStep._apply_hit(
+		GameState.players,
+		[InputFrame.new(), InputFrame.new()],
+		event
+	)
+	assert(GameState.players[1].health == max_health - 60)
+	GameState.evaluate_round_end()
+	assert(GameState.round_phase == GameState.RoundPhase.FIGHT)
+	print("test_dev_test_has_no_timer_and_wraps_health: PASS")
+
+
+func test_dev_test_can_replace_fighters_and_stage_live() -> void:
+	GameState.reset(
+		902,
+		CharacterRoster.DEFAULT_MATCHUP,
+		StageLibrary.ALL_IDS[0],
+		GameState.MatchMode.DEV_TEST,
+		GameState.CpuDifficulty.STATIC
+	)
+	GameState.players[0].pos_x = Fx.from_int(177)
+	GameState.replace_dev_character(0, CharacterRoster.Id.NATHAN_BLACK)
+	assert(GameState.players[0].character_id == CharacterRoster.Id.NATHAN_BLACK)
+	assert(GameState.players[0].pos_x == Fx.from_int(177))
+	assert(
+		GameState.players[0].health
+		== CharacterRoster.create(CharacterRoster.Id.NATHAN_BLACK).max_health
+	)
+	var overlay := DevTestOverlay.new()
+	overlay._cycle_stage(1)
+	assert(GameState.stage_id == StageLibrary.ALL_IDS[1])
+	overlay.free()
+	print("test_dev_test_can_replace_fighters_and_stage_live: PASS")
+
+
+func test_dev_test_static_and_cpu_opponent_inputs() -> void:
+	GameState.reset(
+		903,
+		CharacterRoster.DEFAULT_MATCHUP,
+		0,
+		GameState.MatchMode.DEV_TEST,
+		GameState.CpuDifficulty.STATIC
+	)
+	var static_input := SimulationStep.live_input_for_player(CpuController.CPU_PLAYER_INDEX)
+	assert(static_input.dir == 5 and static_input.buttons == 0)
+	GameState.cpu_difficulty = GameState.CpuDifficulty.HARD
+	GameState.frame = 20
+	var cpu_input := SimulationStep.live_input_for_player(CpuController.CPU_PLAYER_INDEX)
+	assert(cpu_input.dir == 4 and cpu_input.buttons == 0)
+	assert(GameState.cpu_difficulty_name(GameState.CpuDifficulty.NORMAL) == "NORMAL")
+	print("test_dev_test_static_and_cpu_opponent_inputs: PASS")
+
+
+func test_kemper_chokeslam_choreography_has_four_keyframes() -> void:
+	var kemper := CharacterRoster.create(CharacterRoster.Id.KEMPER)
+	var chokeslam := kemper.get_move(kemper.signature_move_key)
+	assert(chokeslam != null and chokeslam.move_name == "Chokeslam")
+	assert(KemperChokeslamPresentation.frame_for_attack(0, chokeslam.total_frames()) == 0)
+	assert(KemperChokeslamPresentation.frame_for_attack(11, chokeslam.total_frames()) == 0)
+	assert(KemperChokeslamPresentation.frame_for_attack(15, chokeslam.total_frames()) == 1)
+	assert(KemperChokeslamPresentation.frame_for_attack(24, chokeslam.total_frames()) == 2)
+	assert(KemperChokeslamPresentation.frame_for_attack(30, chokeslam.total_frames()) == 3)
+	assert(
+		KemperChokeslamPresentation.victim_offset(2).y
+		< KemperChokeslamPresentation.victim_offset(1).y
+	)
+	assert(absf(KemperChokeslamPresentation.victim_rotation(0)) < 0.1)
+	assert(absf(KemperChokeslamPresentation.victim_rotation(1)) < 0.1)
+	assert(absf(KemperChokeslamPresentation.victim_rotation(2)) < 0.1)
+	assert(KemperChokeslamPresentation.victim_rotation(3) > 1.5)
+	assert(KemperChokeslamPresentation.victim_scale(2) == 1.0)
+	assert(KemperChokeslamPresentation.victim_sprite_frame(0) == 0)
+	assert(KemperChokeslamPresentation.victim_sprite_frame(2) == 1)
+	assert(KemperChokeslamPresentation.victim_sprite_frame(3) == 0)
+	var view := CombatView.new()
+	var player := PlayerState.new()
+	player.character_id = CharacterRoster.Id.KEMPER
+	player.state_id = CharacterStateId.Id.ATTACK
+	player.active_attack_key = kemper.signature_move_key
+	player.state_frame = 11
+	assert(view._animation_frame(player, kemper) == 0)
+	player.state_frame = 30
+	assert(view._animation_frame(player, kemper) == 3)
+	view.free()
+
+
+func test_nathan_flatliner_choreography_has_four_keyframes() -> void:
+	var nathan := CharacterRoster.create(CharacterRoster.Id.NATHAN_BLACK)
+	var flatliner := nathan.get_move(nathan.signature_move_key)
+	assert(flatliner != null and flatliner.move_name == "Flatliner")
+	assert(NathanFlatlinerPresentation.frame_for_attack(0, flatliner.total_frames()) == 0)
+	assert(NathanFlatlinerPresentation.frame_for_attack(7, flatliner.total_frames()) == 1)
+	assert(NathanFlatlinerPresentation.frame_for_attack(13, flatliner.total_frames()) == 2)
+	assert(NathanFlatlinerPresentation.frame_for_attack(19, flatliner.total_frames()) == 3)
+	assert(absf(NathanFlatlinerPresentation.victim_rotation(3)) > 1.4)
 
 
 func _simulate_jump(dx: int, max_frames: int = 300) -> Dictionary:
@@ -317,7 +452,15 @@ func test_nathan_black_and_kemper_profiles() -> void:
 	assert(nathan.display_name == "Nathan Black")
 	assert(kemper.display_name == "Kemper")
 	assert(nathan.get_move(nathan.signature_move_key).move_name == "Flatliner")
+	var microphone_special := nathan.get_move(nathan.secondary_move_key)
+	assert(microphone_special.move_name == "Mic Check")
+	assert(microphone_special.prop_type == AttackData.PropType.MICROPHONE)
+	assert(nathan.secondary_move_key != nathan.signature_move_key)
 	assert(kemper.get_move(kemper.signature_move_key).move_name == "Chokeslam")
+	var chain_special := kemper.get_move(kemper.secondary_move_key)
+	assert(chain_special.move_name == "Black Chain Lash")
+	assert(chain_special.prop_type == AttackData.PropType.CHAIN)
+	assert(kemper.secondary_move_key != kemper.signature_move_key)
 	assert(kemper.max_health > nathan.max_health)
 	assert(kemper.walk_speed_fx < nathan.walk_speed_fx)
 	print("test_nathan_black_and_kemper_profiles: PASS")
@@ -455,6 +598,8 @@ func test_character_select_toggles_training_mode() -> void:
 
 func test_title_menu_wraps() -> void:
 	var title := TitleMenuView.new()
+	assert(TitleMenuView.ITEMS.has("COMMAND LIST"))
+	assert(PauseOverlayView.ITEMS.has("COMMAND LIST"))
 	title.move_selection(-1)
 	assert(title.selected_index == TitleMenuView.ITEMS.size() - 1)
 	title.move_selection(1)
@@ -467,10 +612,20 @@ func test_menus_have_conventional_keyboard_bindings() -> void:
 	for action in ["menu_up", "menu_down", "menu_left", "menu_right", "menu_accept", "menu_back"]:
 		assert(InputMap.has_action(action))
 	assert(_action_has_physical_key("menu_up", KEY_UP))
-	assert(_action_has_physical_key("menu_up", KEY_W))
+	assert(not _action_has_physical_key("menu_up", KEY_W))
 	assert(_action_has_physical_key("menu_accept", KEY_ENTER))
-	assert(_action_has_physical_key("menu_accept", KEY_SPACE))
+	assert(not _action_has_physical_key("menu_accept", KEY_SPACE))
+	assert(not _action_has_physical_key("menu_accept", KEY_Z))
 	assert(_action_has_physical_key("menu_back", KEY_ESCAPE))
+	assert(not _action_has_physical_key("menu_back", KEY_BACKSPACE))
+	assert(not _action_has_physical_key("menu_back", KEY_V))
+	# One keyboard key and one controller button per action. Directions alone
+	# also accept the left stick, matching the explicit input-policy exception.
+	assert(InputMap.action_get_events("menu_accept").size() == 2)
+	assert(InputMap.action_get_events("menu_back").size() == 2)
+	for action in ["menu_up", "menu_down", "menu_left", "menu_right"]:
+		assert(InputMap.action_get_events(action).size() == 3)
+	assert(InputMap.action_get_events("playtest_pause").size() == 2)
 	print("test_menus_have_conventional_keyboard_bindings: PASS")
 
 
@@ -495,7 +650,42 @@ func test_xbox_face_buttons_map_to_distinct_normals() -> void:
 	for button in [InputConfig.Btn.LP, InputConfig.Btn.MP, InputConfig.Btn.LK, InputConfig.Btn.MK]:
 		move_names[luchador.get_move(button).move_name] = true
 	assert(move_names.size() == 4)
+	for player_number in [1, 2]:
+		var prefix := "p%d_" % player_number
+		for direction in ["left", "right", "up", "down"]:
+			assert(InputMap.action_get_events(prefix + direction).size() == 3)
+		for button_name in ["lp", "mp", "hp", "lk", "mk", "hk", "taunt"]:
+			assert(InputMap.action_get_events(prefix + button_name).size() == 2)
 	print("test_xbox_face_buttons_map_to_distinct_normals: PASS")
+
+
+func test_nathan_taunt_input_and_duration() -> void:
+	var nathan := CharacterRoster.create(CharacterRoster.Id.NATHAN_BLACK)
+	assert(nathan.taunt_enabled)
+	var player := PlayerState.new()
+	player.character_id = CharacterRoster.Id.NATHAN_BLACK
+	CharacterStateMachine.step(
+		player, InputFrame.new(5, InputConfig.Btn.TAUNT), nathan
+	)
+	assert(player.state_id == CharacterStateId.Id.TAUNT)
+	assert(player.state_frame == 0)
+	var view := CombatView.new()
+	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_TAUNT)
+	view.free()
+	for frame_index in CharacterStateMachine.TAUNT_FRAMES:
+		CharacterStateMachine.step(player, InputFrame.new(), nathan)
+	assert(player.state_id == CharacterStateId.Id.IDLE)
+
+	var monster := CharacterRoster.create(CharacterRoster.Id.BIG_MONSTER)
+	var monster_player := PlayerState.new()
+	CharacterStateMachine.step(
+		monster_player, InputFrame.new(5, InputConfig.Btn.TAUNT), monster
+	)
+	assert(monster_player.state_id == CharacterStateId.Id.IDLE)
+	assert(_action_has_physical_key("p1_taunt", InputConfig.P1_TAUNT))
+	assert(_action_has_physical_key("p2_taunt", InputConfig.P2_TAUNT))
+	assert(_action_has_joy_button("p1_taunt", JOY_BUTTON_BACK, 0))
+	print("test_nathan_taunt_input_and_duration: PASS")
 
 
 func _action_has_joy_button(action: String, button: JoyButton, device: int) -> bool:
@@ -758,7 +948,7 @@ func test_training_reset_combo_is_edge_triggered() -> void:
 
 
 func test_low_health_feedback_threshold() -> void:
-	var view := CombatView.new()
+	var view := CombatHud.new()
 	var data := CharacterRoster.create(CharacterRoster.Id.BIG_MONSTER)
 	var player := PlayerState.new()
 	player.health = data.max_health / 4 + 1
@@ -769,16 +959,40 @@ func test_low_health_feedback_threshold() -> void:
 	print("test_low_health_feedback_threshold: PASS")
 
 
+func test_combat_world_and_hud_use_separate_resolutions() -> void:
+	var main_scene := load("res://scenes/Main.tscn") as PackedScene
+	var main := main_scene.instantiate()
+	var container := main.get_node("WorldViewportContainer") as SubViewportContainer
+	var world := container.get_node("WorldViewport") as SubViewport
+	var hud := main.get_node("CombatHud") as Node2D
+	assert(container.stretch and container.stretch_shrink == 4)
+	assert(world.size == Vector2i(384, 224))
+	assert(hud is CombatHud)
+	assert(is_equal_approx(container.scale.y, 9.0 / 7.0))
+	assert(is_equal_approx(hud.scale.y, 9.0 / 7.0))
+	var viewport_width: int = ProjectSettings.get_setting("display/window/size/viewport_width")
+	var viewport_height: int = ProjectSettings.get_setting("display/window/size/viewport_height")
+	assert(viewport_width * 3 == viewport_height * 4)
+	assert(ProjectSettings.get_setting("display/window/stretch/aspect") == "keep")
+	main.free()
+	print("test_combat_world_and_hud_use_separate_resolutions: PASS")
+
+
 func test_sprite_library_covers_roster() -> void:
 	for character_id in CharacterRoster.ALL_IDS:
 		var texture: Texture2D = CharacterSpriteLibrary.texture_for(character_id)
 		assert(texture != null)
-		assert(texture.get_width() == CharacterSpriteLibrary.FRAME_WIDTH * CharacterSpriteLibrary.FRAME_COUNT)
+		var frame_size := CharacterSpriteLibrary.frame_size(character_id)
+		assert(texture.get_width() == frame_size.x * CharacterSpriteLibrary.FRAME_COUNT)
 		var expected_rows := (
-			CharacterSpriteLibrary.ANIMATION_COUNT
+			CharacterSpriteLibrary.animation_count(character_id)
 			if CharacterSpriteLibrary.has_prototype_atlas(character_id) else 1
 		)
-		assert(texture.get_height() == CharacterSpriteLibrary.FRAME_HEIGHT * expected_rows)
+		assert(texture.get_height() == frame_size.y * expected_rows)
+	assert(CharacterSpriteLibrary.frame_size(CharacterRoster.Id.NATHAN_BLACK) == Vector2i(160, 112))
+	assert(CharacterSpriteLibrary.frame_size(CharacterRoster.Id.KEMPER) == Vector2i(160, 112))
+	assert(CharacterSpriteLibrary.frame_size(CharacterRoster.Id.LUCHADOR) == Vector2i(192, 144))
+	assert(CharacterSpriteLibrary.frame_size(CharacterRoster.Id.BIG_MONSTER) == Vector2i(192, 144))
 	print("test_sprite_library_covers_roster: PASS")
 
 
@@ -800,7 +1014,27 @@ func test_vertical_slice_uses_state_animation_rows() -> void:
 	var special_region := CharacterSpriteLibrary.animation_region(
 		CharacterRoster.Id.LUCHADOR, CharacterSpriteLibrary.ANIM_SPECIAL, 2
 	)
-	assert(special_region.position == Vector2(128, 12 * CharacterSpriteLibrary.FRAME_HEIGHT))
+	assert(special_region.position == Vector2(384, 12 * CharacterSpriteLibrary.STRIKE_FRAME_HEIGHT))
+	player.character_id = CharacterRoster.Id.KEMPER
+	player.active_attack_key = CharacterData.SECONDARY_KEY_BASE + CharacterRoster.Id.KEMPER
+	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_SECONDARY_SPECIAL)
+	var chain_region := CharacterSpriteLibrary.animation_region(
+		CharacterRoster.Id.KEMPER, CharacterSpriteLibrary.ANIM_SECONDARY_SPECIAL, 2
+	)
+	assert(chain_region.position == Vector2(320, 13 * 112))
+	player.character_id = CharacterRoster.Id.NATHAN_BLACK
+	player.active_attack_key = CharacterData.SECONDARY_KEY_BASE + CharacterRoster.Id.NATHAN_BLACK
+	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_SECONDARY_SPECIAL)
+	var microphone_region := CharacterSpriteLibrary.animation_region(
+		CharacterRoster.Id.NATHAN_BLACK, CharacterSpriteLibrary.ANIM_SECONDARY_SPECIAL, 2
+	)
+	assert(microphone_region.position == Vector2(320, 13 * 112))
+	player.state_id = CharacterStateId.Id.TAUNT
+	assert(view._animation_id(player) == CharacterSpriteLibrary.ANIM_TAUNT)
+	var taunt_region := CharacterSpriteLibrary.animation_region(
+		CharacterRoster.Id.NATHAN_BLACK, CharacterSpriteLibrary.ANIM_TAUNT, 2
+	)
+	assert(taunt_region.position == Vector2(320, 14 * 112))
 	view.free()
 	print("test_vertical_slice_uses_state_animation_rows: PASS")
 
@@ -834,7 +1068,7 @@ func test_normal_buttons_use_six_distinct_rows() -> void:
 func test_playtest_attack_cels_have_complete_pose_coverage() -> void:
 	for character_id in CharacterRoster.PLAYTEST_IDS:
 		var image := CharacterSpriteLibrary.texture_for(character_id).get_image()
-		for animation_id in [
+		var animations: Array[int] = [
 			CharacterSpriteLibrary.ANIM_LP,
 			CharacterSpriteLibrary.ANIM_MP,
 			CharacterSpriteLibrary.ANIM_HP,
@@ -842,7 +1076,12 @@ func test_playtest_attack_cels_have_complete_pose_coverage() -> void:
 			CharacterSpriteLibrary.ANIM_MK,
 			CharacterSpriteLibrary.ANIM_HK,
 			CharacterSpriteLibrary.ANIM_SPECIAL,
-		]:
+		]
+		if CharacterSpriteLibrary.animation_count(character_id) > 13:
+			animations.append(CharacterSpriteLibrary.ANIM_SECONDARY_SPECIAL)
+		if CharacterSpriteLibrary.animation_count(character_id) > 14:
+			animations.append(CharacterSpriteLibrary.ANIM_TAUNT)
+		for animation_id in animations:
 			for frame_index in CharacterSpriteLibrary.FRAME_COUNT:
 				var region := CharacterSpriteLibrary.animation_region(
 					character_id, animation_id, frame_index
@@ -855,7 +1094,32 @@ func test_playtest_attack_cels_have_complete_pose_coverage() -> void:
 					for x in cel.get_width():
 						opaque_pixels += int(cel.get_pixel(x, y).a >= 0.5)
 				assert(opaque_pixels >= 80)
+				# Do not require a single connected component: downsampling a
+				# diagonal limb can separate pixels without making them unwanted.
+				# A real crop guard catches fists/boots cut at cell boundaries.
+				assert(used.position.x >= 2 and used.end.x <= cel.get_width() - 2,
+					"Strike touches horizontal cell edge: character %d row %d frame %d" % [character_id, animation_id, frame_index])
+				assert(used.position.y >= 2,
+					"Strike touches top cell edge: character %d row %d frame %d" % [character_id, animation_id, frame_index])
 	print("test_playtest_attack_cels_have_complete_pose_coverage: PASS")
+
+
+func test_extended_strikes_do_not_shrink_to_cell_width() -> void:
+	for character_id in [CharacterRoster.Id.BIG_MONSTER, CharacterRoster.Id.LUCHADOR]:
+		var image := CharacterSpriteLibrary.texture_for(character_id).get_image()
+		# These moves stay upright while extending a limb. Overhead/crouching
+		# attacks and airborne dropkicks legitimately change silhouette height.
+		for row in [CharacterSpriteLibrary.ANIM_LP, CharacterSpriteLibrary.ANIM_MP,
+			CharacterSpriteLibrary.ANIM_LK, CharacterSpriteLibrary.ANIM_MK]:
+			var start := image.get_region(Rect2i(CharacterSpriteLibrary.animation_region(character_id, row, 0))).get_used_rect()
+			var active := image.get_region(Rect2i(CharacterSpriteLibrary.animation_region(character_id, row, 2))).get_used_rect()
+			assert(active.size.y * 100 >= start.size.y * 85,
+				"Extended strike shrinks: character %d row %d" % [character_id, row])
+		# More than 64px of intact artwork is expected now; wide strikes must
+		# not be cropped or refitted into the legacy cell dimensions.
+		var punch := image.get_region(Rect2i(CharacterSpriteLibrary.animation_region(character_id, CharacterSpriteLibrary.ANIM_LP, 2)))
+		assert(punch.get_used_rect().size.x > 64)
+	print("test_extended_strikes_do_not_shrink_to_cell_width: PASS")
 
 
 func test_stage_layers_match_render_contract() -> void:

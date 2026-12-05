@@ -19,10 +19,12 @@ below is complete and the user has had an opportunity to play this matchup.
 - [x] Training mode with reset, live frame/input data, and collision boxes
 - [x] First default-matchup tuning pass and Luchador air attacks
 - [x] Offline title screen with direct Versus and Training routes
+- [x] Single-player Exhibition with selectable Easy, Normal, and Hard CPU behavior
 - [x] Persistent master-volume/fullscreen options and control reference
-- [x] In-match pause with resume, restart, select, and title navigation
-- [x] Character select limited to Big Monster and Luchador
-- [x] Conventional arrow/WASD, Enter/Space, and Escape menu navigation with real-key prompts
+- [x] High-resolution fighter command lists in the title and pause menus
+- [x] In-match pause with resume, command list, restart, select, and title navigation
+- [x] Character select limited to Big Monster, Luchador, Nathan Black, and Kemper
+- [x] One control per menu action: arrows/Enter/Escape or D-pad-or-stick/A/B
 - [x] Xbox face-button routing verified; separate punch/kick rows and repaired Luchador leg cels
 
 ## Required before handing the build to the user

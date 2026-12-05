@@ -11,7 +11,11 @@ extends Node2D
 ## exactly the case CLAUDE.md rule #3 carves out for using Fx.to_float().
 
 const CharacterSpriteLibrary = preload("res://scripts/rendering/character_sprite_library.gd")
-const StageLibrary = preload("res://scripts/rendering/stage_library.gd")
+const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
+const KemperChokeslamPresentation = preload("res://scripts/rendering/kemper_chokeslam_presentation.gd")
+const NathanFlatlinerPresentation = preload("res://scripts/rendering/nathan_flatliner_presentation.gd")
+const PairedSpriteGeometry = preload("res://scripts/rendering/paired_sprite_geometry.gd")
+const NATHAN_TAUNT_BUBBLE = preload("res://assets/characters/nathan_black_siiize_bubble.png")
 
 const GROUND_SCREEN_Y: float = 192.0  # where "pos_y == 0" sits on the ring
                                        # 384x224 internal viewport — purely
@@ -27,24 +31,32 @@ const GROUND_LINE_COLOR := Color(0.4, 0.4, 0.4, 0.6)
 const IDLE_FRAME_HOLD: int = 12
 const WALK_FRAME_HOLD: int = 6
 
-const STATE_NAMES := {
-	CharacterStateId.Id.IDLE: "IDLE",
-	CharacterStateId.Id.WALK_FORWARD: "WALK FWD",
-	CharacterStateId.Id.WALK_BACKWARD: "WALK BACK",
-	CharacterStateId.Id.CROUCH: "CROUCH",
-	CharacterStateId.Id.JUMP: "JUMP",
-	CharacterStateId.Id.ATTACK: "ATTACK",
-	CharacterStateId.Id.HITSTUN: "HITSTUN",
-	CharacterStateId.Id.BLOCKSTUN: "BLOCKSTUN",
-	CharacterStateId.Id.BLOCK_STANDING: "STAND GUARD",
-	CharacterStateId.Id.BLOCK_CROUCHING: "LOW GUARD",
-}
-
 var show_training_boxes: bool = true
+
+## Override only these read accessors for an isolated recorded-state viewer.
+func _view_players() -> Array[PlayerState]:
+	return GameState.players
+
+func _view_data(index: int) -> CharacterData:
+	return SimulationStep.character_data(index)
+
+func _view_frame() -> int:
+	return GameState.frame
+
+func _view_hitstop() -> int:
+	return GameState.hitstop
+
+func _view_training() -> bool:
+	return GameState.is_training()
+
+
+func _ready() -> void:
+	for character_id in CharacterRoster.ALL_IDS:
+		PairedSpriteGeometry.prepare_character(character_id)
 
 
 func _process(_delta: float) -> void:
-	if GameState.is_training() \
+	if _view_training() \
 			and Input.is_action_pressed("p1_mp") \
 			and Input.is_action_just_pressed("p1_mk"):
 		show_training_boxes = not show_training_boxes
@@ -54,88 +66,34 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	draw_line(Vector2(0, GROUND_SCREEN_Y), Vector2(384, GROUND_SCREEN_Y), GROUND_LINE_COLOR, 1.0)
 
-	var players := GameState.players
+	var players := _view_players()
+	var chokeslam_pair := _active_chokeslam_pair(players)
+	var flatliner_pair := _active_flatliner_pair(players)
 	for i in players.size():
 		var player: PlayerState = players[i]
-		var data := SimulationStep.character_data(i)
-		_draw_player(player, i, data)
-		_draw_player_hud(player, i, data)
-	_draw_impact_feedback()
-	_draw_match_hud()
-	if GameState.is_training():
-		_draw_training_overlay()
-
-
-func _draw_player_hud(player: PlayerState, index: int, data: CharacterData) -> void:
-	var font := ThemeDB.fallback_font
-	var x := 12.0 if index == 0 else 202.0
-	var alignment := HORIZONTAL_ALIGNMENT_LEFT if index == 0 else HORIZONTAL_ALIGNMENT_RIGHT
-	draw_string(font, Vector2(x, 12), data.display_name, alignment, 170.0, 9, BODY_COLOR[index])
-	_draw_health_bar(player, index, data)
-	if player.state_id == CharacterStateId.Id.ATTACK:
-		var attack := data.get_move(player.active_attack_key)
-		if attack != null:
-			draw_string(font, Vector2(x, 35), attack.move_name, alignment, 170.0, 8, Color("f3e6a2"))
-
-
-func _draw_health_bar(player: PlayerState, index: int, data: CharacterData) -> void:
-	var outer := Rect2(12.0 if index == 0 else 222.0, 17.0, 150.0, 10.0)
-	draw_rect(outer, Color("d7d0b5"), true)
-	var inner := Rect2(outer.position + Vector2(2, 2), Vector2(146, 6))
-	draw_rect(inner, Color("391b20"), true)
-	var fill_width: float = floorf(146.0 * float(player.health) / float(data.max_health))
-	var fill_x: float = inner.position.x if index == 0 else inner.end.x - fill_width
-	var low_health := _health_is_low(player, data)
-	var fill_color := Color("ef4545") if low_health else Color("e7b83b")
-	if low_health and (GameState.frame / 10) % 2 == 0:
-		fill_color = Color("fff0a6")
-	draw_rect(Rect2(fill_x, inner.position.y, fill_width, inner.size.y), fill_color, true)
-	if low_health and player.health > 0:
-		var font := ThemeDB.fallback_font
-		var x := 12.0 if index == 0 else 202.0
-		var alignment := HORIZONTAL_ALIGNMENT_LEFT if index == 0 else HORIZONTAL_ALIGNMENT_RIGHT
-		draw_string(font, Vector2(x, 44), "DANGER", alignment, 170, 8, Color("ff665b"))
-
-
-func _health_is_low(player: PlayerState, data: CharacterData) -> bool:
-	return player.health * 4 <= data.max_health
-
-
-func _draw_match_hud() -> void:
-	var font := ThemeDB.fallback_font
-	var timer_text := "--" if GameState.is_training() else "%02d" % ceili(float(GameState.round_timer) / 60.0)
-	draw_string(font, Vector2(172, 22), timer_text, HORIZONTAL_ALIGNMENT_CENTER, 40, 16, Color.WHITE)
-	for player_index in 2:
-		var start_x := 15.0 if player_index == 0 else 354.0
-		var direction := 1.0 if player_index == 0 else -1.0
-		for win_index in GameState.ROUNDS_TO_WIN:
-			var color := Color("f3e6a2") if win_index < GameState.round_wins[player_index] else Color("463f45")
-			draw_circle(Vector2(start_x + direction * win_index * 9.0, 34), 3.0, color)
-
-	var announcement := ""
-	match GameState.round_phase:
-		GameState.RoundPhase.INTRO:
-			announcement = (
-				"ROUND %d" % GameState.round_number
-				if GameState.phase_timer > 30 else "FIGHT!"
+		var data := _view_data(i)
+		if chokeslam_pair.x == i:
+			_draw_chokeslam_victim(
+				player,
+				players[chokeslam_pair.y],
+				_view_data(chokeslam_pair.y)
 			)
-		GameState.RoundPhase.ROUND_OVER:
-			announcement = _round_result_text()
-		GameState.RoundPhase.MATCH_OVER:
-			announcement = "PLAYER %d WINS THE MATCH" % (GameState.match_winner + 1)
-	if not announcement.is_empty():
-		draw_string(font, Vector2(0, 82), announcement, HORIZONTAL_ALIGNMENT_CENTER, 384, 18, Color("f3e6a2"))
-	if GameState.round_phase == GameState.RoundPhase.INTRO:
-		draw_string(font, Vector2(0, 98), StageLibrary.name_for(GameState.stage_id), HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
-	if GameState.round_phase == GameState.RoundPhase.MATCH_OVER:
-		draw_string(font, Vector2(0, 103), "P1: Z REMATCH   V SELECT   C TITLE", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
+		if flatliner_pair.x == i:
+			_draw_flatliner_victim(
+				player,
+				players[flatliner_pair.y],
+				_view_data(flatliner_pair.y)
+			)
+		if chokeslam_pair.y != i and flatliner_pair.y != i:
+			_draw_player(player, i, data)
+	_draw_impact_feedback()
 
 
 func _draw_impact_feedback() -> void:
-	if GameState.hitstop <= 0:
+	if _view_hitstop() <= 0:
 		return
-	var pulse := 5.0 + float(GameState.hitstop % 4)
-	for player in GameState.players:
+	var pulse := 5.0 + float(_view_hitstop() % 4)
+	for player in _view_players():
 		if player.state_id not in [CharacterStateId.Id.HITSTUN, CharacterStateId.Id.BLOCKSTUN]:
 			continue
 		var center := Vector2(
@@ -149,16 +107,8 @@ func _draw_impact_feedback() -> void:
 		draw_line(center + Vector2(0, -pulse * 1.5), center + Vector2(0, pulse * 1.5), color, 2)
 		draw_line(center + Vector2(-pulse, -pulse), center + Vector2(pulse, pulse), color, 1)
 		draw_line(center + Vector2(pulse, -pulse), center + Vector2(-pulse, pulse), color, 1)
-	if GameState.hitstop >= 8:
+	if _view_hitstop() >= 8:
 		draw_rect(Rect2(0, 0, 384, 224), Color(1, 1, 1, 0.08), true)
-
-
-func _round_result_text() -> String:
-	var ko := GameState.players[0].health == 0 or GameState.players[1].health == 0
-	var reason := "KO" if ko else "TIME UP"
-	if GameState.round_winner < 0:
-		return "%s - DRAW" % reason
-	return "%s - PLAYER %d WINS" % [reason, GameState.round_winner + 1]
 
 
 func _draw_player(player: PlayerState, index: int, character_data: CharacterData) -> void:
@@ -179,12 +129,13 @@ func _draw_player(player: PlayerState, index: int, character_data: CharacterData
 			color = Color("ffd8d8")
 		CharacterStateId.Id.BLOCKSTUN, CharacterStateId.Id.BLOCK_STANDING, CharacterStateId.Id.BLOCK_CROUCHING:
 			color = BLOCKSTUN_TINT
-	if GameState.hitstop > 0:
+	if _view_hitstop() > 0:
 		color = HITSTUN_FLASH
 
 	_draw_character_sprite(player, character_data, origin, color)
+	_draw_taunt_bubble(player, origin)
 	_draw_attack_prop(player, character_data, origin)
-	if GameState.is_training() and show_training_boxes:
+	if _view_training() and show_training_boxes:
 		draw_rect(body_rect, HURTBOX_OUTLINE, false, 1.0)
 
 	# Facing indicator: a small triangle pointing the way this player faces.
@@ -192,7 +143,7 @@ func _draw_player(player: PlayerState, index: int, character_data: CharacterData
 	var nose_y := origin.y - (Fx.to_float(-body_local.min_y) * 0.5)
 	draw_circle(Vector2(nose_x, nose_y), 2.0, BODY_COLOR[index])
 
-	if GameState.is_training() and show_training_boxes \
+	if _view_training() and show_training_boxes \
 			and player.state_id == CharacterStateId.Id.ATTACK:
 		var attack := character_data.get_move(player.active_attack_key)
 		if attack != null and attack.is_active_on(player.state_frame):
@@ -204,57 +155,168 @@ func _draw_player(player: PlayerState, index: int, character_data: CharacterData
 			draw_rect(rect, HITBOX_COLOR, true)
 
 
-func _draw_training_overlay() -> void:
-	var font := ThemeDB.fallback_font
-	draw_rect(Rect2(4, 105, 376, 42), Color(0.04, 0.05, 0.08, 0.78), true)
-	for player_index in 2:
-		var player: PlayerState = GameState.players[player_index]
-		var data := SimulationStep.character_data(player_index)
-		var input: InputFrame = GameState.input_buffers[player_index].get_frame(GameState.frame)
-		if input == null:
-			input = InputFrame.new()
-		var x := 8.0 if player_index == 0 else 196.0
-		var state_name: String = STATE_NAMES.get(player.state_id, "UNKNOWN")
-		draw_string(font, Vector2(x, 116), "P%d %s F%02d" % [player_index + 1, state_name, player.state_frame], HORIZONTAL_ALIGNMENT_LEFT, 180, 8, Color.WHITE)
-		draw_string(font, Vector2(x, 127), _input_label(input), HORIZONTAL_ALIGNMENT_LEFT, 180, 8, BODY_COLOR[player_index])
-		draw_string(font, Vector2(x, 138), _frame_data_label(player, data), HORIZONTAL_ALIGNMENT_LEFT, 180, 8, Color("f3e6a2"))
-	var boxes := "ON" if show_training_boxes else "OFF"
-	draw_string(font, Vector2(0, 220), "P1 Z+V RESET   X+B BOXES %s   C+N EXIT" % boxes, HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color.WHITE)
+func _draw_taunt_bubble(player: PlayerState, origin: Vector2) -> void:
+	if player.character_id != CharacterRoster.Id.NATHAN_BLACK \
+			or player.state_id != CharacterStateId.Id.TAUNT:
+		return
+	if player.state_frame < 12 or player.state_frame >= 60:
+		return
+	var bubble_size := Vector2(96.0, 32.0)
+	var bubble_x := clampf(origin.x - bubble_size.x * 0.5, 2.0, 382.0 - bubble_size.x)
+	var bubble_y := maxf(46.0, origin.y - 132.0)
+	draw_texture_rect(
+		NATHAN_TAUNT_BUBBLE,
+		Rect2(Vector2(bubble_x, bubble_y), bubble_size),
+		false
+	)
 
 
-func _input_label(input: InputFrame) -> String:
-	var labels: Array[String] = []
-	for entry in [
-		[InputConfig.Btn.LP, "LP"], [InputConfig.Btn.MP, "MP"],
-		[InputConfig.Btn.HP, "HP"], [InputConfig.Btn.LK, "LK"],
-		[InputConfig.Btn.MK, "MK"], [InputConfig.Btn.HK, "HK"],
-	]:
-		if input.has_button(entry[0]):
-			labels.append(entry[1])
-	return "INPUT %d %s" % [input.dir, " ".join(labels)]
+func _active_chokeslam_pair(players: Array[PlayerState]) -> Vector2i:
+	if players.size() != 2:
+		return Vector2i(-1, -1)
+	for attacker_index in players.size():
+		var attacker: PlayerState = players[attacker_index]
+		if attacker.character_id != CharacterRoster.Id.KEMPER:
+			continue
+		if attacker.state_id != CharacterStateId.Id.ATTACK:
+			continue
+		var attacker_data := _view_data(attacker_index)
+		if attacker.active_attack_key != attacker_data.signature_move_key:
+			continue
+		var victim_index := 1 - attacker_index
+		if attacker.attack_active_hit_landed \
+				and players[victim_index].state_id == CharacterStateId.Id.HITSTUN:
+			return Vector2i(attacker_index, victim_index)
+	return Vector2i(-1, -1)
 
 
-func _frame_data_label(player: PlayerState, data: CharacterData) -> String:
-	if player.state_id != CharacterStateId.Id.ATTACK:
-		return "POS %d  HP %d" % [Fx.to_int(player.pos_x), player.health]
-	var attack := data.get_move(player.active_attack_key)
+func _draw_chokeslam_victim(
+	attacker: PlayerState,
+	victim: PlayerState,
+	victim_data: CharacterData,
+	preview_attack: AttackData = null
+) -> void:
+	var attack := preview_attack
 	if attack == null:
-		return "NO MOVE DATA"
-	var phase := "STARTUP"
-	if attack.is_active_on(player.state_frame):
-		phase = "ACTIVE"
-	elif player.state_frame >= attack.startup_frames + attack.active_frames:
-		phase = "RECOVERY"
-	var armor_text := " ARMOR %d" % player.armor_hits_remaining \
-		if player.armor_hits_remaining > 0 else ""
-	return "%s%s %s %d/%d/%d" % [
-		phase,
-		armor_text,
-		attack.move_name,
-		attack.startup_frames,
-		attack.active_frames,
-		attack.recovery_frames,
-	]
+		attack = _view_data(
+			0 if _view_players()[0] == attacker else 1
+		).get_move(attacker.active_attack_key)
+	if attack == null:
+		return
+	var frame_index := KemperChokeslamPresentation.frame_for_attack(
+		attacker.state_frame, attack.total_frames()
+	)
+	var direction := 1.0 if attacker.facing_right else -1.0
+	var offset := KemperChokeslamPresentation.victim_offset(frame_index)
+	var origin := Vector2(
+		Fx.to_float(attacker.pos_x) + offset.x * direction,
+		GROUND_SCREEN_Y + Fx.to_float(attacker.pos_y) + offset.y
+	)
+	var rotation := KemperChokeslamPresentation.victim_rotation(frame_index) * direction
+	var scale := KemperChokeslamPresentation.victim_scale(frame_index)
+	var facing_scale := 1.0 if victim.facing_right else -1.0
+	var texture: Texture2D = CharacterSpriteLibrary.texture_for(victim.character_id)
+	if texture == null:
+		return
+	var victim_frame_size := CharacterSpriteLibrary.frame_size(victim.character_id)
+	var sprite_frame := KemperChokeslamPresentation.victim_sprite_frame(frame_index)
+	var draw_scale := Vector2(facing_scale * scale, scale)
+	var floor_y := GROUND_SCREEN_Y + Fx.to_float(attacker.pos_y)
+	var grounded_y := floor_y - PairedSpriteGeometry.bottom_offset(victim.character_id, sprite_frame, rotation, draw_scale)
+	if frame_index == KemperChokeslamPresentation.IMPACT_FRAME:
+		origin.y = grounded_y
+	else:
+		origin.y = minf(origin.y, grounded_y)
+	var destination := Rect2(
+		-victim_frame_size.x / 2.0,
+		-victim_frame_size.y + CharacterSpriteLibrary.FRAME_HEIGHT / 2.0,
+		victim_frame_size.x,
+		victim_frame_size.y
+	)
+	draw_set_transform(origin, rotation, draw_scale)
+	draw_texture_rect_region(
+		texture,
+		destination,
+		CharacterSpriteLibrary.animation_region(
+			victim_data.character_id,
+			CharacterSpriteLibrary.ANIM_HIT,
+			sprite_frame
+		),
+		HITSTUN_FLASH if preview_attack == null and _view_hitstop() > 0 else Color("ffd8d8")
+	)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _active_flatliner_pair(players: Array[PlayerState]) -> Vector2i:
+	if players.size() != 2:
+		return Vector2i(-1, -1)
+	for attacker_index in players.size():
+		var attacker: PlayerState = players[attacker_index]
+		if attacker.character_id != CharacterRoster.Id.NATHAN_BLACK:
+			continue
+		if attacker.state_id != CharacterStateId.Id.ATTACK:
+			continue
+		var attacker_data := _view_data(attacker_index)
+		if attacker.active_attack_key != attacker_data.signature_move_key:
+			continue
+		var victim_index := 1 - attacker_index
+		if attacker.attack_active_hit_landed \
+				and players[victim_index].state_id == CharacterStateId.Id.HITSTUN:
+			return Vector2i(attacker_index, victim_index)
+	return Vector2i(-1, -1)
+
+
+func _draw_flatliner_victim(
+	attacker: PlayerState,
+	victim: PlayerState,
+	victim_data: CharacterData,
+	preview_attack: AttackData = null
+) -> void:
+	var attack := preview_attack
+	if attack == null:
+		var attacker_index := 0 if _view_players()[0] == attacker else 1
+		attack = _view_data(attacker_index).get_move(attacker.active_attack_key)
+	if attack == null:
+		return
+	var frame_index := NathanFlatlinerPresentation.frame_for_attack(
+		attacker.state_frame, attack.total_frames()
+	)
+	var direction := 1.0 if attacker.facing_right else -1.0
+	var offset := NathanFlatlinerPresentation.victim_offset(frame_index)
+	var origin := Vector2(
+		Fx.to_float(attacker.pos_x) + offset.x * direction,
+		GROUND_SCREEN_Y + Fx.to_float(attacker.pos_y) + offset.y
+	)
+	var rotation := NathanFlatlinerPresentation.victim_rotation(frame_index) * direction
+	var scale := NathanFlatlinerPresentation.victim_scale(frame_index)
+	var texture: Texture2D = CharacterSpriteLibrary.texture_for(victim.character_id)
+	if texture == null:
+		return
+	var victim_frame_size := CharacterSpriteLibrary.frame_size(victim.character_id)
+	var sprite_frame := NathanFlatlinerPresentation.victim_sprite_frame(frame_index)
+	var draw_scale := Vector2(direction * scale, scale)
+	var floor_y := GROUND_SCREEN_Y + Fx.to_float(attacker.pos_y)
+	var grounded_y := floor_y - PairedSpriteGeometry.bottom_offset(victim.character_id, sprite_frame, rotation, draw_scale)
+	origin.y = grounded_y if frame_index == 3 else minf(origin.y, grounded_y)
+	var destination := Rect2(
+		-victim_frame_size.x / 2.0,
+		-victim_frame_size.y + CharacterSpriteLibrary.FRAME_HEIGHT / 2.0,
+		victim_frame_size.x,
+		victim_frame_size.y
+	)
+	# A reverse STO turns the victim away from Nathan during the fall.
+	draw_set_transform(origin, rotation, draw_scale)
+	draw_texture_rect_region(
+		texture,
+		destination,
+		CharacterSpriteLibrary.animation_region(
+			victim_data.character_id,
+			CharacterSpriteLibrary.ANIM_HIT,
+			sprite_frame
+		),
+		HITSTUN_FLASH if preview_attack == null and _view_hitstop() > 0 else Color("ffd8d8")
+	)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_attack_prop(player: PlayerState, character_data: CharacterData, origin: Vector2) -> void:
@@ -262,6 +324,10 @@ func _draw_attack_prop(player: PlayerState, character_data: CharacterData, origi
 		return
 	var attack := character_data.get_move(player.active_attack_key)
 	if attack == null or attack.prop_type == AttackData.PropType.NONE:
+		return
+	# These authored secondary-special rows already contain their weapon.
+	if player.character_id in [CharacterRoster.Id.NATHAN_BLACK, CharacterRoster.Id.KEMPER] \
+			and player.active_attack_key == character_data.secondary_move_key:
 		return
 	var facing_scale := Vector2(1.0 if player.facing_right else -1.0, 1.0)
 	draw_set_transform(origin, 0.0, facing_scale)
@@ -302,11 +368,12 @@ func _draw_character_sprite(
 		return
 	var animation_id := _animation_id(player)
 	var frame_index := _animation_frame(player, character_data)
+	var frame_size := CharacterSpriteLibrary.frame_size(character_data.character_id)
 	var destination := Rect2(
-		-CharacterSpriteLibrary.FRAME_WIDTH / 2.0,
-		-CharacterSpriteLibrary.FRAME_HEIGHT,
-		CharacterSpriteLibrary.FRAME_WIDTH,
-		CharacterSpriteLibrary.FRAME_HEIGHT
+		-frame_size.x / 2.0,
+		-frame_size.y,
+		frame_size.x,
+		frame_size.y
 	)
 	var facing_scale := Vector2(1.0 if player.facing_right else -1.0, 1.0)
 	draw_set_transform(origin, 0.0, facing_scale)
@@ -333,7 +400,15 @@ func _animation_id(player: PlayerState) -> int:
 			return CharacterSpriteLibrary.ANIM_BLOCK
 		CharacterStateId.Id.HITSTUN:
 			return CharacterSpriteLibrary.ANIM_HIT
+		CharacterStateId.Id.TAUNT:
+			return CharacterSpriteLibrary.ANIM_TAUNT
 		CharacterStateId.Id.ATTACK:
+			if (
+				player.character_id in [CharacterRoster.Id.NATHAN_BLACK, CharacterRoster.Id.KEMPER]
+				and player.active_attack_key >= CharacterData.SECONDARY_KEY_BASE
+				and player.active_attack_key < CharacterData.AIR_NORMAL_KEY_BASE
+			):
+				return CharacterSpriteLibrary.ANIM_SECONDARY_SPECIAL
 			if (
 				player.active_attack_key >= CharacterData.SIGNATURE_KEY_BASE
 				and player.active_attack_key < CharacterData.AIR_NORMAL_KEY_BASE
@@ -362,6 +437,11 @@ func _animation_frame(player: PlayerState, character_data: CharacterData) -> int
 		CharacterStateId.Id.ATTACK:
 			var attack := character_data.get_move(player.active_attack_key)
 			if attack != null:
+				if player.character_id == CharacterRoster.Id.KEMPER \
+						and player.active_attack_key == character_data.signature_move_key:
+					return KemperChokeslamPresentation.frame_for_attack(
+						player.state_frame, attack.total_frames()
+					)
 				return mini(
 					CharacterSpriteLibrary.FRAME_COUNT - 1,
 					player.state_frame * CharacterSpriteLibrary.FRAME_COUNT / maxi(1, attack.total_frames())
@@ -386,7 +466,13 @@ func _animation_frame(player: PlayerState, character_data: CharacterData) -> int
 			return 2
 		CharacterStateId.Id.HITSTUN:
 			return mini(3, player.state_frame / 4)
-	return GameState.frame / IDLE_FRAME_HOLD + player.character_id
+		CharacterStateId.Id.TAUNT:
+			return mini(
+				CharacterSpriteLibrary.FRAME_COUNT - 1,
+				player.state_frame * CharacterSpriteLibrary.FRAME_COUNT
+				/ CharacterStateMachine.TAUNT_FRAMES
+			)
+	return _view_frame() / IDLE_FRAME_HOLD + player.character_id
 
 
 func _hurtbox_local_rect(player: PlayerState) -> FxAABB:

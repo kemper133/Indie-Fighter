@@ -56,6 +56,7 @@ static func create(character_id: int) -> CharacterData:
 			data = data.configure_profile(character_id, "Cult Leader", "Long-reach manipulator; follower mechanics belong to later match systems.", 1000, Fx.from_int(3), -360448, 13107, 95, 1, Fx.from_int(4))
 		Id.NATHAN_BLACK:
 			data = data.configure_profile(character_id, "Nathan Black", "Charismatic main-event striker whose signature finish is the Flatliner.", 1050, Fx.from_int(4), -393216, 13107, 105, 0, Fx.from_int(1), 14, 72)
+			data.enable_taunt()
 		Id.KEMPER:
 			data = data.configure_profile(character_id, "Kemper", "Hard-hitting pressure brawler whose signature finish is the Chokeslam.", 1150, Fx.from_int(3), -393216, 13107, 112, 1, Fx.from_int(2), 15, 75)
 		_:
@@ -223,8 +224,8 @@ static func _add_character_specials(data: CharacterData) -> CharacterData:
 		Id.CULT_LEADER:
 			return data.add_secondary_move("Ceremonial Staff", MotionInput.Special.QCF, InputConfig.Btn.HP, AttackData.new(12, 7, 21, FxAABB.new(Fx.from_int(16), Fx.from_int(-72), Fx.from_int(112), Fx.from_int(-10)), 185, 27, 15, 10, Fx.from_int(9)), AttackData.PropType.STAFF)
 		Id.NATHAN_BLACK:
-			return data.add_secondary_move("Encore Uppercut", MotionInput.Special.DP, InputConfig.Btn.HP, AttackData.new(5, 5, 16, FxAABB.new(Fx.from_int(8), Fx.from_int(-78), Fx.from_int(43), Fx.from_int(-18)), 165, 22, 11, 8, Fx.from_int(12), AttackData.GuardType.OVERHEAD))
+			return data.add_secondary_move("Mic Check", MotionInput.Special.QCB, InputConfig.Btn.MP, AttackData.new(7, 5, 17, FxAABB.new(Fx.from_int(12), Fx.from_int(-58), Fx.from_int(72), Fx.from_int(-14)), 145, 20, 11, 8, Fx.from_int(10), AttackData.GuardType.MID), AttackData.PropType.MICROPHONE)
 		Id.KEMPER:
-			return data.add_secondary_move("Redline Rising Kick", MotionInput.Special.DP, InputConfig.Btn.HK, AttackData.new(7, 6, 18, FxAABB.new(Fx.from_int(8), Fx.from_int(-76), Fx.from_int(51), Fx.from_int(-12)), 180, 24, 12, 9, Fx.from_int(13), AttackData.GuardType.OVERHEAD))
+			return data.add_secondary_move("Black Chain Lash", MotionInput.Special.QCB, InputConfig.Btn.MP, AttackData.new(8, 6, 20, FxAABB.new(Fx.from_int(14), Fx.from_int(-62), Fx.from_int(108), Fx.from_int(-10)), 170, 23, 12, 9, Fx.from_int(12), AttackData.GuardType.MID), AttackData.PropType.CHAIN)
 		_:
 			return data

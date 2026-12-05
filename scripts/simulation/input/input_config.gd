@@ -11,10 +11,8 @@ class_name InputConfig
 ## project.godot's [input] section, and for the full keyboard+gamepad
 ## mapping.
 ##
-## Placeholder defaults for solo/local-dev testing only — a later input-
-## remapping UI will need a real per-player, user-configurable scheme.
-## Kept as data here (not scattered through simulation_step) so remapping
-## later is a data change, not a logic change.
+## Defaults remain here. BindingProfile validates user overrides, installed by
+## InputBindings without changing simulation's resolved direction/button format.
 
 enum Btn {
 	LP = 1 << 0,
@@ -23,6 +21,7 @@ enum Btn {
 	LK = 1 << 3,
 	MK = 1 << 4,
 	HK = 1 << 5,
+	TAUNT = 1 << 6,
 }
 
 const P1_LEFT: Key = KEY_LEFT
@@ -35,6 +34,7 @@ const P1_HP: Key = KEY_C
 const P1_LK: Key = KEY_V
 const P1_MK: Key = KEY_B
 const P1_HK: Key = KEY_N
+const P1_TAUNT: Key = KEY_T
 
 const P2_LEFT: Key = KEY_A
 const P2_RIGHT: Key = KEY_D
@@ -46,6 +46,7 @@ const P2_HP: Key = KEY_O
 const P2_LK: Key = KEY_J
 const P2_MK: Key = KEY_K
 const P2_HK: Key = KEY_L
+const P2_TAUNT: Key = KEY_P
 
 ## Reads real local input (keyboard, gamepad, or fightstick — whatever
 ## InputBindings registered under this player's InputMap actions) and
@@ -79,17 +80,19 @@ static func capture(player_index: int) -> InputFrame:
 		dir = 4 if dx < 0 else (6 if dx > 0 else 5)
 
 	var buttons := 0
-	if Input.is_action_pressed(prefix + "lp"):
+	if InputBindings.combat_button_pressed(prefix + "lp"):
 		buttons |= Btn.LP
-	if Input.is_action_pressed(prefix + "mp"):
+	if InputBindings.combat_button_pressed(prefix + "mp"):
 		buttons |= Btn.MP
-	if Input.is_action_pressed(prefix + "hp"):
+	if InputBindings.combat_button_pressed(prefix + "hp"):
 		buttons |= Btn.HP
-	if Input.is_action_pressed(prefix + "lk"):
+	if InputBindings.combat_button_pressed(prefix + "lk"):
 		buttons |= Btn.LK
-	if Input.is_action_pressed(prefix + "mk"):
+	if InputBindings.combat_button_pressed(prefix + "mk"):
 		buttons |= Btn.MK
-	if Input.is_action_pressed(prefix + "hk"):
+	if InputBindings.combat_button_pressed(prefix + "hk"):
 		buttons |= Btn.HK
+	if InputBindings.combat_button_pressed(prefix + "taunt"):
+		buttons |= Btn.TAUNT
 
 	return InputFrame.new(dir, buttons)

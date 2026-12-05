@@ -3,4 +3,5 @@
 [ext_resource type="Script" path="res://scripts/rendering/options_view.gd" id="1_options"]
 
 [node name="Options" type="Node2D"]
+scale = Vector2(1, 1.28571428571429)
 script = ExtResource("1_options")

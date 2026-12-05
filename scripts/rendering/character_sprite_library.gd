@@ -7,6 +7,10 @@ extends RefCounted
 const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
 const FRAME_WIDTH: int = 64
 const FRAME_HEIGHT: int = 96
+const REFERENCE_FRAME_WIDTH: int = 160
+const REFERENCE_FRAME_HEIGHT: int = 112
+const STRIKE_FRAME_WIDTH: int = 192
+const STRIKE_FRAME_HEIGHT: int = 144
 const FRAME_COUNT: int = 4
 
 const ANIM_IDLE: int = 0
@@ -22,6 +26,8 @@ const ANIM_LK: int = 9
 const ANIM_MK: int = 10
 const ANIM_HK: int = 11
 const ANIM_SPECIAL: int = 12
+const ANIM_SECONDARY_SPECIAL: int = 13
+const ANIM_TAUNT: int = 14
 const ANIMATION_COUNT: int = 13
 
 const IDLE_STRIPS := {
@@ -38,8 +44,8 @@ const IDLE_STRIPS := {
 }
 
 const PROTOTYPE_ATLASES := {
-	CharacterRoster.Id.BIG_MONSTER: preload("res://assets/characters/big_monster_six_normal_atlas.png"),
-	CharacterRoster.Id.LUCHADOR: preload("res://assets/characters/luchador_six_normal_atlas.png"),
+	CharacterRoster.Id.BIG_MONSTER: preload("res://assets/characters/big_monster_stable_atlas.png"),
+	CharacterRoster.Id.LUCHADOR: preload("res://assets/characters/luchador_stable_atlas.png"),
 	CharacterRoster.Id.NATHAN_BLACK: preload("res://assets/characters/nathan_black_runtime_atlas.png"),
 	CharacterRoster.Id.KEMPER: preload("res://assets/characters/kemper_runtime_atlas.png"),
 }
@@ -53,20 +59,37 @@ static func has_prototype_atlas(character_id: int) -> bool:
 	return PROTOTYPE_ATLASES.has(character_id)
 
 
-static func frame_region(frame_index: int) -> Rect2:
+static func animation_count(character_id: int) -> int:
+	return (
+		15 if character_id == CharacterRoster.Id.NATHAN_BLACK
+		else (14 if character_id == CharacterRoster.Id.KEMPER else ANIMATION_COUNT)
+	)
+
+
+static func frame_size(character_id: int) -> Vector2i:
+	if character_id in [CharacterRoster.Id.BIG_MONSTER, CharacterRoster.Id.LUCHADOR]:
+		return Vector2i(STRIKE_FRAME_WIDTH, STRIKE_FRAME_HEIGHT)
+	if character_id in [CharacterRoster.Id.NATHAN_BLACK, CharacterRoster.Id.KEMPER]:
+		return Vector2i(REFERENCE_FRAME_WIDTH, REFERENCE_FRAME_HEIGHT)
+	return Vector2i(FRAME_WIDTH, FRAME_HEIGHT)
+
+
+static func frame_region(character_id: int, frame_index: int) -> Rect2:
+	var size := frame_size(character_id)
 	return Rect2(
-		posmod(frame_index, FRAME_COUNT) * FRAME_WIDTH,
+		posmod(frame_index, FRAME_COUNT) * size.x,
 		0,
-		FRAME_WIDTH,
-		FRAME_HEIGHT
+		size.x,
+		size.y
 	)
 
 
 static func animation_region(character_id: int, animation_id: int, frame_index: int) -> Rect2:
 	var row := animation_id if has_prototype_atlas(character_id) else ANIM_IDLE
+	var size := frame_size(character_id)
 	return Rect2(
-		posmod(frame_index, FRAME_COUNT) * FRAME_WIDTH,
-		row * FRAME_HEIGHT,
-		FRAME_WIDTH,
-		FRAME_HEIGHT
+		posmod(frame_index, FRAME_COUNT) * size.x,
+		row * size.y,
+		size.x,
+		size.y
 	)

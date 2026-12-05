@@ -40,6 +40,16 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SCAN_ROOT = REPO_ROOT / "assets" / "characters"
 
 
+def godot_ignored(path: Path) -> bool:
+    """Source/reference art under .gdignore is not a runtime sprite sheet."""
+    for parent in path.parents:
+        if (parent / '.gdignore').is_file():
+            return True
+        if parent == REPO_ROOT:
+            break
+    return False
+
+
 def count_colors(path: Path) -> int:
     with Image.open(path) as img:
         img = img.convert("RGBA")
@@ -67,7 +77,7 @@ def main() -> int:
     for raw in args.paths:
         p = Path(raw)
         if p.is_dir():
-            pngs.extend(sorted(p.rglob("*.png")))
+            pngs.extend(png for png in sorted(p.rglob("*.png")) if not godot_ignored(png))
         elif p.is_file() and p.suffix.lower() == ".png":
             pngs.append(p)
 

@@ -25,5 +25,7 @@ func _physics_process(_delta: float) -> void:
 	# exactly 1/60s by construction, so gameplay code must never read _delta.
 	if not GameState.simulation_enabled:
 		return
+	QaDiagnostics.before_tick()
 	GameState.frame += 1
-	SimulationStep.run()
+	var captured := SimulationStep.run()
+	QaDiagnostics.after_tick(captured)

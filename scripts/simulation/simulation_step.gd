@@ -15,6 +15,8 @@ class_name SimulationStep
 
 const Pushbox = preload("res://scripts/simulation/collision/pushbox.gd")
 const CharacterRoster = preload("res://scripts/simulation/combat/character_roster.gd")
+const CpuControllerScript = preload("res://scripts/simulation/input/cpu_controller.gd")
+const TrainingTools = preload("res://scripts/simulation/input/training_tools.gd")
 const TRAINING_RESET_BUTTONS: int = InputConfig.Btn.LP | InputConfig.Btn.LK
 
 static var _character_data_cache: Dictionary = {}
@@ -35,18 +37,32 @@ static func body_hurtbox_local(player: PlayerState) -> FxAABB:
 	return _data_for_player(player).hurtbox_for(player)
 
 
-static func run() -> void:
+static func run() -> Array[InputFrame]:
 	var players := GameState.players
 	var buffers := GameState.input_buffers
 	var frame := GameState.frame
 
 	var inputs: Array[InputFrame] = []
 	for i in players.size():
-		var captured := InputConfig.capture(i)
+		var captured := live_input_for_player(i)
 		buffers[i].set_frame(frame, captured)
 		inputs.append(captured)
 
 	advance(inputs)
+	return inputs
+
+
+static func live_input_for_player(player_index: int) -> InputFrame:
+	if GameState.is_training():
+		return TrainingTools.capture(player_index)
+	if GameState.is_demo():
+		return CpuControllerScript.generate_input(player_index, GameState.cpu_difficulty)
+	if player_index == CpuControllerScript.CPU_PLAYER_INDEX:
+		if GameState.is_dev_test() and GameState.cpu_difficulty == GameState.CpuDifficulty.STATIC:
+			return InputFrame.new()
+		if GameState.is_exhibition() or GameState.is_dev_test():
+			return CpuControllerScript.generate_input(player_index, GameState.cpu_difficulty)
+	return InputConfig.capture(player_index)
 
 
 ## Advances one deterministic frame from already-resolved inputs. Keeping
@@ -180,16 +196,23 @@ static func _apply_hit(players: Array[PlayerState], inputs: Array[InputFrame], e
 	if blocked:
 		defender.blockstun = hitbox.blockstun_frames
 		defender.state_id = CharacterStateId.Id.BLOCKSTUN
+		defender.state_frame = 0
 	else:
-		var minimum_health := 1 if GameState.is_training() else 0
-		defender.health = maxi(minimum_health, defender.health - hitbox.damage)
+		if GameState.is_dev_test():
+			var max_health := _data_for_player(defender).max_health
+			defender.health = posmod(defender.health - hitbox.damage - 1, max_health) + 1
+		else:
+			var minimum_health := 1 if GameState.is_training() else 0
+			defender.health = maxi(minimum_health, defender.health - hitbox.damage)
 		var armored := _consume_startup_armor(defender)
 		if not armored:
 			defender.hitstun = hitbox.hitstun_frames
 			defender.state_id = CharacterStateId.Id.HITSTUN
 			defender.armor_hits_remaining = 0
+			defender.state_frame = 0
 
-	defender.state_frame = 0
+	# Armor absorbs the reaction, not the damage. Preserve the ongoing attack's
+	# frame so a hit does not rewind startup or replay its early animation cels.
 	defender.pos_x = Fx.clamp_fx(
 		defender.pos_x + push,
 		CharacterStateMachine.STAGE_MIN_X_FX,

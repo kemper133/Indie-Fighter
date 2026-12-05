@@ -27,6 +27,16 @@ enum RoundPhase {
 enum MatchMode {
 	VERSUS,
 	TRAINING,
+	EXHIBITION,
+	DEV_TEST,
+	DEMO,
+}
+
+enum CpuDifficulty {
+	STATIC = -1,
+	EASY = 0,
+	NORMAL = 1,
+	HARD = 2,
 }
 
 const ROUND_TIME_FRAMES: int = 99 * 60
@@ -45,6 +55,7 @@ var round_winner: int = -1
 var match_winner: int = -1
 var stage_id: int = 0
 var match_mode: int = MatchMode.VERSUS
+var cpu_difficulty: int = CpuDifficulty.NORMAL
 
 # Added Phase 2. Global (not per-player) hitstop: on a landed hit both
 # players freeze together for this many remaining frames — simplest correct
@@ -60,9 +71,10 @@ var hitstop: int = 0
 # aren't lost when resimulating from an earlier snapshot.
 var input_buffers: Array[InputBuffer] = []
 
-# Schema 6 adds PlayerState.armor_hits_remaining. Consumed startup armor must
-# survive snapshot/restore or a rollback could incorrectly restore protection.
-const STATE_SCHEMA_VERSION: int = 6
+# Schema 7 adds the exhibition CPU difficulty. It changes future deterministic
+# inputs, so a rollback snapshot must restore the same setting before play
+# resumes even though the controller itself is a pure input producer.
+const STATE_SCHEMA_VERSION: int = 7
 
 
 func _ready() -> void:
@@ -75,7 +87,8 @@ func reset(
 	seed_value: int,
 	character_ids: Array = CharacterRoster.DEFAULT_MATCHUP,
 	p_stage_id: int = 0,
-	p_match_mode: int = MatchMode.VERSUS
+	p_match_mode: int = MatchMode.VERSUS,
+	p_cpu_difficulty: int = CpuDifficulty.NORMAL
 ) -> void:
 	assert(character_ids.size() == 2, "GameState.reset requires two character ids")
 	frame = 0
@@ -89,6 +102,12 @@ func reset(
 	match_winner = -1
 	stage_id = p_stage_id
 	match_mode = p_match_mode
+	if match_mode == MatchMode.EXHIBITION or is_demo():
+		cpu_difficulty = clampi(p_cpu_difficulty, CpuDifficulty.EASY, CpuDifficulty.HARD)
+	elif match_mode == MatchMode.DEV_TEST:
+		cpu_difficulty = clampi(p_cpu_difficulty, CpuDifficulty.STATIC, CpuDifficulty.HARD)
+	else:
+		cpu_difficulty = CpuDifficulty.NORMAL
 	_reset_round_fighters(character_ids)
 	rng = DeterministicRng.new(seed_value)
 
@@ -113,9 +132,10 @@ func start_match(
 	character_ids: Array,
 	seed_value: int = 1,
 	p_stage_id: int = 0,
-	p_match_mode: int = MatchMode.VERSUS
+	p_match_mode: int = MatchMode.VERSUS,
+	p_cpu_difficulty: int = CpuDifficulty.NORMAL
 ) -> void:
-	reset(seed_value, character_ids, p_stage_id, p_match_mode)
+	reset(seed_value, character_ids, p_stage_id, p_match_mode, p_cpu_difficulty)
 	round_phase = RoundPhase.INTRO
 	phase_timer = INTRO_FRAMES
 	simulation_enabled = true
@@ -137,7 +157,7 @@ func tick_round_flow() -> bool:
 			return false
 		RoundPhase.MATCH_OVER:
 			return false
-	if is_training():
+	if is_training() or is_dev_test():
 		return true
 
 	round_timer = maxi(0, round_timer - 1)
@@ -150,7 +170,7 @@ func tick_round_flow() -> bool:
 ## Resolves KO or timeout. Timeout compares remaining-health proportions with
 ## integer cross multiplication because roster members have different maxima.
 func evaluate_round_end() -> void:
-	if is_training():
+	if is_training() or is_dev_test():
 		return
 	if round_phase != RoundPhase.FIGHT:
 		return
@@ -186,11 +206,76 @@ func is_training() -> bool:
 	return match_mode == MatchMode.TRAINING
 
 
+func is_exhibition() -> bool:
+	return match_mode == MatchMode.EXHIBITION
+
+
+func is_demo() -> bool:
+	return match_mode == MatchMode.DEMO
+
+
+func is_dev_test() -> bool:
+	return match_mode == MatchMode.DEV_TEST
+
+
+static func cpu_difficulty_name(value: int) -> String:
+	match value:
+		CpuDifficulty.STATIC:
+			return "STATIC"
+		CpuDifficulty.EASY:
+			return "EASY"
+		CpuDifficulty.HARD:
+			return "HARD"
+		_:
+			return "NORMAL"
+
+
+## Developer-only hot swapping. The replacement starts neutral at the same
+## location so a developer can compare reach and presentation without leaving
+## the live scene. All mutable fighter state remains inside GameState.
+func replace_dev_character(player_index: int, character_id: int) -> void:
+	assert(is_dev_test(), "Live character replacement is restricted to dev-test mode")
+	assert(player_index >= 0 and player_index < players.size())
+	assert(CharacterRoster.PLAYTEST_IDS.has(character_id))
+	var old_player: PlayerState = players[player_index]
+	var replacement := PlayerState.new()
+	replacement.character_id = character_id
+	replacement.health = CharacterRoster.create(character_id).max_health
+	replacement.pos_x = old_player.pos_x
+	replacement.facing_right = old_player.facing_right
+	players[player_index] = replacement
+	input_buffers[player_index] = InputBuffer.new()
+	hitstop = 0
+
+
 func reset_training_fighters(current_inputs: Array[InputFrame]) -> void:
 	assert(is_training(), "Training reset requires a training match")
 	assert(current_inputs.size() == 2, "Training reset requires two inputs")
+	var reset_direction := 5
+	var combo := InputConfig.Btn.LP | InputConfig.Btn.LK
+	for player_index in 2:
+		if current_inputs[player_index].buttons & combo == combo \
+				and players[player_index].previous_buttons & combo != combo:
+			reset_direction = current_inputs[player_index].dir
+			break
 	var character_ids := [players[0].character_id, players[1].character_id]
 	_reset_round_fighters(character_ids)
+	# Position choices are encoded in the reset input, not a menu-only flag.
+	# Neutral retains the original reset behavior; snapshot layout is unchanged.
+	match reset_direction:
+		1, 4, 7:
+			players[0].pos_x = Fx.from_int(32)
+			players[1].pos_x = Fx.from_int(80)
+		3, 6, 9:
+			players[0].pos_x = Fx.from_int(304)
+			players[1].pos_x = Fx.from_int(352)
+		2:
+			players[0].pos_x = Fx.from_int(168)
+			players[1].pos_x = Fx.from_int(216)
+		8:
+			players[0].pos_x = Fx.from_int(264)
+			players[1].pos_x = Fx.from_int(120)
+	CharacterStateMachine.update_facing(players)
 	for player_index in players.size():
 		players[player_index].previous_buttons = current_inputs[player_index].buttons
 		input_buffers[player_index].set_frame(frame, current_inputs[player_index])
@@ -216,6 +301,7 @@ func snapshot() -> Dictionary:
 		"match_winner": match_winner,
 		"stage_id": stage_id,
 		"match_mode": match_mode,
+		"cpu_difficulty": cpu_difficulty,
 		"players": [players[0].to_dict(), players[1].to_dict()],
 		"rng_state": rng.state,
 	}
@@ -237,6 +323,7 @@ func restore(state: Dictionary) -> void:
 	match_winner = state["match_winner"]
 	stage_id = state["stage_id"]
 	match_mode = state["match_mode"]
+	cpu_difficulty = state["cpu_difficulty"]
 	players[0].from_dict(state["players"][0])
 	players[1].from_dict(state["players"][1])
 	rng.state = state["rng_state"]
@@ -279,6 +366,7 @@ func state_hash() -> int:
 	h = h * 31 + match_winner
 	h = h * 31 + stage_id
 	h = h * 31 + match_mode
+	h = h * 31 + cpu_difficulty
 	h = h * 31 + rng.state
 	h = h * 31 + frame
 	return h

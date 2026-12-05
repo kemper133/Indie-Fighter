@@ -18,11 +18,13 @@ const STAGE_MAX_X_FX: int = 24117248  # Fx.from_int(368)
 const MAX_JUMP_HEIGHT_FX: int = -13107200  # -Fx.from_int(200), a sanity
                                             # clamp well above what the
                                             # constants above actually reach
+const TAUNT_FRAMES: int = 72
 
 const _LOCKED_FACING_STATES := [
 	CharacterStateId.Id.ATTACK,
 	CharacterStateId.Id.HITSTUN,
 	CharacterStateId.Id.BLOCKSTUN,
+	CharacterStateId.Id.TAUNT,
 ]
 
 
@@ -43,6 +45,8 @@ static func step(
 			_step_blockstun(player)
 		CharacterStateId.Id.ATTACK:
 			_step_attack(player, character_data)
+		CharacterStateId.Id.TAUNT:
+			_step_taunt(player)
 		CharacterStateId.Id.JUMP:
 			_step_airborne(
 				player, input, character_data, previous_buttons, input_buffer, current_frame
@@ -102,6 +106,14 @@ static func _step_attack(player: PlayerState, character_data: CharacterData) -> 
 		player.armor_hits_remaining = 0
 	if not airborne:
 		_apply_position(player)
+
+
+static func _step_taunt(player: PlayerState) -> void:
+	player.vel_x = 0
+	player.state_frame += 1
+	if player.state_frame >= TAUNT_FRAMES:
+		_enter(player, CharacterStateId.Id.IDLE)
+	_apply_position(player)
 
 
 ## Airborne movement: horizontal input still steers vel_x (simplified air
@@ -164,6 +176,14 @@ static func _step_grounded_free(
 	input_buffer: InputBuffer = null,
 	current_frame: int = -1
 ) -> void:
+	var taunt_pressed := input.has_button(InputConfig.Btn.TAUNT) \
+		and (previous_buttons & InputConfig.Btn.TAUNT) == 0
+	if character_data.taunt_enabled and taunt_pressed:
+		_enter(player, CharacterStateId.Id.TAUNT)
+		player.vel_x = 0
+		_apply_position(player)
+		return
+
 	var move_key := character_data.select_move_key(
 		input, previous_buttons, input_buffer, current_frame, player.facing_right
 	)

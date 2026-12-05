@@ -1,16 +1,18 @@
 class_name OptionsView
 extends Node2D
-## Small presentation-settings screen for the offline playtest. Combat input
-## remains fixed and is displayed here so two local testers can start unaided.
+## Presentation settings and entry to the draft/save combat binding editor.
 
 const TITLE_SCENE := "res://scenes/menus/Title.tscn"
-const ITEMS := ["MASTER VOLUME", "FULLSCREEN", "BACK"]
+const ITEMS := ["Master volume", "Fullscreen", "Combat controls", "Back to main menu"]
+const MenuUi = preload("res://scripts/rendering/menu_ui.gd")
+const InputHelp = preload("res://scripts/rendering/input_help.gd")
 
 var selected_index: int = 0
 var transitioning: bool = false
 
 
 func _ready() -> void:
+	MenuUi.enable_high_resolution(get_window())
 	GameState.simulation_enabled = false
 	queue_redraw()
 
@@ -44,8 +46,11 @@ func adjust_selected(direction: int) -> void:
 func activate_selected() -> void:
 	if selected_index == 1:
 		SessionSettings.set_fullscreen(not SessionSettings.fullscreen)
-	elif selected_index == 2:
+	elif selected_index == 3:
 		return_to_title()
+	elif selected_index == 2:
+		transitioning = true
+		get_tree().change_scene_to_file("res://scenes/menus/Controls.tscn")
 
 
 func return_to_title() -> void:
@@ -54,26 +59,45 @@ func return_to_title() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 384, 224), Color("111724"), true)
-	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(0, 23), "OPTIONS & CONTROLS", HORIZONTAL_ALIGNMENT_CENTER, 384, 18, Color("fff0b0"))
+	MenuUi.background(self)
+	MenuUi.header(self, "SYSTEM", "Options", "Audio / display / combat controls")
+	MenuUi.panel(self, Rect2(18, 59, 210, 138), Color("080f18e8"), 0)
+	var labels := ["MASTER VOLUME", "FULLSCREEN", "COMBAT CONTROLS", "RETURN"]
 	for item_index in ITEMS.size():
-		var y := 50.0 + item_index * 18.0
+		var y := 64.0 + item_index * 31.0
 		var selected := item_index == selected_index
 		if selected:
-			draw_rect(Rect2(72, y - 11, 240, 16), Color("713b55"), true)
-		var value := ""
-		if item_index == 0:
-			value = "%d / 10" % SessionSettings.master_volume
-		elif item_index == 1:
-			value = "ON" if SessionSettings.fullscreen else "OFF"
-		draw_string(font, Vector2(84, y), ITEMS[item_index], HORIZONTAL_ALIGNMENT_LEFT, 140, 10, Color.WHITE)
-		draw_string(font, Vector2(224, y), value, HORIZONTAL_ALIGNMENT_RIGHT, 74, 10, Color("fff0b0"))
+			MenuUi.panel(self, Rect2(14, y, 218, 27), MenuUi.ACCENT, 7)
+		else:
+			MenuUi.rule(self, 28, y + 27, 184, Color("53657065"))
+		MenuUi.headline(self, Vector2(28, y + 12), labels[item_index], 11, 144)
+		match item_index:
+			0:
+				MenuUi.text(self, Vector2(176, y + 12), "%d / 10" % SessionSettings.master_volume, 8, MenuUi.TEXT, 38, HORIZONTAL_ALIGNMENT_RIGHT, 600)
+				for segment in 10:
+					MenuUi.panel(self, Rect2(30 + segment * 16.5, y + 18, 14, 3.5), MenuUi.TEXT if segment < SessionSettings.master_volume else Color("00000066"), 1.5)
+			1:
+				MenuUi.text(self, Vector2(28, y + 22), "Display mode", 6, MenuUi.TEXT if selected else MenuUi.MUTED)
+				MenuUi.text(self, Vector2(169, y + 16), "<  ON  >" if SessionSettings.fullscreen else "<  OFF  >", 8, MenuUi.TEXT, 46, HORIZONTAL_ALIGNMENT_RIGHT, 600)
+			2:
+				MenuUi.text(self, Vector2(28, y + 22), "Remap keyboard and controller", 6, MenuUi.TEXT if selected else MenuUi.MUTED)
+				MenuUi.headline(self, Vector2(204, y + 17), ">", 12, 10)
+			3:
+				MenuUi.text(self, Vector2(28, y + 22), "Back to the main menu", 6, MenuUi.TEXT if selected else MenuUi.MUTED)
+	for player in 2:
+		_draw_control_panel(player, 59 + player * 71)
+	MenuUi.footer(self, InputHelp.menu_navigation())
 
-	draw_string(font, Vector2(18, 118), "KEYBOARD", HORIZONTAL_ALIGNMENT_LEFT, 348, 10, Color("f2b84b"))
-	draw_string(font, Vector2(18, 132), "P1  ARROWS  Z/X/C punches  V/B/N kicks", HORIZONTAL_ALIGNMENT_LEFT, 348, 8, Color.WHITE)
-	draw_string(font, Vector2(18, 144), "P2  W/A/S/D U/I/O punches  J/K/L kicks", HORIZONTAL_ALIGNMENT_LEFT, 348, 8, Color.WHITE)
-	draw_string(font, Vector2(18, 163), "GAMEPAD / FIGHTSTICK", HORIZONTAL_ALIGNMENT_LEFT, 348, 10, Color("f2b84b"))
-	draw_string(font, Vector2(18, 177), "D-PAD/STICK  X/Y/RB punches  A/B/LB kicks", HORIZONTAL_ALIGNMENT_LEFT, 348, 8, Color.WHITE)
-	draw_string(font, Vector2(18, 191), "ESC or START pauses during a fight", HORIZONTAL_ALIGNMENT_LEFT, 348, 8, Color("c5cad5"))
-	draw_string(font, Vector2(0, 215), "LEFT/RIGHT CHANGE   ENTER SELECT   ESC BACK", HORIZONTAL_ALIGNMENT_CENTER, 384, 8, Color("8f99ad"))
+
+func _draw_control_panel(player: int, y: float) -> void:
+	MenuUi.panel(self, Rect2(240, y, 124, 65), Color("080f18e8"), 0)
+	var color := MenuUi.P1 if player == 0 else MenuUi.P2
+	MenuUi.rule(self, 240, y, 124, color)
+	MenuUi.text(self, Vector2(250, y + 11), InputHelp.device_heading(player), 7, color, 104, HORIZONTAL_ALIGNMENT_LEFT, 600)
+	var entries := [[InputConfig.Btn.LP, "Light punch"], [InputConfig.Btn.MP, "Medium punch"],
+		[InputConfig.Btn.HP, "Heavy punch"], [InputConfig.Btn.LK, "Light kick"],
+		[InputConfig.Btn.MK, "Medium kick"], [InputConfig.Btn.HK, "Heavy kick"]]
+	for entry_index in entries.size():
+		var baseline := y + 22 + entry_index * 7.25
+		MenuUi.text(self, Vector2(250, baseline), entries[entry_index][1], 6.5, MenuUi.MUTED, 74)
+		MenuUi.text(self, Vector2(324, baseline), InputHelp.attack_control(entries[entry_index][0], player), 6.5, MenuUi.TEXT, 30, HORIZONTAL_ALIGNMENT_RIGHT, 600)

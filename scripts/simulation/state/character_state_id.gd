@@ -19,4 +19,5 @@ enum Id {
 	ATTACK,
 	HITSTUN,   # added Phase 2: reacting to an unblocked hit
 	BLOCKSTUN, # added Phase 2: reacting to a blocked hit
+	TAUNT,     # non-attacking, frame-counted character flourish
 }

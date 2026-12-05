@@ -61,8 +61,8 @@ down-back, back; DP is forward, down, down-forward. Charge commands require a
 | Anti-Hero | QCF + HP | Steel Chair | Slow, damaging overhead weapon strike |
 | Technical Purist | DP + MP | Counter Elbow | Fast precision counter-strike |
 | Cult Leader | QCF + HP | Ceremonial Staff | Longest-reaching weapon strike |
-| Nathan Black | DP + HP | Encore Uppercut | Rising overhead counterattack |
-| Kemper | DP + HK | Redline Rising Kick | Heavy rising kick |
+| Nathan Black | QCB + MP | Mic Check | Microphone-assisted mid strike with its own animation row |
+| Kemper | QCB + MP | Black Chain Lash | Long-reaching chain strike with its own animation row |
 
 The names are archetype labels, not final character names. Preserve that
 distinction in menus, code comments, and future art briefs until the user defines
@@ -114,6 +114,7 @@ Flatliner and Chokeslam use one initiating command. During startup they can be
 interrupted, and their active contact can be blocked under the same rules as an
 ordinary attack. On a successful unblocked hit, the attacker and victim play the
 authored move sequence automatically; the defender is never asked for a second
-input exchange. The current frame data already provides the blockable contact,
-damage, and recovery behavior. Paired attacker/victim animation playback remains
-to be authored.
+input exchange. The current frame data provides the blockable contact, damage,
+and recovery behavior. Authored four-pose attacker strips and rendering-only
+victim choreography now provide the paired playback without feeding presentation
+state back into deterministic combat.

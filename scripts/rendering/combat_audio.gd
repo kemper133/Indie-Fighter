@@ -15,6 +15,7 @@ var previous_health: Array[int] = [0, 0]
 
 
 func _ready() -> void:
+	add_to_group("session_audio")
 	if DisplayServer.get_name() == "headless":
 		set_process(false)
 		return
@@ -66,6 +67,9 @@ func _process(_delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	stop_audio()
+
+func stop_audio() -> void:
 	if audio_player != null:
 		audio_player.stop()
 		audio_player.stream = null

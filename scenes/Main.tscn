@@ -1,22 +1,54 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/rendering/combat_view.gd" id="1_combat_view"]
 [ext_resource type="Script" path="res://scripts/rendering/combat_session.gd" id="2_session"]
 [ext_resource type="Script" path="res://scripts/rendering/stage_view.gd" id="3_stage"]
 [ext_resource type="Script" path="res://scripts/rendering/combat_audio.gd" id="4_audio"]
 [ext_resource type="Script" path="res://scripts/rendering/pause_overlay.gd" id="5_pause"]
+[ext_resource type="Script" path="res://scripts/rendering/combat_hud.gd" id="6_hud"]
+[ext_resource type="Script" path="res://scripts/rendering/dev_test_overlay.gd" id="7_dev"]
+[ext_resource type="Script" path="res://scripts/rendering/training_overlay.gd" id="8_training"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("2_session")
 
-[node name="StageView" type="Node2D" parent="."]
+[node name="WorldViewportContainer" type="SubViewportContainer" parent="."]
+offset_right = 1536.0
+offset_bottom = 896.0
+scale = Vector2(1, 1.28571428571429)
+mouse_filter = 2
+stretch = true
+stretch_shrink = 4
+
+[node name="WorldViewport" type="SubViewport" parent="WorldViewportContainer"]
+disable_3d = true
+handle_input_locally = false
+size = Vector2i(384, 224)
+render_target_update_mode = 4
+
+[node name="StageView" type="Node2D" parent="WorldViewportContainer/WorldViewport"]
 script = ExtResource("3_stage")
 
-[node name="CombatView" type="Node2D" parent="."]
+[node name="CombatView" type="Node2D" parent="WorldViewportContainer/WorldViewport"]
 script = ExtResource("1_combat_view")
 
 [node name="CombatAudio" type="Node" parent="."]
 script = ExtResource("4_audio")
 
+[node name="CombatHud" type="Node2D" parent="."]
+scale = Vector2(1, 1.28571428571429)
+script = ExtResource("6_hud")
+
 [node name="PauseOverlay" type="Node2D" parent="."]
+z_index = 100
+scale = Vector2(1, 1.28571428571429)
 script = ExtResource("5_pause")
+
+[node name="DevTestOverlay" type="Node2D" parent="."]
+z_index = 90
+scale = Vector2(1, 1.28571428571429)
+script = ExtResource("7_dev")
+
+[node name="TrainingOverlay" type="Node2D" parent="."]
+scale = Vector2(1, 1.28571428571429)
+script = ExtResource("8_training")
